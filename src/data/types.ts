@@ -375,4 +375,4 @@ export type DbDump = {
   settings: SiteSettings;
 };
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;

@@ -81,7 +81,7 @@ export const SEED_PRODUCTS: Product[] = [
 // ─── Users ─────────────────────────────────────────────────────────────────
 
 export const SEED_USERS: User[] = [
-  { id: "user_owner", name: "Emran Hossain", email: "admin@digisheba.com", phone: "01700000000", passHash: "seed:Admin@123", role: "super_admin", blocked: false, createdAt: ago(300), balance: 0, points: 0, referralCode: "EMRAN-BOSS" },
+  { id: "user_owner", name: "Md. Emran Hossain", email: "engremran.it@gmail.com", phone: "01924437817", passHash: "seed:Admin@123", role: "super_admin", blocked: false, createdAt: ago(300), balance: 0, points: 0, referralCode: "EMRAN-BOSS" },
   { id: "user_demo", name: "Demo Customer", email: "customer@demo.com", phone: "01811111111", passHash: "seed:Demo@123", role: "customer", blocked: false, createdAt: ago(60), balance: 500, points: 120, referralCode: "DEMO-FRIEND" },
 ];
 
@@ -124,7 +124,7 @@ export const SEED_POSTS: BlogPost[] = [
 // ─── Editable content pages ────────────────────────────────────────────────
 
 export const SEED_PAGES: PageContent[] = [
-  { id: "about", slug: "about", title: "About DigiSheba BD", updatedAt: day(-30), content: "DigiSheba BD is a Bangladeshi digital products store founded by **Emran Hossain**. We sell genuine software licenses and premium subscriptions — Windows, Office, Adobe, Canva, Netflix, ChatGPT and more — at prices made for Bangladesh.\n\n## Why customers trust us\n\n- **Genuine products only** — retail keys and official upgrades, with plan-duration warranty\n- **Fast delivery** — most orders delivered within 15–60 minutes (9am–11pm)\n- **Local payments** — bKash, Nagad, Rocket, cards and WhatsApp ordering\n- **Real human support** — WhatsApp and email support in Bangla and English\n\n## Our mission\n\nPremium software shouldn't cost a month's salary. We source genuine licenses in bulk and pass the savings on — safely, legally, instantly.\n\n---\n\nContact us any time at the numbers on our Contact page — we reply fast." },
+  { id: "about", slug: "about", title: "About DigiSheba BD", updatedAt: day(-30), content: "DigiSheba BD is a Bangladeshi digital products store founded by **Md. Emran Hossain**. We sell genuine software licenses and premium subscriptions — Windows, Office, Adobe, Canva, Netflix, ChatGPT and more — at prices made for Bangladesh.\n\n## Why customers trust us\n\n- **Genuine products only** — retail keys and official upgrades, with plan-duration warranty\n- **Fast delivery** — most orders delivered within 15–60 minutes (9am–11pm)\n- **Local payments** — bKash, Nagad, Rocket, cards and WhatsApp ordering\n- **Real human support** — WhatsApp and email support in Bangla and English\n\n## Our mission\n\nPremium software shouldn't cost a month's salary. We source genuine licenses in bulk and pass the savings on — safely, legally, instantly.\n\n---\n\nContact us any time at the numbers on our Contact page — we reply fast." },
   { id: "terms", slug: "terms", title: "Terms & Conditions", updatedAt: day(-30), content: "By using DigiSheba BD you agree to these terms.\n\n## 1. Orders\n\nAn order becomes valid when payment is verified by our team (mobile banking) or the gateway (card). We may cancel any order that fails verification.\n\n## 2. Delivery\n\nDigital products are delivered to your account's My Orders page and, where applicable, to your email/WhatsApp. Delivery times are estimates, not guarantees.\n\n## 3. Acceptable use\n\nDo not resell shared subscriptions without permission, attempt chargebacks, or abuse coupons. Accounts doing so may be blocked.\n\n## 4. Pricing\n\nPrices are in BDT and may change without notice. The price shown at checkout is the price you pay.\n\n## 5. Liability\n\nOur liability for any order is limited to the amount paid for that order." },
   { id: "privacy", slug: "privacy", title: "Privacy Policy", updatedAt: day(-30), content: "Your privacy matters to us.\n\n## What we collect\n\n- Account details you give us: name, email, phone\n- Order details: items, payment references (TrxID / last 4 card digits)\n- Technical data needed to run the site (nothing sneaky)\n\n## What we never do\n\n- We never sell your data\n- We never see or store your full card number — only the last 4 digits\n\n## Data removal\n\nAsk us on the Contact page and we'll delete your account and order history within 7 days, keeping only what law requires." },
   { id: "refund", slug: "refund", title: "Refund & Replacement Policy", updatedAt: day(-30), content: "Every product carries a full plan-duration warranty.\n\n## Free replacement\n\nIf a key or subscription stops working during its validity period, we replace it free within 24 hours of verification.\n\n## Full refund\n\nWe refund 100% when:\n\n- We fail to deliver within 24 hours of payment confirmation\n- The product cannot be activated and no replacement is available\n- You were charged twice for the same order\n\n## How to claim\n\nSend your order code + a short description of the issue via the Contact page or WhatsApp. Claims are processed within 24 hours; refunds reach your bKash/Nagad/card within 3 working days.\n\n## Not refundable\n\n- Change of mind after a working key has been delivered\n- Products misused against the provider's terms (e.g. sharing a single-device key)" },
@@ -281,10 +281,10 @@ export const SEED_COMMENTS: PostComment[] = [
 export const DEFAULT_SETTINGS: SiteSettings = {
   siteName: "DigiSheba BD",
   tagline: "Genuine digital products, delivered instantly",
-  contactPhone: "01700-000000",
-  contactEmail: "support@digisheba.com",
-  contactAddress: "Dhaka, Bangladesh",
-  socials: { facebook: "https://facebook.com/digishebabd", youtube: "https://youtube.com/@digishebabd", whatsapp: "https://wa.me/8801700000000" },
+  contactPhone: "+8801924437817",
+  contactEmail: "engremran.it@gmail.com",
+  contactAddress: "Kawran Bazar, Dhaka",
+  socials: { facebook: "https://facebook.com/digishebabd", youtube: "https://youtube.com/@digishebabd", whatsapp: "https://wa.me/8801924437817" },
   announcement: { enabled: true, text: "🎉 Eid Offer: Use coupon WELCOME10 for 10% off — instant delivery 9am–11pm!" },
   hero: {
     title: "Genuine Software & Subscriptions at Bangladesh Prices",
@@ -299,7 +299,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     bkash: { enabled: true, number: "01700-000000", accountType: "Merchant" },
     nagad: { enabled: true, number: "01800-000000", accountType: "Merchant" },
     rocket: { enabled: true, number: "01900-000000-8", accountType: "Merchant" },
-    whatsapp: { enabled: true, number: "8801700000000" },
+    whatsapp: { enabled: true, number: "8801924437817" },
     card: { enabled: true, sandbox: true, note: "Sandbox mode — no real money is charged. Live gateway (SSLCommerz) coming soon." },
     instructions: "Send Money (not Cash Out) to the number above, then copy the TrxID from the confirmation SMS and paste it here. We verify within minutes (9am–11pm).",
   },

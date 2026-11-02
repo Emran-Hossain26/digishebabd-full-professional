@@ -140,7 +140,7 @@ export function AuthPage() {
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                 <div>
                   <p className="font-bold">Demo accounts (local mode)</p>
-                  <p>Super admin — <code className="font-mono">admin@digisheba.com</code> / <code className="font-mono">Admin@123</code></p>
+                  <p>Super admin — <code className="font-mono">engremran.it@gmail.com</code> / <code className="font-mono">Admin@123</code></p>
                   <p>Customer — <code className="font-mono">customer@demo.com</code> / <code className="font-mono">Demo@123</code></p>
                   <p className="mt-1 flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> Admins can enable 2FA in Site Settings → Security.</p>
                 </div>

@@ -14,7 +14,7 @@ npm run dev     # → open http://localhost:5199
 
 | Account | Email | Password | Can do |
 |---|---|---|---|
-| **Super Admin** | `admin@digisheba.com` | `Admin@123` | Everything |
+| **Super Admin** | `engremran.it@gmail.com` | `Admin@123` | Everything |
 | Demo customer | `customer@demo.com` | `Demo@123` | Normal shopping |
 
 > ⚠️ **First thing to do:** sign in as super admin → *Site Settings → Security → Change your password*.

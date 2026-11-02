@@ -13,7 +13,7 @@ That's it. The app seeds itself with a full demo catalog (12 products, orders, c
 
 | Demo account | Email | Password |
 |---|---|---|
-| **Super Admin** | `admin@digisheba.com` | `Admin@123` |
+| **Super Admin** | `engremran.it@gmail.com` | `Admin@123` |
 | Customer | `customer@demo.com` | `Demo@123` |
 
 ## Scripts
