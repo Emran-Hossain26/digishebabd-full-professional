@@ -5,6 +5,11 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    // Port 5199 avoids colliding with other local projects on 5173+
+    port: 5199,
+    strictPort: true,
+  },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
   },

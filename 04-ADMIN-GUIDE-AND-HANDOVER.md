@@ -9,7 +9,7 @@ Everything the owner needs to run DigiSheba BD day-to-day — and to take it liv
 ```bash
 cd "D:\PROJECTS VAULTS\Digital Sheba BD\DigitalShebaBD-main\DigitalShebaBD-main"
 npm install     # first time only
-npm run dev     # → open http://localhost:5173
+npm run dev     # → open http://localhost:5199
 ```
 
 | Account | Email | Password | Can do |

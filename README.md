@@ -6,7 +6,7 @@ A complete, self-contained e-commerce website for a Bangladeshi digital-products
 
 ```bash
 npm install
-npm run dev        # → http://localhost:5173
+npm run dev        # → http://localhost:5199
 ```
 
 That's it. The app seeds itself with a full demo catalog (12 products, orders, coupons, pages) on first run — zero configuration, zero external services.
