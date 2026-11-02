@@ -1,0 +1,407 @@
+// Admin shell — role-guarded layout with sidebar, topbar, live alerts, and
+// per-module permission gating (F20: Site Settings → Security → Permissions).
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, Navigate, Outlet, Route, Routes, useLocation, NavLink } from "react-router-dom";
+import { toast } from "sonner";
+import {
+  Bell,
+  Boxes,
+  ChevronLeft,
+  ExternalLink,
+  FileText,
+  Home,
+  KeyRound,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  Menu,
+  MessageSquareQuote,
+  Moon,
+  Newspaper,
+  Package,
+  Receipt,
+  Repeat,
+  Settings as SettingsIcon,
+  ShieldCheck,
+  ShoppingBag,
+  Star,
+  Sun,
+  Tags,
+  Users,
+  HelpCircle,
+  LifeBuoy,
+  BellRing,
+  Wallet,
+  Clock,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Badge } from "@/components/ui/badge";
+import { useAuth, ROLE_LABEL } from "@/context/auth";
+import { useTheme } from "@/context/theme";
+import { db, useData, useSettings } from "@/data/store";
+import { usePageMeta } from "@/lib/seo";
+import { cn } from "@/lib/utils";
+
+import { DashboardAdmin } from "@/pages/admin/dashboard";
+import { OrdersAdmin } from "@/pages/admin/orders";
+import { ProductsAdmin } from "@/pages/admin/products";
+import { CategoriesAdmin } from "@/pages/admin/categories";
+import { CouponsAdmin } from "@/pages/admin/coupons";
+import { CustomersAdmin } from "@/pages/admin/customers";
+import { ReviewsAdmin } from "@/pages/admin/reviews";
+import { TestimonialsAdmin } from "@/pages/admin/testimonials";
+import { FaqsAdmin } from "@/pages/admin/faqs";
+import { BlogAdmin } from "@/pages/admin/blog";
+import { MessagesAdmin } from "@/pages/admin/messages";
+import { PagesAdmin } from "@/pages/admin/pages-admin";
+import { SettingsAdmin } from "@/pages/admin/settings";
+import { KeyPoolAdmin } from "@/pages/admin/keypool";
+import { RenewalsAdmin } from "@/pages/admin/renewals";
+import { SupportAdmin } from "@/pages/admin/support";
+import { ExpensesAdmin } from "@/pages/admin/expenses";
+import { AbandonedAdmin } from "@/pages/admin/abandoned";
+import { OutboxAdmin } from "@/pages/admin/outbox";
+
+export const ADMIN_MODULES = [
+  "dashboard", "orders", "renewals", "abandoned", "customers", "coupons", "expenses",
+  "products", "keypool", "categories", "reviews",
+  "blog", "testimonials", "faqs", "pages", "messages", "support",
+  "outbox", "settings",
+] as const;
+
+const NAV_GROUPS: { group: string; items: { to: string; id: string; label: string; icon: React.ElementType; minRole: number; badgeKey?: "pendingOrders" | "unreadMessages" | "pendingReviews" | "openTickets" }[] }[] = [
+  {
+    group: "Overview",
+    items: [{ to: "/admin", id: "dashboard", label: "Dashboard", icon: LayoutDashboard, minRole: 1 }],
+  },
+  {
+    group: "Sales",
+    items: [
+      { to: "/admin/orders", id: "orders", label: "Orders", icon: Receipt, minRole: 1, badgeKey: "pendingOrders" },
+      { to: "/admin/renewals", id: "renewals", label: "Renewals", icon: Repeat, minRole: 1 },
+      { to: "/admin/abandoned", id: "abandoned", label: "Abandoned Carts", icon: Clock, minRole: 2 },
+      { to: "/admin/customers", id: "customers", label: "Customers", icon: Users, minRole: 2 },
+      { to: "/admin/coupons", id: "coupons", label: "Coupons", icon: Tags, minRole: 2 },
+      { to: "/admin/expenses", id: "expenses", label: "Expenses", icon: Wallet, minRole: 2 },
+    ],
+  },
+  {
+    group: "Catalog",
+    items: [
+      { to: "/admin/products", id: "products", label: "Products", icon: Package, minRole: 1 },
+      { to: "/admin/keypool", id: "keypool", label: "Key Pool", icon: KeyRound, minRole: 1 },
+      { to: "/admin/categories", id: "categories", label: "Categories", icon: Boxes, minRole: 2 },
+      { to: "/admin/reviews", id: "reviews", label: "Reviews", icon: Star, minRole: 1, badgeKey: "pendingReviews" },
+    ],
+  },
+  {
+    group: "Content",
+    items: [
+      { to: "/admin/blog", id: "blog", label: "Blog", icon: Newspaper, minRole: 2 },
+      { to: "/admin/testimonials", id: "testimonials", label: "Testimonials", icon: MessageSquareQuote, minRole: 2 },
+      { to: "/admin/faqs", id: "faqs", label: "FAQs", icon: HelpCircle, minRole: 2 },
+      { to: "/admin/pages", id: "pages", label: "Pages", icon: FileText, minRole: 2 },
+      { to: "/admin/messages", id: "messages", label: "Messages", icon: Mail, minRole: 1, badgeKey: "unreadMessages" },
+      { to: "/admin/support", id: "support", label: "Support Tickets", icon: LifeBuoy, minRole: 1, badgeKey: "openTickets" },
+    ],
+  },
+  {
+    group: "System",
+    items: [
+      { to: "/admin/outbox", id: "outbox", label: "Notifications", icon: BellRing, minRole: 2 },
+      { to: "/admin/settings", id: "settings", label: "Site Settings", icon: SettingsIcon, minRole: 2 },
+    ],
+  },
+];
+
+function beep() {
+  try {
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.setValueAtTime(1320, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.5);
+    setTimeout(() => void ctx.close(), 800);
+  } catch {
+    /* audio blocked — ignore */
+  }
+}
+
+/** Can this user see a module? (F20 permission matrix + role rank) */
+export function canAccess(role: string, moduleId: string, rolePermissions: { staff: string[]; admin: string[] }): boolean {
+  if (role === "super_admin") return true;
+  if (role === "admin") {
+    const list = rolePermissions.admin;
+    return list.length === 0 || list.includes(moduleId);
+  }
+  if (role === "staff") {
+    const list = rolePermissions.staff;
+    return list.length === 0 || list.includes(moduleId);
+  }
+  return false;
+}
+
+function AdminLayout() {
+  const { user, isStaffOrAbove, logout } = useAuth();
+  const { mode, toggle } = useTheme();
+  const settings = useSettings();
+  const location = useLocation();
+  const orders = useData("orders");
+  const messages = useData("messages");
+  const reviews = useData("reviews");
+  const tickets = useData("tickets");
+  const [mobileNav, setMobileNav] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem("dsb:admin-collapsed") === "1");
+
+  usePageMeta("Admin");
+
+  const pendingOrders = orders.filter((o) => o.status === "pending").length;
+  const unreadMessages = messages.filter((m) => !m.read).length;
+  const pendingReviews = reviews.filter((r) => !r.approved).length;
+  const openTickets = tickets.filter((x) => x.status !== "closed").length;
+  const badges = useMemo(
+    () => ({ pendingOrders, unreadMessages, pendingReviews, openTickets }),
+    [pendingOrders, unreadMessages, pendingReviews, openTickets],
+  );
+
+  // LIVE ALERTS — cross-tab: fires when a brand-new pending order appears.
+  const seen = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const pending = orders.filter((o) => o.status === "pending" && o.payment.state === "awaiting_verification");
+    if (seen.current === null) {
+      seen.current = new Set(pending.map((o) => o.id));
+      return;
+    }
+    for (const o of pending) {
+      if (!seen.current.has(o.id)) {
+        seen.current.add(o.id);
+        beep();
+        toast(`🛎️ New order ${o.code} — ${o.customer.name} paid via ${o.payment.method}`, {
+          description: `${o.items.length} item(s) · verify payment in Orders`,
+          duration: 10000,
+        });
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          try {
+            new Notification("New DigiSheba order!", { body: `${o.code} · ${o.customer.name} · pending verification` });
+          } catch {
+            /* ignore */
+          }
+        }
+      }
+    }
+  }, [orders]);
+
+  useEffect(() => {
+    if (typeof Notification !== "undefined" && Notification.permission === "default") {
+      void Notification.requestPermission();
+    }
+  }, []);
+
+  if (!user) {
+    return <Navigate to={`/auth?redirect=${encodeURIComponent(location.pathname)}`} replace />;
+  }
+  if (!isStaffOrAbove) {
+    return (
+      <div className="grid min-h-screen place-items-center px-4">
+        <div className="max-w-md rounded-2xl border border-border bg-card p-8 text-center">
+          <ShieldCheck className="mx-auto h-10 w-10 text-destructive" />
+          <h1 className="mt-4 text-xl font-extrabold">Access restricted</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            This area is for staff and admins. Your role: {ROLE_LABEL[user.role]}.
+          </p>
+          <Button asChild className="mt-5"><Link to="/">Back to store</Link></Button>
+        </div>
+      </div>
+    );
+  }
+
+  const roleRank = user.role === "staff" ? 1 : user.role === "admin" ? 2 : 3;
+  const allowed = (id: string) => canAccess(user.role, id, settings.rolePermissions);
+
+  const toggleCollapse = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    localStorage.setItem("dsb:admin-collapsed", next ? "1" : "0");
+  };
+
+  const NavList = ({ onNavigate }: { onNavigate?: () => void }) => (
+    <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+      {NAV_GROUPS.map((g) => {
+        const items = g.items.filter((i) => roleRank >= i.minRole && allowed(i.id));
+        if (items.length === 0) return null;
+        return (
+          <div key={g.group}>
+            {!collapsed && <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">{g.group}</p>}
+            <div className="space-y-0.5">
+              {items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === "/admin"}
+                  onClick={onNavigate}
+                  title={collapsed ? item.label : undefined}
+                  className={({ isActive }) =>
+                    cn(
+                      "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-accent-foreground",
+                      isActive && "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
+                      collapsed && "justify-center px-2",
+                    )
+                  }
+                >
+                  <item.icon className="h-4 w-4 shrink-0" />
+                  {!collapsed && <span>{item.label}</span>}
+                  {!collapsed && item.badgeKey && badges[item.badgeKey] > 0 && (
+                    <Badge className="ml-auto h-5 min-w-5 justify-center rounded-full bg-sale px-1.5 text-[10px] text-white hover:bg-sale">
+                      {badges[item.badgeKey]}
+                    </Badge>
+                  )}
+                  {collapsed && item.badgeKey && badges[item.badgeKey] > 0 && (
+                    <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-sale" />
+                  )}
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </nav>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-muted/40">
+      <aside className={cn("sticky top-0 flex h-screen flex-col border-r border-border bg-card transition-all", collapsed ? "w-16" : "w-60")}>
+        <div className={cn("flex h-14 items-center gap-2 border-b border-border px-4", collapsed && "justify-center px-2")}>
+          <Link to="/admin" className="flex items-center gap-2 font-extrabold">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"><ShoppingBag className="h-4 w-4" /></span>
+            {!collapsed && <span>Admin</span>}
+          </Link>
+          {!collapsed && (
+            <button onClick={toggleCollapse} className="ml-auto rounded-md p-1.5 text-muted-foreground hover:bg-muted" aria-label="Collapse sidebar">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+        <NavList />
+        <div className="border-t border-border p-3">
+          <Button variant="ghost" size="sm" asChild className={cn("w-full justify-start gap-2", collapsed && "justify-center")}>
+            <Link to="/"><Home className="h-4 w-4" />{!collapsed && "View store"}</Link>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={logout} className={cn("w-full justify-start gap-2 text-destructive hover:text-destructive", collapsed && "justify-center")}>
+            <LogOut className="h-4 w-4" />{!collapsed && "Sign out"}
+          </Button>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-4 backdrop-blur">
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileNav(true)} aria-label="Open admin menu">
+            <Menu className="h-5 w-5" />
+          </Button>
+          {collapsed && (
+            <button onClick={toggleCollapse} className="hidden rounded-md p-1.5 text-muted-foreground hover:bg-muted lg:block" aria-label="Expand sidebar">
+              <ChevronLeft className="h-4 w-4 rotate-180" />
+            </button>
+          )}
+          <div className="ml-auto flex items-center gap-2">
+            <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme" className="rounded-full">
+              {mode === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </Button>
+            <Button variant="ghost" size="icon" asChild className="relative rounded-full" aria-label="Notifications">
+              <span>
+                <Bell className="h-5 w-5" />
+                {pendingOrders + unreadMessages + openTickets > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-sale px-1 text-[10px] font-bold text-white">
+                    {pendingOrders + unreadMessages + openTickets}
+                  </span>
+                )}
+              </span>
+            </Button>
+            <div className="flex items-center gap-2 rounded-full border border-border py-1 pl-1 pr-3">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                {user.name.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="hidden text-xs sm:block">
+                <span className="block font-bold leading-tight">{user.name}</span>
+                <span className="block text-muted-foreground">{ROLE_LABEL[user.role]}</span>
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6">
+          <Outlet />
+        </main>
+
+        <footer className="border-t border-border px-6 py-3 text-center text-xs text-muted-foreground">
+          DigiSheba Admin · data mode: <Badge variant="secondary" className="text-[10px]">{db.mode}</Badge> · <Link to="/" className="underline">storefront <ExternalLink className="inline h-3 w-3" /></Link>
+        </footer>
+      </div>
+
+      <Sheet open={mobileNav} onOpenChange={setMobileNav}>
+        <SheetContent side="left" className="w-72 p-0">
+          <SheetTitle className="flex h-14 items-center gap-2 border-b px-4">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground"><ShoppingBag className="h-4 w-4" /></span>
+            Admin Panel
+          </SheetTitle>
+          <NavList onNavigate={() => setMobileNav(false)} />
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
+/** Route-level permission guard (F20). */
+function Guard({ id, children }: { id: string; children: React.ReactNode }) {
+  const { user } = useAuth();
+  const settings = useSettings();
+  if (!user) return <Navigate to="/auth?redirect=/admin" replace />;
+  if (!canAccess(user.role, id, settings.rolePermissions)) {
+    return (
+      <div className="grid place-items-center py-20 text-center">
+        <ShieldCheck className="mx-auto h-10 w-10 text-destructive" />
+        <h1 className="mt-4 text-xl font-extrabold">Module not permitted</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Your role ({ROLE_LABEL[user.role]}) doesn't include the "{id}" module. Ask a super admin to grant it in Site Settings → Security.</p>
+      </div>
+    );
+  }
+  return <>{children}</>;
+}
+
+export function AdminApp() {
+  const g = (id: string, node: React.ReactNode) => <Guard id={id}>{node}</Guard>;
+  return (
+    <Routes>
+      <Route element={<AdminLayout />}>
+        <Route index element={g("dashboard", <DashboardAdmin />)} />
+        <Route path="orders" element={g("orders", <OrdersAdmin />)} />
+        <Route path="renewals" element={g("renewals", <RenewalsAdmin />)} />
+        <Route path="abandoned" element={g("abandoned", <AbandonedAdmin />)} />
+        <Route path="products" element={g("products", <ProductsAdmin />)} />
+        <Route path="keypool" element={g("keypool", <KeyPoolAdmin />)} />
+        <Route path="categories" element={g("categories", <CategoriesAdmin />)} />
+        <Route path="coupons" element={g("coupons", <CouponsAdmin />)} />
+        <Route path="customers" element={g("customers", <CustomersAdmin />)} />
+        <Route path="reviews" element={g("reviews", <ReviewsAdmin />)} />
+        <Route path="testimonials" element={g("testimonials", <TestimonialsAdmin />)} />
+        <Route path="faqs" element={g("faqs", <FaqsAdmin />)} />
+        <Route path="blog" element={g("blog", <BlogAdmin />)} />
+        <Route path="messages" element={g("messages", <MessagesAdmin />)} />
+        <Route path="support" element={g("support", <SupportAdmin />)} />
+        <Route path="expenses" element={g("expenses", <ExpensesAdmin />)} />
+        <Route path="outbox" element={g("outbox", <OutboxAdmin />)} />
+        <Route path="pages" element={g("pages", <PagesAdmin />)} />
+        <Route path="settings" element={g("settings", <SettingsAdmin />)} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
+      </Route>
+    </Routes>
+  );
+}

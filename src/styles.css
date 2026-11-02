@@ -1,0 +1,152 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-deep: var(--deep);
+  --color-deep-foreground: var(--deep-foreground);
+  --color-deep-muted: var(--deep-muted);
+  --color-deep-card: var(--deep-card);
+  --color-sale: var(--sale);
+  --color-star: var(--star);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.99 0.008 150);
+  --foreground: oklch(0.2 0.03 155);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.03 155);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.03 155);
+  --primary: oklch(0.627 0.17 149);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.03 150);
+  --secondary-foreground: oklch(0.3 0.08 150);
+  --muted: oklch(0.965 0.015 150);
+  --muted-foreground: oklch(0.5 0.03 155);
+  --accent: oklch(0.94 0.05 150);
+  --accent-foreground: oklch(0.35 0.1 150);
+  --destructive: oklch(0.6 0.22 27);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.91 0.02 150);
+  --input: oklch(0.91 0.02 150);
+  --ring: oklch(0.627 0.17 149);
+  --deep: oklch(0.21 0.04 155);
+  --deep-foreground: oklch(0.98 0.01 150);
+  --deep-muted: oklch(0.75 0.03 150);
+  --deep-card: oklch(0.27 0.04 155);
+  --sale: oklch(0.62 0.22 27);
+  --star: oklch(0.65 0.17 149);
+}
+
+.dark {
+  --background: oklch(0.2 0.035 155);
+  --foreground: oklch(0.97 0.01 150);
+  --card: oklch(0.25 0.04 155);
+  --card-foreground: oklch(0.97 0.01 150);
+  --popover: oklch(0.25 0.04 155);
+  --popover-foreground: oklch(0.97 0.01 150);
+  --primary: oklch(0.68 0.18 149);
+  --primary-foreground: oklch(0.15 0.03 155);
+  --secondary: oklch(0.28 0.04 155);
+  --secondary-foreground: oklch(0.95 0.02 150);
+  --muted: oklch(0.27 0.035 155);
+  --muted-foreground: oklch(0.72 0.03 150);
+  --accent: oklch(0.3 0.06 150);
+  --accent-foreground: oklch(0.9 0.08 150);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.68 0.18 149);
+  --deep: oklch(0.16 0.03 155);
+  --deep-card: oklch(0.23 0.04 155);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
+
+/* ── Admin-selectable accent palettes (Site Settings → Appearance) ── */
+:root[data-accent="blue"] {
+  --primary: oklch(0.55 0.18 255);
+  --ring: oklch(0.55 0.18 255);
+  --accent: oklch(0.94 0.04 255);
+  --accent-foreground: oklch(0.35 0.1 255);
+  --secondary: oklch(0.96 0.02 255);
+  --secondary-foreground: oklch(0.3 0.08 255);
+  --star: oklch(0.68 0.15 255);
+}
+:root[data-accent="purple"] {
+  --primary: oklch(0.55 0.2 300);
+  --ring: oklch(0.55 0.2 300);
+  --accent: oklch(0.94 0.05 300);
+  --accent-foreground: oklch(0.35 0.12 300);
+  --secondary: oklch(0.96 0.03 300);
+  --secondary-foreground: oklch(0.32 0.1 300);
+  --star: oklch(0.68 0.16 300);
+}
+:root[data-accent="orange"] {
+  --primary: oklch(0.66 0.19 55);
+  --ring: oklch(0.66 0.19 55);
+  --accent: oklch(0.95 0.05 70);
+  --accent-foreground: oklch(0.4 0.1 55);
+  --secondary: oklch(0.96 0.03 70);
+  --secondary-foreground: oklch(0.35 0.09 55);
+  --star: oklch(0.72 0.16 70);
+}
+.dark[data-accent="blue"], .dark[data-accent="blue"] * { --ring: oklch(0.7 0.15 255); }
+.dark[data-accent="purple"], .dark[data-accent="purple"] * { --ring: oklch(0.7 0.17 300); }
+.dark[data-accent="orange"], .dark[data-accent="orange"] * { --ring: oklch(0.72 0.16 70); }
+
+@utility hero-glow {
+  background:
+    radial-gradient(ellipse at 75% 50%, color-mix(in oklab, var(--primary) 35%, transparent), transparent 60%),
+    var(--deep);
+}
+
+/* ── Print: only the invoice sheet prints ── */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 24px;
+    background: white !important;
+    color: black !important;
+  }
+  .no-print { display: none !important; }
+}

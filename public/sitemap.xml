@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Static core sitemap (F26). Product/blog URLs are client-rendered —
+     replace the host below with your live domain when deploying. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://digisheba.example/</loc><priority>1.0</priority></url>
+  <url><loc>https://digisheba.example/shop</loc><priority>0.9</priority></url>
+  <url><loc>https://digisheba.example/blog</loc><priority>0.7</priority></url>
+  <url><loc>https://digisheba.example/faq</loc><priority>0.6</priority></url>
+  <url><loc>https://digisheba.example/contact</loc><priority>0.6</priority></url>
+  <url><loc>https://digisheba.example/about</loc><priority>0.5</priority></url>
+  <url><loc>https://digisheba.example/track-order</loc><priority>0.5</priority></url>
+  <url><loc>https://digisheba.example/page/how-to-order</loc><priority>0.5</priority></url>
+  <url><loc>https://digisheba.example/page/payment-methods</loc><priority>0.5</priority></url>
+  <url><loc>https://digisheba.example/page/refund</loc><priority>0.4</priority></url>
+</urlset>
