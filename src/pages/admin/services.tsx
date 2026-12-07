@@ -1,6 +1,6 @@
 // Services admin: every service page, in both languages. Leave the price empty and the site shows "Contract for price".
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +44,10 @@ export function ServicesAdmin() {
   const { user } = useAuth();
   const [editing, setEditing] = useState<Service | "new" | null>(null);
   const sorted = sortServices(services);
+  // First visit after setup: save the built-in services so edits and toggles have rows to change.
+  useEffect(() => {
+    if (db.isServicesFallback()) void db.persistDefaultServices().then(() => toast.success("Default services saved to the database")).catch(() => toast.error("Could not save default services"));
+  }, []);
   const actor = user?.email ?? "system";
 
   const patch = async (s: Service, p: Partial<Service>, msg: string) => {

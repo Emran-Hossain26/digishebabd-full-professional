@@ -81,6 +81,8 @@ class DataStore {
   private settingsCache: SiteSettings = structuredClone(DEFAULT_SETTINGS);
   private listeners = new Set<() => void>();
   private bootPromise: Promise<void>;
+  /** Cloud mode: the services table is still empty, so visitors see the built-in defaults until an admin saves them. */
+  private servicesFallback = false;
 
   constructor() {
     if (CLOUD_MODE) {
@@ -108,6 +110,10 @@ class DataStore {
     if (this.mode === "supabase") {
       // Cloud mode never seeds on its own: a super admin loads starter data once from Admin → Settings.
       this.fillCaches(data);
+      if ((data.services ?? []).length === 0) {
+        this.cache.set("services", [...SEED_SERVICES]);
+        this.servicesFallback = true;
+      }
       this.settingsCache = applyCloudLimits(mergeSettings(settings));
     } else if (isEmpty) {
       await this.seedInto();
@@ -137,6 +143,17 @@ class DataStore {
     if (this.mode === "supabase") return; // cloud: a super admin loads it once from Admin -> Settings
     await this.adapter.upsert("services", SEED_SERVICES);
     this.cache.set("services", [...SEED_SERVICES]);
+  }
+
+  /** True while visitors are shown the built-in services because none are saved in the cloud yet. */
+  isServicesFallback(): boolean {
+    return this.servicesFallback;
+  }
+
+  /** Saves the built-in services to the cloud (admin only; row-level security enforces it). */
+  async persistDefaultServices(): Promise<void> {
+    await this.adapter.upsert("services", SEED_SERVICES);
+    this.servicesFallback = false;
   }
 
   private fillCaches(data: DataBundle) {
@@ -229,6 +246,10 @@ class DataStore {
       let changed = this.settingsCache !== settings;
       for (const k of COLLECTIONS) {
         const incoming = data[k] ?? [];
+        if (k === "services" && this.servicesFallback) {
+          if (incoming.length === 0) continue;
+          this.servicesFallback = false;
+        }
         if (JSON.stringify(incoming) !== JSON.stringify(this.cache.get(k) ?? [])) {
           this.cache.set(k, incoming);
           changed = true;
