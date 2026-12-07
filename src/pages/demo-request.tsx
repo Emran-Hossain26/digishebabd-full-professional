@@ -1,18 +1,20 @@
 // Book a demo / request a quote. Also lists every live demo.
 
 import { ExternalLink, Mail, MessageCircle, Phone } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { LeadForm } from "@/components/site/lead-form";
 import { Icon } from "@/lib/icons";
 import { useData, useSettings } from "@/data/store";
 import { useBi } from "@/lib/bi";
 import { usePageMeta } from "@/lib/seo";
-import { sortSoftware } from "@/lib/software";
+import { sortSoftware, demoHref } from "@/lib/software";
 
 export function DemoRequestPage() {
   const { pick, tr } = useBi();
   const s = useSettings();
   const software = sortSoftware(useData("software").filter((x) => x.published && x.demoUrl));
+  const [params] = useSearchParams();
+  const chosen = software.find((x) => x.slug === params.get("software"));
   usePageMeta(
     "Book a software demo or request a quote",
     "Book a live walkthrough or request a quote for HRMS, office intranet, canteen, IT management and newspaper circulation software in Bangladesh.",
@@ -41,7 +43,7 @@ export function DemoRequestPage() {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
         <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-          <LeadForm idPrefix="demo" />
+          <LeadForm key={chosen?.id ?? "any"} software={chosen} idPrefix="demo" />
         </div>
         <aside className="space-y-8">
           <div>
@@ -63,7 +65,7 @@ export function DemoRequestPage() {
             <ul className="mt-3 divide-y divide-border rounded-xl border border-border">
               {software.map((x) => (
                 <li key={x.id}>
-                  <a href={x.demoUrl} target="_blank" rel="noopener" className="flex items-center gap-3 p-3.5 text-sm font-semibold transition hover:bg-muted/60">
+                  <a href={demoHref(x)} target="_blank" rel="noopener" className="flex items-center gap-3 p-3.5 text-sm font-semibold transition hover:bg-muted/60">
                     <Icon name={x.icon} className="h-4 w-4 text-primary" />
                     <span className="flex-1">{pick(x.name)}</span>
                     <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />

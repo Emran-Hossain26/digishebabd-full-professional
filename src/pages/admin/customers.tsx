@@ -55,7 +55,13 @@ export function CustomersAdmin() {
       toast.error("You can't demote your own account");
       return;
     }
-    await db.patch("users", u.id, { role });
+    try {
+      await db.patch("users", u.id, { role });
+    } catch (e) {
+      await db.refresh();
+      toast.error((e as Error).message || "The role could not be changed");
+      return;
+    }
     await db.logActivity(me?.email ?? "system", `Role of ${u.email} changed to ${role}`);
     toast.success(`${u.name} is now ${ROLE_LABEL[role]}`);
   };
@@ -161,7 +167,7 @@ export function CustomersAdmin() {
                             <SelectTrigger className="h-8 w-36 text-xs"><SelectValue /></SelectTrigger>
                             <SelectContent>
                               <SelectItem value="customer">Customer</SelectItem>
-                              <SelectItem value="staff">Staff</SelectItem>
+                              <SelectItem value="staff">Moderator</SelectItem>
                               <SelectItem value="admin">Admin</SelectItem>
                               <SelectItem value="super_admin">Super Admin</SelectItem>
                             </SelectContent>

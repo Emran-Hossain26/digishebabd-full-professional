@@ -12,7 +12,7 @@ import type {
   DbDump,
   SiteSettings,
 } from "@/data/types";
-import { SCHEMA_VERSION } from "@/data/types";
+import { COLLECTION_NAMES, OPTIONAL_COLLECTIONS, SCHEMA_VERSION } from "@/data/types";
 import type { DataAdapter, DataBundle } from "@/data/adapters/types";
 import { LocalAdapter } from "@/data/adapters/local";
 import {
@@ -33,15 +33,12 @@ import {
 } from "@/data/seed";
 import { SEED_SOFTWARE } from "@/data/software-seed";
 import { hashPassword } from "@/lib/crypto";
+import { getSupabase } from "@/data/supabase-client";
 
-/** Collections added after the first release; missing in older backups is fine. */
-const OPTIONAL_COLLECTIONS: CollectionName[] = ["software", "leads"];
+const COLLECTIONS = COLLECTION_NAMES;
 
-const COLLECTIONS: CollectionName[] = [
-  "products", "categories", "orders", "users", "coupons", "reviews",
-  "testimonials", "faqs", "posts", "pages", "messages", "subscribers", "activity",
-  "keyPool", "tickets", "ledger", "expenses", "outbox", "stockAlerts", "cartSnapshots", "comments", "software", "leads",
-];
+/** Collections that hold real customer data, never seeded with demo rows in cloud mode. */
+const CLOUD_NO_SEED: CollectionName[] = ["users", "orders", "keyPool", "tickets", "ledger", "outbox", "cartSnapshots", "comments", "reviews"];
 
 const ACTIVITY_CAP = 400;
 
@@ -62,6 +59,16 @@ function mergeSettings(stored: any | null | undefined): SiteSettings {
     return out;
   };
   return merge(structuredClone(DEFAULT_SETTINGS), stored) as SiteSettings;
+}
+
+/** Balances and points are client-side numbers, so they are switched off when the data lives in the cloud. */
+function applyCloudLimits(s: SiteSettings): SiteSettings {
+  return {
+    ...s,
+    wallet: { ...s.wallet, enabled: false },
+    loyalty: { ...s.loyalty, enabled: false },
+    referral: { ...s.referral, enabled: false },
+  };
 }
 
 class DataStore {
@@ -96,11 +103,15 @@ class DataStore {
   private async boot(): Promise<void> {
     if (this.supabaseCfg) {
       const { SupabaseAdapter } = await import("@/data/adapters/supabase");
-      this.adapter = new SupabaseAdapter(this.supabaseCfg.url, this.supabaseCfg.key);
+      this.adapter = new SupabaseAdapter();
     }
     const { data, settings } = await this.adapter.loadAll();
     const isEmpty = COLLECTIONS.every((k) => (data[k] ?? []).length === 0);
-    if (isEmpty) {
+    if (this.mode === "supabase") {
+      // Cloud mode never seeds on its own: a super admin loads starter data once from Admin → Settings.
+      this.fillCaches(data);
+      this.settingsCache = applyCloudLimits(mergeSettings(settings));
+    } else if (isEmpty) {
       await this.seedInto();
       const fresh = await this.adapter.loadAll();
       this.fillCaches(fresh.data);
@@ -154,7 +165,51 @@ class DataStore {
     await this.adapter.upsert("comments", SEED_COMMENTS);
     await this.adapter.upsert("software", SEED_SOFTWARE);
     await this.adapter.upsert("leads", []);
+    await this.adapter.upsert("chats", []);
+    await this.adapter.upsert("chatMessages", []);
     await this.adapter.saveSettings(structuredClone(DEFAULT_SETTINGS));
+  }
+
+  /**
+   * Cloud mode only: a super admin loads the starter catalogue (products, software, FAQs, pages…)
+   * once. Demo accounts, orders, keys and tickets are deliberately left out.
+   */
+  async seedStarterData(): Promise<void> {
+    if (this.mode !== "supabase") throw new Error("Starter data is only needed in cloud mode");
+    const rows: [CollectionName, unknown[]][] = [
+      ["products", SEED_PRODUCTS], ["categories", SEED_CATEGORIES], ["coupons", SEED_COUPONS],
+      ["testimonials", SEED_TESTIMONIALS], ["faqs", SEED_FAQS], ["posts", SEED_POSTS],
+      ["pages", SEED_PAGES], ["expenses", []], ["software", SEED_SOFTWARE],
+    ];
+    for (const [k, items] of rows) {
+      if (CLOUD_NO_SEED.includes(k) || items.length === 0) continue;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await this.adapter.upsert(k, items as any);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      this.cache.set(k, items as any[]);
+    }
+    await this.adapter.saveSettings(structuredClone(DEFAULT_SETTINGS));
+    this.settingsCache = applyCloudLimits(structuredClone(DEFAULT_SETTINGS));
+    this.notify();
+  }
+
+  /**
+   * Find an order by its public code. In cloud mode a guest must also give the phone number used at
+   * checkout, and the lookup runs in the database (guests cannot read the orders table).
+   */
+  async trackOrder(code: string, phone: string): Promise<Collections["orders"] | null> {
+    const c = code.trim().toUpperCase();
+    const own = this.list("orders").find((o) => o.code.toUpperCase() === c);
+    if (own || this.mode !== "supabase") return own ?? null;
+    const sb = await getSupabase();
+    const { data, error } = await sb.rpc("dsb_track_order", { p_code: c, p_phone: phone });
+    if (error) throw new Error(error.message);
+    return (data as Collections["orders"] | null) ?? null;
+  }
+
+  /** Re-read everything from the adapter (used after sign-in/out in cloud mode). */
+  refresh(): Promise<void> {
+    return this.reloadExternal();
   }
 
   private reloading = false;
@@ -171,7 +226,7 @@ class DataStore {
           changed = true;
         }
       }
-      const merged = mergeSettings(settings);
+      const merged = this.mode === "supabase" ? applyCloudLimits(mergeSettings(settings)) : mergeSettings(settings);
       if (JSON.stringify(merged) !== JSON.stringify(this.settingsCache)) {
         this.settingsCache = merged;
         changed = true;
@@ -259,9 +314,10 @@ class DataStore {
   }
 
   async putSettings(s: SiteSettings): Promise<void> {
-    this.settingsCache = { ...s, updatedAt: new Date().toISOString() };
+    const saved = { ...s, updatedAt: new Date().toISOString() };
+    this.settingsCache = this.mode === "supabase" ? applyCloudLimits(saved) : saved;
     this.notify();
-    await this.adapter.saveSettings(this.settingsCache);
+    await this.adapter.saveSettings(saved);
   }
 
   async logActivity(actor: string, action: string, detail?: string): Promise<void> {

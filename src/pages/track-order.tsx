@@ -8,30 +8,47 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { OrderItems, OrderPaymentBlock, OrderTimeline, StatusBadge } from "@/components/site/order-parts";
-import { useData } from "@/data/store";
+import { db } from "@/data/store";
+import { CLOUD_MODE } from "@/data/supabase-client";
 import { usePageMeta } from "@/lib/seo";
 import { formatDateTime, tk } from "@/lib/format";
 import type { Order } from "@/data/types";
 
 export function TrackOrderPage() {
   usePageMeta("Track Order", "Check the live status of your Digital Sheba BD order.");
-  const orders = useData("orders");
   const [code, setCode] = useState("");
+  const [phone, setPhone] = useState("");
+  const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const search = (e: React.FormEvent) => {
+  const search = async (e: React.FormEvent) => {
     e.preventDefault();
     const c = code.trim().toUpperCase();
     if (!c) return;
-    const found = orders.find((o) => o.code.toUpperCase() === c);
-    if (!found) {
+    if (CLOUD_MODE && phone.replace(/\D/g, "").length < 10 && !db.list("orders").some((o) => o.code.toUpperCase() === c)) {
       setResult(null);
-      setError(`No order found with code "${c}". Check the code (format DS-YYMMDD-XXXX) or contact support.`);
+      setError("Enter the mobile number you used at checkout.");
       return;
     }
-    setError(null);
-    setResult(found);
+    setBusy(true);
+    try {
+      const found = await db.trackOrder(c, phone);
+      if (!found) {
+        setResult(null);
+        setError(CLOUD_MODE
+          ? `No order matches that code and phone number. Check both, or contact support.`
+          : `No order found with code "${c}". Check the code (format DS-YYMMDD-XXXX) or contact support.`);
+        return;
+      }
+      setError(null);
+      setResult(found);
+    } catch {
+      setResult(null);
+      setError("Could not look up the order right now. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -44,7 +61,7 @@ export function TrackOrderPage() {
         <p className="mt-2 text-muted-foreground">Enter the order code from your confirmation (e.g. DS-260130-A7K2).</p>
       </div>
 
-      <form onSubmit={search} className="mx-auto mt-6 flex max-w-md gap-2">
+      <form onSubmit={search} className="mx-auto mt-6 flex max-w-md flex-wrap gap-2 sm:flex-nowrap">
         <Input
           value={code}
           onChange={(e) => { setCode(e.target.value); setError(null); }}
@@ -52,7 +69,17 @@ export function TrackOrderPage() {
           className="h-11 font-mono uppercase"
           aria-label="Order code"
         />
-        <Button type="submit" size="lg" className="shrink-0"><Search className="h-4 w-4" /> Track</Button>
+        {CLOUD_MODE && (
+          <Input
+            value={phone}
+            onChange={(e) => { setPhone(e.target.value); setError(null); }}
+            placeholder="01XXXXXXXXX"
+            className="h-11 font-mono"
+            inputMode="tel"
+            aria-label="Mobile number used at checkout"
+          />
+        )}
+        <Button type="submit" size="lg" className="shrink-0" disabled={busy}><Search className="h-4 w-4" /> Track</Button>
       </form>
       {error && <p className="mx-auto mt-3 max-w-md text-center text-sm font-medium text-destructive">{error}</p>}
 

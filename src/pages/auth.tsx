@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/context/auth";
 import { db } from "@/data/store";
+import { CLOUD_MODE, getSupabase } from "@/data/supabase-client";
 import { useCart } from "@/context/cart";
 import { usePageMeta } from "@/lib/seo";
 import { isValidBdPhone, isValidEmail } from "@/lib/checkout";
@@ -76,6 +77,7 @@ export function AuthPage() {
     const res = await register(rName, rEmail, rPhone, rPw);
     setBusy(false);
     if (!res.ok) return setRErr(res.error ?? "Registration failed");
+    if (res.notice) return void toast.success(res.notice, { duration: 8000 });
     toast.success("Account created — welcome to Digital Sheba BD.");
     navigate(redirect);
   };
@@ -114,17 +116,23 @@ export function AuthPage() {
                   </div>
                 </div>
                 {liErr && <p className="text-sm font-medium text-destructive">{liErr}</p>}
-                <div className="space-y-1.5">
-                  <Label htmlFor="li-totp">Two-factor code (if enabled)</Label>
-                  <Input id="li-totp" value={totpInput} onChange={(e) => setTotpInput(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="123456" className="font-mono" inputMode="numeric" />
-                </div>
+                {!CLOUD_MODE && (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="li-totp">Two-factor code (if enabled)</Label>
+                    <Input id="li-totp" value={totpInput} onChange={(e) => setTotpInput(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="123456" className="font-mono" inputMode="numeric" />
+                  </div>
+                )}
                 <Button type="submit" className="w-full" size="lg" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
                 <Button
                   type="button"
                   variant="outline"
                   className="w-full"
-                  onClick={() => {
-                    if (db.getSettings().integrations.googleLogin.enabled) {
+                  onClick={async () => {
+                    if (CLOUD_MODE && db.getSettings().integrations.googleLogin.enabled) {
+                      const sb = await getSupabase();
+                      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}${redirect}` } });
+                      if (error) toast.error(error.message);
+                    } else if (db.getSettings().integrations.googleLogin.enabled) {
                       toast.info("Google login activates with Supabase Auth — connect your Supabase project first (see docs).");
                     } else {
                       toast.info("Enable Google login in Admin → Site Settings → Integrations (requires Supabase Auth).");
@@ -136,6 +144,7 @@ export function AuthPage() {
                 </Button>
               </form>
 
+              {import.meta.env.DEV && !CLOUD_MODE && (
               <div className="mt-4 flex items-start gap-2 rounded-lg bg-accent px-3 py-2.5 text-xs text-accent-foreground">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                 <div>
@@ -145,6 +154,7 @@ export function AuthPage() {
                   <p className="mt-1 flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> Admins can enable 2FA in Site Settings → Security.</p>
                 </div>
               </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

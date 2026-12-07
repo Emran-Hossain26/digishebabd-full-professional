@@ -14,11 +14,12 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { AdminPageHeader, ConfirmButton } from "@/components/admin/bits";
+import { DemoUploader } from "@/components/admin/demo-uploader";
 import { BiField, BiList, BiPairList, emptyBi } from "@/components/admin/bi-field";
 import { useAuth } from "@/context/auth";
 import { db, useData } from "@/data/store";
 import { ICON_KEYS, Icon } from "@/lib/icons";
-import { hasPrice, sortSoftware, softwareUrl, STATUS_LABEL } from "@/lib/software";
+import { hasPrice, sortSoftware, softwareUrl, STATUS_LABEL, demoHref } from "@/lib/software";
 import type { Software, SoftwarePlan } from "@/data/types";
 
 const slugify = (s: string) =>
@@ -132,7 +133,7 @@ export function SoftwareAdmin() {
                     <Button variant="ghost" size="icon" className="h-8 w-8" disabled aria-label="Not published"><EyeOff className="h-4 w-4" /></Button>
                   )}
                   {s.demoUrl && (
-                    <Button variant="ghost" size="icon" className="h-8 w-8" asChild><a href={s.demoUrl} target="_blank" rel="noopener" aria-label="Open demo"><ExternalLink className="h-4 w-4" /></a></Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8" asChild><a href={demoHref(s)} target="_blank" rel="noopener" aria-label="Open demo"><ExternalLink className="h-4 w-4" /></a></Button>
                   )}
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => duplicate(s)} aria-label="Duplicate"><Copy className="h-4 w-4" /></Button>
                   <Button variant="outline" size="sm" className="ml-1" onClick={() => setEditing(s)}><Pencil className="h-3.5 w-3.5" /> Edit</Button>
@@ -287,9 +288,13 @@ function SoftwareDialog({ software, nextOrder, onClose }: { software: Software |
 
           <TabsContent value="links" className="mt-4 space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="sw-demo">Demo URL (opens in a new tab)</Label>
+              <Label>Demo file (mockup.html)</Label>
+              <DemoUploader softwareId={software?.id ?? ""} saved={!isNew} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="sw-demo">Demo address (optional)</Label>
               <Input id="sw-demo" value={form.demoUrl} onChange={(e) => set({ demoUrl: e.target.value })} placeholder={`/demos/${form.slug || "software-name"}.html`} />
-              <p className="text-[11px] text-muted-foreground">Put the mockup file in the project folder public/demos/ and enter its path here.</p>
+              <p className="text-[11px] text-muted-foreground">Leave it as is when you upload a file above. An https:// address here sends visitors to that site instead. Any value switches the Live demo button on.</p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="sw-mt">SEO title (English, optional)</Label>

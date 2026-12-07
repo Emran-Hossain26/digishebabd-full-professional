@@ -17,6 +17,7 @@ import {
   Star,
   UserRound,
   Wallet,
+  MessagesSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -37,6 +38,8 @@ import { usePageMeta } from "@/lib/seo";
 import { formatDateTime, tk } from "@/lib/format";
 import { ROLE_LABEL } from "@/context/auth";
 import { uid } from "@/data/ids";
+import { CustomerChat } from "@/components/chat/customer-chat";
+import { unreadForUser } from "@/lib/chat";
 import type { LedgerEntry, Order, Ticket } from "@/data/types";
 
 export function AccountPage() {
@@ -51,6 +54,7 @@ export function AccountPage() {
   const ordersAll = useData("orders");
   const ledger = useData("ledger");
   const tickets = useData("tickets");
+  const chats = useData("chats");
   const settings = useSettings();
   const navigate = useNavigate();
   const [detail, setDetail] = useState<Order | null>(null);
@@ -119,6 +123,7 @@ export function AccountPage() {
           <TabsTrigger value="overview">{t("Overview")}</TabsTrigger>
           <TabsTrigger value="orders"><Package className="mr-1.5 h-4 w-4" /> {t("Orders")} ({orders.length})</TabsTrigger>
           {settings.wallet.enabled && <TabsTrigger value="wallet"><Wallet className="mr-1.5 h-4 w-4" /> {t("Wallet")}</TabsTrigger>}
+          <TabsTrigger value="chat"><MessagesSquare className="mr-1.5 h-4 w-4" /> {t("Chat")}{user && unreadForUser(chats, user.id) > 0 ? ` (${unreadForUser(chats, user.id)})` : ""}</TabsTrigger>
           <TabsTrigger value="support"><LifeBuoy className="mr-1.5 h-4 w-4" /> {t("Support")} ({myTickets.filter((x) => x.status !== "closed").length})</TabsTrigger>
           {settings.referral.enabled && <TabsTrigger value="refer"><Share2 className="mr-1.5 h-4 w-4" /> {t("Refer & Earn")}</TabsTrigger>}
           <TabsTrigger value="wishlist"><Heart className="mr-1.5 h-4 w-4" /> {t("Wishlist")} ({wishProducts.length})</TabsTrigger>
@@ -253,6 +258,10 @@ export function AccountPage() {
             </div>
           </TabsContent>
         )}
+
+        <TabsContent value="chat" className="mt-4">
+          <CustomerChat me={me} />
+        </TabsContent>
 
         {/* ── Support tickets (F6) ── */}
         <TabsContent value="support" className="mt-4">

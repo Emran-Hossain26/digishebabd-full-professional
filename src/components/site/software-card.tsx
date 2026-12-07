@@ -5,7 +5,7 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/lib/icons";
 import { useBi } from "@/lib/bi";
-import { STATUS_LABEL, hasPrice, planPriceLabel, softwareUrl } from "@/lib/software";
+import { STATUS_LABEL, hasPrice, planPriceLabel, softwareUrl, demoHref } from "@/lib/software";
 import type { Software } from "@/data/types";
 
 export function SoftwareCard({ software }: { software: Software }) {
@@ -62,7 +62,7 @@ export function SoftwareCard({ software }: { software: Software }) {
         </Button>
         {software.demoUrl && (
           <Button asChild size="sm" variant="outline">
-            <a href={software.demoUrl} target="_blank" rel="noopener">
+            <a href={demoHref(software)} target="_blank" rel="noopener">
               {tr("Live demo", "লাইভ ডেমো")} <ExternalLink className="h-3.5 w-3.5" />
               <span className="sr-only">{tr("(opens in a new tab)", "(নতুন ট্যাবে খুলবে)")}</span>
             </a>

@@ -1,131 +1,162 @@
-// SupabaseAdapter — activates when VITE_DATA_MODE=supabase and the two
-// VITE_SUPABASE_* keys are set in .env. Maps collections to tables using
-// camelCase ↔ snake_case conversion; nested objects (plans, items, customer…)
-// are stored as jsonb columns. Run supabase/schema.sql in your Supabase SQL
-// Editor first (see docs/04-ADMIN-GUIDE-AND-HANDOVER.md).
+// SupabaseAdapter - active when VITE_DATA_MODE=supabase and both VITE_SUPABASE_* values are set.
+//
+// Every collection lives in its own table named dsb_<snake_case_collection>, shaped
+//   id text primary key, owner text, data jsonb, created_at, updated_at
+// so adding a field never needs a migration. `owner` copies item.userId and is what the
+// row-level-security policies check. Accounts are the exception: they live in dsb_profiles
+// (linked to Supabase Auth, no password column). Run supabase/setup.sql first.
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CollectionName, Collections, SiteSettings } from "@/data/types";
 import type { DataAdapter, DataBundle } from "@/data/adapters/types";
-import { SCHEMA_VERSION } from "@/data/types";
+import { COLLECTION_NAMES, SCHEMA_VERSION } from "@/data/types";
+import { getSupabase } from "@/data/supabase-client";
 
-const COLLECTIONS: CollectionName[] = [
-  "products", "categories", "orders", "users", "coupons", "reviews",
-  "testimonials", "faqs", "posts", "pages", "messages", "subscribers", "activity",
-  "keyPool", "tickets", "ledger", "expenses", "outbox", "stockAlerts", "cartSnapshots", "comments", "software", "leads",
-];
+const snake = (s: string) => s.replace(/[A-Z]/g, (c) => "_" + c.toLowerCase());
+export const tableOf = (k: CollectionName) => (k === "users" ? "dsb_profiles" : `dsb_${snake(k)}`);
 
-const SETTINGS_TABLE = "site_settings";
+/** Customer-side writes that the policies rightly refuse (stock, coupon counters, key hand-over...). */
+const SOFT_FAIL: CollectionName[] = ["keyPool", "products", "coupons", "ledger", "users", "outbox", "cartSnapshots", "stockAlerts", "activity"];
 
-/** Columns stored as jsonb (camelCase names per collection). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const JSON_COLS: Record<string, string[]> = {
-  products: ["plans", "features", "images"],
-  orders: ["items", "customer", "payment"],
-  posts: ["tags"],
-  software: ["name", "category", "tagline", "summary", "problem", "marketValue", "modules", "benefits", "audience", "techStack", "faqs", "plans"],
-  settings: ["socials", "announcement", "hero", "theme", "sections", "deals", "payments", "integrations", "seo", "rolePermissions", "showcase", "currency", "reseller", "referral", "loyalty", "wallet", "renewal", "notifyMe", "abandonedCart", "blogComments", "dailySummary", "autoBackup"],
-};
-
-const camelToSnake = (s: string) => s.replace(/[A-Z]/g, (c) => "_" + c.toLowerCase());
-const snakeToCamel = (s: string) => s.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+type Row = Record<string, unknown>;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function toRow(item: any, jsonCols: string[]): Record<string, unknown> {
-  const row: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(item)) {
-    if (value === undefined) continue;
-    row[camelToSnake(key)] = jsonCols.includes(key) ? JSON.stringify(value) : value;
+function toRow(k: CollectionName, item: any): Row {
+  if (k === "users") {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { id, name, email, phone, role, blocked, createdAt, passHash, ...rest } = item;
+    return { id, name, email, phone, role, blocked, created_at: createdAt, data: rest };
   }
-  return row;
+  return { id: item.id, owner: item.userId ?? null, data: item };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function fromRow(row: Record<string, unknown>, jsonCols: string[]): any {
-  const item: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(row)) {
-    const camel = snakeToCamel(key);
-    if (jsonCols.includes(camel) && typeof value === "string") {
-      try {
-        item[camel] = JSON.parse(value);
-      } catch {
-        item[camel] = value;
-      }
-    } else {
-      item[camel] = value;
-    }
+function fromRow(k: CollectionName, row: Row): any {
+  if (k === "users") {
+    return {
+      ...(row.data as object),
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      phone: row.phone,
+      role: row.role,
+      blocked: row.blocked,
+      createdAt: row.created_at,
+      passHash: "",
+    };
   }
-  return item;
+  return row.data;
 }
 
 export class SupabaseAdapter implements DataAdapter {
   readonly name = "supabase" as const;
-  private sb: SupabaseClient;
+  private sb!: SupabaseClient;
+  private ready: Promise<void>;
   private external: (() => void) | null = null;
 
-  constructor(url: string, anonKey: string) {
-    this.sb = createClient(url, anonKey);
+  constructor() {
+    this.ready = getSupabase().then((c) => {
+      this.sb = c;
+    });
   }
 
   onExternalChange(cb: () => void): () => void {
-    // Lightweight realtime: poll for the newest activity timestamp via a
-    // channel-less subscription would need exact config; a simple interval
-    // reload (cheap at this data scale) keeps the UI live.
     this.external = cb;
-    const t = window.setInterval(() => this.external?.(), 15_000);
+    const poll = window.setInterval(() => this.external?.(), 20_000);
+    let debounce = 0;
+    const ping = () => {
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(() => this.external?.(), 400);
+    };
+    let channel: ReturnType<SupabaseClient["channel"]> | null = null;
+    let unsub: (() => void) | null = null;
+    void this.ready.then(() => {
+      channel = this.sb
+        .channel("dsb-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: tableOf("chatMessages") }, ping)
+        .on("postgres_changes", { event: "*", schema: "public", table: tableOf("chats") }, ping)
+        .on("postgres_changes", { event: "*", schema: "public", table: tableOf("leads") }, ping)
+        .on("postgres_changes", { event: "*", schema: "public", table: tableOf("orders") }, ping)
+        .subscribe();
+      // Reload when the signed-in user changes, so role-limited rows appear or disappear at once.
+      const { data } = this.sb.auth.onAuthStateChange(() => ping());
+      unsub = () => data.subscription.unsubscribe();
+    });
     return () => {
-      window.clearInterval(t);
+      window.clearInterval(poll);
+      window.clearTimeout(debounce);
+      if (channel) void this.sb.removeChannel(channel);
+      unsub?.();
       this.external = null;
     };
   }
 
   async loadAll(): Promise<{ data: DataBundle; settings: SiteSettings | null }> {
+    await this.ready;
     const data = {} as DataBundle;
-    for (const k of COLLECTIONS) {
-      const jsonCols = JSON_COLS[k] ?? [];
-      const { result, error } = await this.select(k);
-      if (error) throw new Error(`Supabase load failed for "${k}": ${error.message}`);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (data as any)[k] = result.map((r) => fromRow(r, jsonCols));
-    }
+    const results = await Promise.all(
+      COLLECTION_NAMES.map(async (k) => {
+        const { data: rows, error } = await this.sb.from(tableOf(k)).select("*");
+        if (error) throw new Error(`Supabase load failed for "${k}": ${error.message}. Did you run supabase/setup.sql?`);
+        return [k, (rows ?? []).map((r) => fromRow(k, r as Row))] as const;
+      }),
+    );
+    for (const [k, rows] of results) (data as Record<string, unknown>)[k] = rows;
     let settings: SiteSettings | null = null;
-    {
-      const { result, error } = await this.select(SETTINGS_TABLE as CollectionName);
-      if (!error && result[0]) settings = fromRow(result[0], JSON_COLS.settings!) as SiteSettings;
-    }
+    const { data: srow, error } = await this.sb.from("dsb_settings").select("data").eq("id", "singleton").maybeSingle();
+    if (!error && srow) settings = srow.data as SiteSettings;
     return { data, settings };
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private async select(table: string): Promise<{ result: any[]; error: { message: string } | null }> {
-    const { data, error } = await this.sb.from(table).select("*");
-    return { result: data ?? [], error: error ? { message: error.message } : null };
   }
 
   async upsert<K extends CollectionName>(k: K, items: Collections[K][]) {
     if (items.length === 0) return;
-    const jsonCols = JSON_COLS[k] ?? [];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const rows = items.map((it) => toRow(it, jsonCols) as any);
-    const { error } = await this.sb.from(k).upsert(rows);
-    if (error) throw new Error(`Supabase upsert failed for "${k}": ${error.message}`);
+    await this.ready;
+    const table = tableOf(k);
+    const rows = items.map((it) => toRow(k, it));
+    let error: { code?: string; message: string } | null;
+    if (k === "users") {
+      // Accounts are created by Supabase Auth (a trigger adds the profile), so only updates are possible here.
+      error = null;
+      for (const row of rows) {
+        const { id, ...rest } = row;
+        const res = await this.sb.from(table).update(rest).eq("id", id as string);
+        if (res.error) {
+          error = res.error;
+          break;
+        }
+      }
+    } else {
+      // Insert first so visitors only need INSERT rights; fall back to upsert for edits by permitted roles.
+      ({ error } = await this.sb.from(table).insert(rows));
+      if (error && (error.code === "23505" || error.code === "42501")) ({ error } = await this.sb.from(table).upsert(rows));
+    }
+    if (error) {
+      if (SOFT_FAIL.includes(k) && (error.code === "42501" || /row-level security/i.test(error.message))) {
+        console.warn(`[supabase] ${k}: write skipped (not permitted for this account)`);
+        return;
+      }
+      throw new Error(`Supabase save failed for "${k}": ${error.message}`);
+    }
   }
 
   async remove<K extends CollectionName>(k: K, ids: string[]) {
     if (ids.length === 0) return;
-    const { error } = await this.sb.from(k).delete().in("id", ids);
-    if (error) throw new Error(`Supabase delete failed for "${k}": ${error.message}`);
+    await this.ready;
+    const { error } = await this.sb.from(tableOf(k)).delete().in("id", ids);
+    if (error && !(SOFT_FAIL.includes(k) && error.code === "42501")) throw new Error(`Supabase delete failed for "${k}": ${error.message}`);
   }
 
   async saveSettings(s: SiteSettings) {
-    const row = { id: "singleton", schema_version: SCHEMA_VERSION, ...toRow(s, JSON_COLS.settings!) };
-    const { error } = await this.sb.from(SETTINGS_TABLE).upsert(row);
+    await this.ready;
+    const { error } = await this.sb.from("dsb_settings").upsert({ id: "singleton", schema_version: SCHEMA_VERSION, data: s });
     if (error) throw new Error(`Supabase settings save failed: ${error.message}`);
   }
 
   async clearAll() {
-    for (const k of COLLECTIONS) {
-      const { error } = await this.sb.from(k).delete().neq("id", "__none__");
+    await this.ready;
+    for (const k of COLLECTION_NAMES) {
+      if (k === "users") continue; // never wipe accounts from the browser
+      const { error } = await this.sb.from(tableOf(k)).delete().neq("id", "__none__");
       if (error) throw new Error(`Supabase clear failed for "${k}": ${error.message}`);
     }
   }

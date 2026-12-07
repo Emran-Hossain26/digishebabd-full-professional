@@ -8,24 +8,27 @@ import type { Role, User } from "@/data/types";
 import { uid } from "@/data/ids";
 import { hashPassword, verifyPassword } from "@/lib/crypto";
 import { useData } from "@/data/store";
+import { CLOUD_MODE, getSupabase } from "@/data/supabase-client";
 
 export const ROLE_RANK: Record<Role, number> = { customer: 0, reseller: 0, staff: 1, admin: 2, super_admin: 3 };
 
 export const ROLE_LABEL: Record<Role, string> = {
   customer: "Customer",
   reseller: "Reseller",
-  staff: "Staff",
+  staff: "Moderator",
   admin: "Admin",
   super_admin: "Super Admin",
 };
 
 type AuthContextValue = {
   user: User | null;
+  /** True while a cloud session is being restored on page load. */
+  loading: boolean;
   isAdmin: boolean;
   isSuperAdmin: boolean;
   isStaffOrAbove: boolean;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  register: (name: string, email: string, phone: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  register: (name: string, email: string, phone: string, password: string) => Promise<{ ok: boolean; error?: string; notice?: string }>;
   logout: () => void;
   updateProfile: (patch: Partial<Pick<User, "name" | "phone">>) => Promise<{ ok: boolean; error?: string }>;
   changePassword: (current: string, next: string) => Promise<{ ok: boolean; error?: string }>;
@@ -35,7 +38,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 const SESSION_KEY = "dsb:session";
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+function LocalAuthProvider({ children }: { children: ReactNode }) {
   const users = useData("users");
   const [userId, setUserId] = useState<string | null>(() => localStorage.getItem(SESSION_KEY));
 
@@ -124,6 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: AuthContextValue = {
     user,
+    loading: false,
     isAdmin: !!user && ROLE_RANK[user.role] >= ROLE_RANK.admin,
     isSuperAdmin: !!user && user.role === "super_admin",
     isStaffOrAbove: !!user && ROLE_RANK[user.role] >= ROLE_RANK.staff,
@@ -141,4 +145,104 @@ export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
   return ctx;
+}
+
+// ─── Cloud mode: Supabase Auth ───────────────────────────────────────────────
+// Accounts live in Supabase Auth; the matching row in dsb_profiles (created by a database
+// trigger) carries the name, phone and role. Roles can only be changed by a super admin.
+
+function CloudAuthProvider({ children }: { children: ReactNode }) {
+  const users = useData("users");
+  const [authId, setAuthId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let off: (() => void) | undefined;
+    let alive = true;
+    void getSupabase().then(async (sb) => {
+      const { data } = await sb.auth.getSession();
+      if (!alive) return;
+      setAuthId(data.session?.user.id ?? null);
+      setLoading(false);
+      const sub = sb.auth.onAuthStateChange((_e, session) => setAuthId(session?.user.id ?? null));
+      off = () => sub.data.subscription.unsubscribe();
+    });
+    return () => {
+      alive = false;
+      off?.();
+    };
+  }, []);
+
+  const user = useMemo(() => {
+    if (!authId) return null;
+    const u = users.find((x) => x.id === authId);
+    return u && !u.blocked ? u : null;
+  }, [authId, users]);
+
+  const login = useCallback(async (email: string, password: string) => {
+    const sb = await getSupabase();
+    const { error } = await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    if (error) return { ok: false, error: /confirm/i.test(error.message) ? "Please confirm your email first (check your inbox)." : "Incorrect email or password" };
+    await db.refresh();
+    return { ok: true };
+  }, []);
+
+  const register = useCallback(async (name: string, email: string, phone: string, password: string) => {
+    const sb = await getSupabase();
+    const { data, error } = await sb.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password,
+      options: { data: { name: name.trim(), phone: phone.trim() } },
+    });
+    if (error) return { ok: false, error: error.message };
+    if (!data.session) return { ok: true, notice: "Account created. Check your email to confirm it, then sign in." };
+    await db.refresh();
+    return { ok: true };
+  }, []);
+
+  const logout = useCallback(() => {
+    void getSupabase().then(async (sb) => {
+      await sb.auth.signOut();
+      await db.refresh();
+    });
+  }, []);
+
+  const updateProfile = useCallback(
+    async (patch: Partial<Pick<User, "name" | "phone">>) => {
+      if (!user) return { ok: false, error: "Not signed in" };
+      await db.patch("users", user.id, patch);
+      return { ok: true };
+    },
+    [user],
+  );
+
+  const changePassword = useCallback(
+    async (current: string, next: string) => {
+      if (!user) return { ok: false, error: "Not signed in" };
+      const sb = await getSupabase();
+      const check = await sb.auth.signInWithPassword({ email: user.email, password: current });
+      if (check.error) return { ok: false, error: "Current password is incorrect" };
+      const { error } = await sb.auth.updateUser({ password: next });
+      return error ? { ok: false, error: error.message } : { ok: true };
+    },
+    [user],
+  );
+
+  const value: AuthContextValue = {
+    user,
+    loading,
+    isAdmin: !!user && ROLE_RANK[user.role] >= ROLE_RANK.admin,
+    isSuperAdmin: !!user && user.role === "super_admin",
+    isStaffOrAbove: !!user && ROLE_RANK[user.role] >= ROLE_RANK.staff,
+    login,
+    register,
+    logout,
+    updateProfile,
+    changePassword,
+  };
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  return CLOUD_MODE ? <CloudAuthProvider>{children}</CloudAuthProvider> : <LocalAuthProvider>{children}</LocalAuthProvider>;
 }

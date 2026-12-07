@@ -11,7 +11,7 @@ import { Icon } from "@/lib/icons";
 import { useData } from "@/data/store";
 import { useBi, bnDigits } from "@/lib/bi";
 import { absoluteUrl, breadcrumbLd, useJsonLd, usePageMeta } from "@/lib/seo";
-import { STATUS_LABEL, hasPrice, planPriceLabel, softwareUrl, sortSoftware } from "@/lib/software";
+import { STATUS_LABEL, hasPrice, planPriceLabel, softwareUrl, sortSoftware, demoHref } from "@/lib/software";
 import { cn } from "@/lib/utils";
 import { NotFoundPage } from "@/pages/not-found";
 
@@ -98,7 +98,7 @@ export function SoftwareDetailPage() {
             <div className="mt-7 flex flex-wrap gap-3">
               {sw.demoUrl && (
                 <Button asChild size="lg" className="rounded-full px-7">
-                  <a href={sw.demoUrl} target="_blank" rel="noopener">
+                  <a href={demoHref(sw)} target="_blank" rel="noopener">
                     {tr("Open live demo", "লাইভ ডেমো খুলুন")} <ExternalLink className="h-4 w-4" />
                     <span className="sr-only">{tr("(opens in a new tab)", "(নতুন ট্যাবে খুলবে)")}</span>
                   </a>
@@ -258,7 +258,7 @@ export function SoftwareDetailPage() {
             </p>
             {sw.demoUrl && (
               <Button asChild variant="outline" className="mt-5">
-                <a href={sw.demoUrl} target="_blank" rel="noopener">
+                <a href={demoHref(sw)} target="_blank" rel="noopener">
                   {tr("Try the live demo first", "আগে লাইভ ডেমো দেখুন")} <ExternalLink className="h-4 w-4" />
                 </a>
               </Button>

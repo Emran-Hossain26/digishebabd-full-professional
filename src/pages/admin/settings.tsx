@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CLOUD_MODE } from "@/data/supabase-client";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ConfirmButton } from "@/components/admin/bits";
@@ -77,6 +78,17 @@ export function SettingsAdmin() {
       setDraft(structuredClone(db.getSettings()));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Import failed");
+    }
+  };
+
+  const loadStarter = async () => {
+    try {
+      await db.seedStarterData();
+      await db.logActivity(user?.email ?? "system", "Loaded starter data");
+      toast.success("Starter catalogue loaded");
+      setDraft(structuredClone(db.getSettings()));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not load starter data");
     }
   };
 
@@ -673,7 +685,7 @@ export function SettingsAdmin() {
                 <thead>
                   <tr className="border-b text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                     <th className="py-2 pr-4">Module</th>
-                    <th className="py-2 pr-4 text-center">Staff</th>
+                    <th className="py-2 pr-4 text-center">Moderator</th>
                     <th className="py-2 text-center">Admin</th>
                   </tr>
                 </thead>
@@ -748,6 +760,25 @@ export function SettingsAdmin() {
                 <Button variant="outline" className="w-full" onClick={() => fileRef.current?.click()}>Choose backup file…</Button>
               </CardContent>
             </Card>
+            {CLOUD_MODE ? (
+              <Card className="pt-6">
+                <CardContent className="space-y-3 text-center">
+                  <Database className="mx-auto h-8 w-8 text-primary" />
+                  <h2 className="font-extrabold">Load starter data</h2>
+                  <p className="text-xs text-muted-foreground">Cloud database: adds the starter products, software, FAQs, blog posts and pages, and resets site settings. Do this once on a new project. Super admin only.</p>
+                  <ConfirmButton
+                    variant="default"
+                    size="default"
+                    confirmLabel="Load now"
+                    title="Load the starter catalogue?"
+                    description="Items with the same ID are overwritten and site settings return to defaults. Orders, customers and chats are not touched."
+                    onConfirm={loadStarter}
+                  >
+                    <Database className="h-4 w-4" /> Load starter data
+                  </ConfirmButton>
+                </CardContent>
+              </Card>
+            ) : (
             <Card className="pt-6">
               <CardContent className="space-y-3 text-center">
                 <RotateCcw className="mx-auto h-8 w-8 text-destructive" />
@@ -765,12 +796,13 @@ export function SettingsAdmin() {
                 </ConfirmButton>
               </CardContent>
             </Card>
+            )}
           </div>
 
           <Card className="mt-4 pt-6">
             <CardContent className="text-sm text-muted-foreground">
               <p className="font-bold text-foreground">Moving to Supabase later? Easy:</p>
-              <p className="mt-1">1. Export a backup here · 2. Create a free project at supabase.com · 3. Run <code className="rounded bg-muted px-1">supabase/schema.sql</code> in its SQL Editor · 4. Put your URL + anon key in <code className="rounded bg-muted px-1">.env</code> and set <code className="rounded bg-muted px-1">VITE_DATA_MODE=supabase</code> · 5. Import this backup JSON through a one-time script (docs/04 has exact steps).</p>
+              <p className="mt-1">1. Export a backup here · 2. Create a free project at supabase.com · 3. Run <code className="rounded bg-muted px-1">supabase/setup.sql</code> in its SQL Editor · 4. Put your URL + anon key in <code className="rounded bg-muted px-1">.env</code> and set <code className="rounded bg-muted px-1">VITE_DATA_MODE=supabase</code> · 5. Import this backup JSON through a one-time script (docs/04 has exact steps).</p>
             </CardContent>
           </Card>
         </TabsContent>

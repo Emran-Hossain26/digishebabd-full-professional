@@ -20,6 +20,7 @@ const CartPage = lazy(() => import("@/pages/cart").then((m) => ({ default: m.Car
 const CheckoutPage = lazy(() => import("@/pages/checkout").then((m) => ({ default: m.CheckoutPage })));
 const OrderConfirmPage = lazy(() => import("@/pages/order-confirm").then((m) => ({ default: m.OrderConfirmPage })));
 const TrackOrderPage = lazy(() => import("@/pages/track-order").then((m) => ({ default: m.TrackOrderPage })));
+const SoftwareDemoPage = lazy(() => import("@/pages/software-demo").then((m) => ({ default: m.SoftwareDemoPage })));
 const AuthPage = lazy(() => import("@/pages/auth").then((m) => ({ default: m.AuthPage })));
 const AccountPage = lazy(() => import("@/pages/account").then((m) => ({ default: m.AccountPage })));
 const AboutPage = lazy(() => import("@/pages/about").then((m) => ({ default: m.AboutPage })));
@@ -64,6 +65,7 @@ function SiteLayout() {
 export function App() {
   return (
     <Routes>
+      <Route path="/software/:slug/demo" element={<Suspense fallback={null}><SoftwareDemoPage /></Suspense>} />
       <Route element={<SiteLayout />}>
         <Route index element={<Home />} />
         <Route path="/software" element={<SoftwarePage />} />

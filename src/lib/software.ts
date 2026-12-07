@@ -5,6 +5,12 @@ import { tk } from "@/lib/format";
 
 export const softwareUrl = (s: Pick<Software, "slug">) => `/software/${s.slug}`;
 
+/** Page that shows a software's live demo (uploaded file first, then the built-in one). */
+export const demoPath = (slug: string) => `/software/${slug}/demo`;
+
+/** Where the "Live demo" buttons go: our viewer, or the external address if one was entered. */
+export const demoHref = (s: Pick<Software, "slug" | "demoUrl">) => (/^https?:\/\//.test(s.demoUrl) ? s.demoUrl : demoPath(s.slug));
+
 export function hasPrice(plan: SoftwarePlan): boolean {
   return typeof plan.price === "number" && plan.price > 0;
 }

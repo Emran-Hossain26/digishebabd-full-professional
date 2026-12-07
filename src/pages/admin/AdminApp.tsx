@@ -38,6 +38,7 @@ import {
   LayoutTemplate,
   Inbox,
   ShieldAlert,
+  MessagesSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -64,6 +65,8 @@ import { SettingsAdmin } from "@/pages/admin/settings";
 import { KeyPoolAdmin } from "@/pages/admin/keypool";
 import { RenewalsAdmin } from "@/pages/admin/renewals";
 import { SupportAdmin } from "@/pages/admin/support";
+import { ChatAdmin } from "@/pages/admin/chat";
+import { unreadForStaff } from "@/lib/chat";
 import { ExpensesAdmin } from "@/pages/admin/expenses";
 import { AbandonedAdmin } from "@/pages/admin/abandoned";
 import { OutboxAdmin } from "@/pages/admin/outbox";
@@ -75,11 +78,11 @@ import { ModerationAdmin } from "@/pages/admin/moderation";
 export const ADMIN_MODULES = [
   "dashboard", "software", "showcase", "leads", "moderation", "orders", "renewals", "abandoned", "customers", "coupons", "expenses",
   "products", "keypool", "categories", "reviews",
-  "blog", "testimonials", "faqs", "pages", "messages", "support",
+  "blog", "testimonials", "faqs", "pages", "messages", "chat", "support",
   "outbox", "settings",
 ] as const;
 
-const NAV_GROUPS: { group: string; items: { to: string; id: string; label: string; icon: React.ElementType; minRole: number; badgeKey?: "pendingOrders" | "unreadMessages" | "pendingReviews" | "openTickets" | "newLeads" | "pendingModeration" }[] }[] = [
+const NAV_GROUPS: { group: string; items: { to: string; id: string; label: string; icon: React.ElementType; minRole: number; badgeKey?: "pendingOrders" | "unreadMessages" | "pendingReviews" | "openTickets" | "newLeads" | "pendingModeration" | "unreadChats" }[] }[] = [
   {
     group: "Overview",
     items: [{ to: "/admin", id: "dashboard", label: "Dashboard", icon: LayoutDashboard, minRole: 1 }],
@@ -120,7 +123,8 @@ const NAV_GROUPS: { group: string; items: { to: string; id: string; label: strin
       { to: "/admin/faqs", id: "faqs", label: "FAQs", icon: HelpCircle, minRole: 2 },
       { to: "/admin/pages", id: "pages", label: "Pages", icon: FileText, minRole: 2 },
       { to: "/admin/moderation", id: "moderation", label: "Moderation", icon: ShieldAlert, minRole: 1, badgeKey: "pendingModeration" },
-      { to: "/admin/messages", id: "messages", label: "Messages", icon: Mail, minRole: 1, badgeKey: "unreadMessages" },
+      { to: "/admin/chat", id: "chat", label: "Chat", icon: MessagesSquare, minRole: 1, badgeKey: "unreadChats" },
+      { to: "/admin/messages", id: "messages", label: "Contact Messages", icon: Mail, minRole: 1, badgeKey: "unreadMessages" },
       { to: "/admin/support", id: "support", label: "Support Tickets", icon: LifeBuoy, minRole: 1, badgeKey: "openTickets" },
     ],
   },
@@ -178,6 +182,7 @@ function AdminLayout() {
   const tickets = useData("tickets");
   const leads = useData("leads");
   const pendingComments = useData("comments").filter((c) => !c.approved).length;
+  const chats = useData("chats");
   const [mobileNav, setMobileNav] = useState(false);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem("dsb:admin-collapsed") === "1");
 
@@ -189,9 +194,10 @@ function AdminLayout() {
   const openTickets = tickets.filter((x) => x.status !== "closed").length;
   const newLeads = leads.filter((l) => l.status === "new").length;
   const pendingModeration = pendingReviews + pendingComments;
+  const unreadChats = unreadForStaff(chats);
   const badges = useMemo(
-    () => ({ pendingOrders, unreadMessages, pendingReviews, openTickets, newLeads, pendingModeration }),
-    [pendingOrders, unreadMessages, pendingReviews, openTickets, newLeads, pendingModeration],
+    () => ({ pendingOrders, unreadMessages, pendingReviews, openTickets, newLeads, pendingModeration, unreadChats }),
+    [pendingOrders, unreadMessages, pendingReviews, openTickets, newLeads, pendingModeration, unreadChats],
   );
 
   // LIVE ALERTS — cross-tab: fires when a brand-new pending order appears.
@@ -339,9 +345,9 @@ function AdminLayout() {
             <Button variant="ghost" size="icon" asChild className="relative rounded-full" aria-label="Notifications">
               <span>
                 <Bell className="h-5 w-5" />
-                {pendingOrders + unreadMessages + openTickets + newLeads > 0 && (
+                {pendingOrders + unreadMessages + openTickets + newLeads + unreadChats > 0 && (
                   <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-sale px-1 text-[10px] font-bold text-white">
-                    {pendingOrders + unreadMessages + openTickets + newLeads}
+                    {pendingOrders + unreadMessages + openTickets + newLeads + unreadChats}
                   </span>
                 )}
               </span>
@@ -420,6 +426,7 @@ export function AdminApp() {
         <Route path="faqs" element={g("faqs", <FaqsAdmin />)} />
         <Route path="blog" element={g("blog", <BlogAdmin />)} />
         <Route path="messages" element={g("messages", <MessagesAdmin />)} />
+        <Route path="chat" element={g("chat", <ChatAdmin />)} />
         <Route path="support" element={g("support", <SupportAdmin />)} />
         <Route path="expenses" element={g("expenses", <ExpensesAdmin />)} />
         <Route path="outbox" element={g("outbox", <OutboxAdmin />)} />

@@ -3,6 +3,7 @@
 // another tab instantly appears in the admin dashboard ("live" admin).
 
 import type { CollectionName, Collections, SiteSettings } from "@/data/types";
+import { COLLECTION_NAMES } from "@/data/types";
 import type { DataAdapter, DataBundle, DbDump } from "@/data/adapters/types";
 import { SCHEMA_VERSION } from "@/data/types";
 
@@ -10,11 +11,7 @@ const PREFIX = `dsb:v${SCHEMA_VERSION}:`;
 const SETTINGS_KEY = `dsb:v${SCHEMA_VERSION}:settings`;
 const CHANNEL = "dsb-sync";
 
-const COLLECTIONS: CollectionName[] = [
-  "products", "categories", "orders", "users", "coupons", "reviews",
-  "testimonials", "faqs", "posts", "pages", "messages", "subscribers", "activity",
-  "keyPool", "tickets", "ledger", "expenses", "outbox", "stockAlerts", "cartSnapshots", "comments", "software", "leads",
-];
+const COLLECTIONS = COLLECTION_NAMES;
 
 export class LocalAdapter implements DataAdapter {
   readonly name = "local" as const;

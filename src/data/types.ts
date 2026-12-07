@@ -422,6 +422,33 @@ export type SiteSettings = {
 
 // ─── Collections map (drives the generic DataAdapter) ──────────────────────
 
+// ─── Live chat between a signed-in user and the moderators ─────────────────
+
+export type Chat = {
+  id: string;
+  userId: string; // owner (the customer); also the RLS owner column
+  userName: string;
+  userEmail: string;
+  subject: string;
+  status: "open" | "closed";
+  assignedTo?: string; // moderator email
+  lastMessageAt: string;
+  lastBy: "user" | "staff";
+  userRead: boolean; // the customer has seen the latest reply
+  staffRead: boolean; // a moderator has seen the latest message
+  createdAt: string;
+};
+
+export type ChatMessage = {
+  id: string;
+  chatId: string;
+  userId: string; // chat owner, copied for RLS
+  by: string; // display name
+  role: "user" | "staff";
+  text: string;
+  at: string;
+};
+
 export type Collections = {
   products: Product;
   categories: Category;
@@ -446,9 +473,22 @@ export type Collections = {
   comments: PostComment;
   software: Software;
   leads: Lead;
+  chats: Chat;
+  chatMessages: ChatMessage;
 };
 
 export type CollectionName = keyof Collections;
+
+/** Every collection, in one place (store, local adapter and Supabase adapter all read this). */
+export const COLLECTION_NAMES: CollectionName[] = [
+  "products", "categories", "orders", "users", "coupons", "reviews",
+  "testimonials", "faqs", "posts", "pages", "messages", "subscribers", "activity",
+  "keyPool", "tickets", "ledger", "expenses", "outbox", "stockAlerts", "cartSnapshots", "comments",
+  "software", "leads", "chats", "chatMessages",
+];
+
+/** Added after the first release; older backups may not contain them. */
+export const OPTIONAL_COLLECTIONS: CollectionName[] = ["software", "leads", "chats", "chatMessages"];
 
 export type DbDump = {
   app: "digisheba-bd";

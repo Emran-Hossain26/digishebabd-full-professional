@@ -1,3 +1,4 @@
+-- DEPRECATED: use supabase/setup.sql instead (this older file has no real access control).
 -- ═══════════════════════════════════════════════════════════════════════
 -- DigiSheba BD — Supabase schema (VITE_DATA_MODE=supabase)
 -- Run this WHOLE file in: Supabase Dashboard → SQL Editor → New query
