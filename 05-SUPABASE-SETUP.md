@@ -22,6 +22,8 @@ Use `supabase` for the real, public site. In `local` mode nothing is shared betw
    `VITE_DATA_MODE=supabase`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (the publishable key), `VITE_SITE_URL`.
 6. Sign in, open Admin > Settings > Backup and press **Load starter data** once.
 
+Built-in defaults: `src/data/cloud-defaults.json` holds this project's Supabase URL and publishable key, and production builds use Supabase automatically (set `VITE_DATA_MODE=local` to opt out). The env vars above override the defaults, so Vercel needs no variables for the default project.
+
 The publishable (anon) key is meant to be public. Never put the `service_role` key in a `VITE_` variable.
 
 ## Roles

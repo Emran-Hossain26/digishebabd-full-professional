@@ -87,10 +87,13 @@ async function loadCatalogue() {
     pages: seed.SEED_PAGES,
     source: "seed",
   };
-  if (env.VITE_DATA_MODE === "supabase" && env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY) {
+  const cloud = JSON.parse(fs.readFileSync(new URL("../src/data/cloud-defaults.json", import.meta.url), "utf8"));
+  const cloudUrl = env.VITE_SUPABASE_URL || cloud.url;
+  const cloudKey = env.VITE_SUPABASE_ANON_KEY || cloud.publishableKey;
+  if ((env.VITE_DATA_MODE ?? "supabase") === "supabase" && cloudUrl && cloudKey) {
     try {
-      const u = env.VITE_SUPABASE_URL.replace(/\/$/, "");
-      const k = env.VITE_SUPABASE_ANON_KEY;
+      const u = cloudUrl.replace(/\/$/, "");
+      const k = cloudKey;
       const [software, products, posts, pages, faqs, settings] = await Promise.all([
         fetchTable(u, k, "software"),
         fetchTable(u, k, "products"),

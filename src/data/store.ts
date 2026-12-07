@@ -33,7 +33,7 @@ import {
 } from "@/data/seed";
 import { SEED_SOFTWARE } from "@/data/software-seed";
 import { hashPassword } from "@/lib/crypto";
-import { getSupabase } from "@/data/supabase-client";
+import { CLOUD_MODE, SUPABASE_KEY, SUPABASE_URL, getSupabase } from "@/data/supabase-client";
 
 const COLLECTIONS = COLLECTION_NAMES;
 
@@ -82,12 +82,9 @@ class DataStore {
   private bootPromise: Promise<void>;
 
   constructor() {
-    const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-    const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-    const wantsSupabase = import.meta.env.VITE_DATA_MODE === "supabase";
-    if (wantsSupabase && url && key) {
+    if (CLOUD_MODE) {
       // Loaded on demand in boot(): the Supabase client is large and most visitors never need it here.
-      this.supabaseCfg = { url, key };
+      this.supabaseCfg = { url: SUPABASE_URL!, key: SUPABASE_KEY! };
       this.mode = "supabase";
     } else {
       this.adapter = new LocalAdapter();
