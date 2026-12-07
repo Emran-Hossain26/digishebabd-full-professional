@@ -45,6 +45,7 @@ import { useBi } from "@/lib/bi";
 const NAV = [
   { to: "/", label: "Home" },
   { to: "/software", label: "Software" },
+  { to: "/services", label: "Services" },
   { to: "/shop", label: "Digital Shop" },
   { to: "/track-order", label: "Track Order" },
   { to: "/blog", label: "Blog" },

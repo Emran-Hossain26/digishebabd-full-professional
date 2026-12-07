@@ -52,3 +52,7 @@ Admin > Software > edit > Links: upload one self-contained `mockup.html` (up to 
 - A guest tracks an order with its code plus the phone number used at checkout.
 - Never store secrets (API keys, webhooks) in Site Settings: the settings row is publicly readable.
 - Local-mode accounts and orders do not move to Supabase automatically. Export a backup first if you have real data.
+
+## Services
+
+The 24 IT services live in the dsb_services table (public read when published, admin write). After running setup.sql, sign in as admin and press **Load default services** in Admin > Services (or use Settings > Backup > Load starter data). Until then the Services page is empty. Leave a price empty to show Contract for price.

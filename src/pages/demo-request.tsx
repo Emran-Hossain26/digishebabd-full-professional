@@ -15,6 +15,9 @@ export function DemoRequestPage() {
   const software = sortSoftware(useData("software").filter((x) => x.published && x.demoUrl));
   const [params] = useSearchParams();
   const chosen = software.find((x) => x.slug === params.get("software"));
+  const chosenService = useData("services").find((x) => x.published && x.slug === params.get("service"));
+  const t = params.get("type");
+  const defaultType = t === "quote" || t === "enquiry" || t === "demo" ? t : undefined;
   usePageMeta(
     "Book a software demo or request a quote",
     "Book a live walkthrough or request a quote for HRMS, office intranet, canteen, IT management and newspaper circulation software in Bangladesh.",
@@ -43,7 +46,7 @@ export function DemoRequestPage() {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
         <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-          <LeadForm key={chosen?.id ?? "any"} software={chosen} idPrefix="demo" />
+          <LeadForm key={`${chosen?.id ?? "any"}-${chosenService?.id ?? ""}-${defaultType ?? ""}`} software={chosen} service={chosenService} defaultType={defaultType} idPrefix="demo" />
         </div>
         <aside className="space-y-8">
           <div>

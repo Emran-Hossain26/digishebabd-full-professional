@@ -32,6 +32,7 @@ import {
   buildSeedOrders,
 } from "@/data/seed";
 import { SEED_SOFTWARE } from "@/data/software-seed";
+import { SEED_SERVICES } from "@/data/services-seed";
 import { hashPassword } from "@/lib/crypto";
 import { CLOUD_MODE, SUPABASE_KEY, SUPABASE_URL, getSupabase } from "@/data/supabase-client";
 
@@ -117,6 +118,7 @@ class DataStore {
       this.fillCaches(data);
       this.settingsCache = mergeSettings(settings);
       await this.ensureSoftwareSeed();
+      await this.ensureServicesSeed();
     }
     this.adapter.onExternalChange(() => void this.reloadExternal());
     this.notify();
@@ -127,6 +129,14 @@ class DataStore {
     if ((this.cache.get("software") ?? []).length > 0) return;
     await this.adapter.upsert("software", SEED_SOFTWARE);
     this.cache.set("software", [...SEED_SOFTWARE]);
+  }
+
+  /** Existing installs get the services catalogue the first time it is missing (local mode and first cloud load). */
+  private async ensureServicesSeed(): Promise<void> {
+    if ((this.cache.get("services") ?? []).length > 0) return;
+    if (this.mode === "supabase") return; // cloud: a super admin loads it once from Admin -> Settings
+    await this.adapter.upsert("services", SEED_SERVICES);
+    this.cache.set("services", [...SEED_SERVICES]);
   }
 
   private fillCaches(data: DataBundle) {
@@ -161,6 +171,7 @@ class DataStore {
     await this.adapter.upsert("cartSnapshots", []);
     await this.adapter.upsert("comments", SEED_COMMENTS);
     await this.adapter.upsert("software", SEED_SOFTWARE);
+    await this.adapter.upsert("services", SEED_SERVICES);
     await this.adapter.upsert("leads", []);
     await this.adapter.upsert("chats", []);
     await this.adapter.upsert("chatMessages", []);
@@ -176,7 +187,7 @@ class DataStore {
     const rows: [CollectionName, unknown[]][] = [
       ["products", SEED_PRODUCTS], ["categories", SEED_CATEGORIES], ["coupons", SEED_COUPONS],
       ["testimonials", SEED_TESTIMONIALS], ["faqs", SEED_FAQS], ["posts", SEED_POSTS],
-      ["pages", SEED_PAGES], ["expenses", []], ["software", SEED_SOFTWARE],
+      ["pages", SEED_PAGES], ["expenses", []], ["software", SEED_SOFTWARE], ["services", SEED_SERVICES],
     ];
     for (const [k, items] of rows) {
       if (CLOUD_NO_SEED.includes(k) || items.length === 0) continue;

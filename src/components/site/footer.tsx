@@ -7,10 +7,12 @@ import { useData } from "@/data/store";
 import { PayBadges } from "@/lib/payment";
 import { useBi } from "@/lib/bi";
 import { softwareUrl, sortSoftware } from "@/lib/software";
+import { serviceUrl, sortServices } from "@/lib/services";
 
 export function Footer() {
   const s = useSettings();
   const software = sortSoftware(useData("software").filter((x) => x.published));
+  const services = sortServices(useData("services").filter((x) => x.published && x.featured)).slice(0, 6);
   const { pick, tr } = useBi();
 
   const payMethods = [
@@ -23,7 +25,7 @@ export function Footer() {
 
   return (
     <footer className="mt-20 border-t border-border bg-deep text-deep-foreground">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-6">
         <div>
           <div className="flex items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground">
@@ -63,6 +65,16 @@ export function Footer() {
               <li key={x.id}><Link className="transition hover:text-deep-foreground" to={softwareUrl(x)}>{pick(x.name)}</Link></li>
             ))}
             <li><Link className="transition hover:text-deep-foreground" to="/demo">{tr("Book a demo", "ডেমো বুক করুন")}</Link></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider">{tr("Services", "সেবা")}</h3>
+          <ul className="space-y-2 text-sm text-deep-muted">
+            {services.map((x) => (
+              <li key={x.id}><Link className="transition hover:text-deep-foreground" to={serviceUrl(x)}>{pick(x.name)}</Link></li>
+            ))}
+            <li><Link className="transition hover:text-deep-foreground" to="/services">{tr("All services", "সব সেবা")}</Link></li>
           </ul>
         </div>
 

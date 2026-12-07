@@ -10,3 +10,4 @@ export {
   SEED_PRODUCTS,
 } from "../src/data/seed";
 export { SEED_SOFTWARE } from "../src/data/software-seed";
+export { SEED_SERVICES } from "../src/data/services-seed";

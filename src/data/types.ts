@@ -324,12 +324,35 @@ export type Software = {
   updatedAt: string;
 };
 
+/** IT and digital service the company sells (support, networks, web, marketing...). Admin: Services. */
+export type Service = {
+  id: string; // === slug
+  slug: string;
+  group: Bi; // category shown as a section heading and filter
+  name: Bi;
+  tagline: Bi;
+  summary: Bi;
+  includes: Bi[]; // what the service covers
+  benefits: { title: Bi; text: Bi }[];
+  audience: Bi[];
+  startingPrice?: number; // BDT. Empty/undefined -> "Contract for price"
+  icon: string;
+  published: boolean;
+  featured: boolean;
+  order: number;
+  metaTitle?: string;
+  metaDescription?: string;
+  updatedAt: string;
+};
+
 export type LeadStatus = "new" | "contacted" | "demo" | "quote" | "won" | "lost";
 export type Lead = {
   id: string;
   type: "demo" | "quote" | "enquiry";
   softwareId?: string;
   softwareName?: string;
+  serviceId?: string;
+  serviceName?: string;
   name: string;
   phone: string;
   email: string;
@@ -472,6 +495,7 @@ export type Collections = {
   cartSnapshots: CartSnapshot;
   comments: PostComment;
   software: Software;
+  services: Service;
   leads: Lead;
   chats: Chat;
   chatMessages: ChatMessage;
@@ -484,11 +508,11 @@ export const COLLECTION_NAMES: CollectionName[] = [
   "products", "categories", "orders", "users", "coupons", "reviews",
   "testimonials", "faqs", "posts", "pages", "messages", "subscribers", "activity",
   "keyPool", "tickets", "ledger", "expenses", "outbox", "stockAlerts", "cartSnapshots", "comments",
-  "software", "leads", "chats", "chatMessages",
+  "software", "services", "leads", "chats", "chatMessages",
 ];
 
 /** Added after the first release; older backups may not contain them. */
-export const OPTIONAL_COLLECTIONS: CollectionName[] = ["software", "leads", "chats", "chatMessages"];
+export const OPTIONAL_COLLECTIONS: CollectionName[] = ["software", "services", "leads", "chats", "chatMessages"];
 
 export type DbDump = {
   app: "digisheba-bd";

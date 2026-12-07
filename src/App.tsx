@@ -8,6 +8,8 @@ import { Home } from "@/pages/home";
 import { Shop } from "@/pages/shop";
 import { SoftwarePage } from "@/pages/software";
 import { SoftwareDetailPage } from "@/pages/software-detail";
+import { ServicesPage } from "@/pages/services";
+import { ServiceDetailPage } from "@/pages/service-detail";
 import { DemoRequestPage } from "@/pages/demo-request";
 import { ProductPage } from "@/pages/product";
 import { ContactPage } from "@/pages/contact";
@@ -70,6 +72,8 @@ export function App() {
         <Route index element={<Home />} />
         <Route path="/software" element={<SoftwarePage />} />
         <Route path="/software/:slug" element={<SoftwareDetailPage />} />
+        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/demo" element={<DemoRequestPage />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/product/:id" element={<ProductPage />} />

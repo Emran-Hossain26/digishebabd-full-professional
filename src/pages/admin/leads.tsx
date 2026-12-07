@@ -43,7 +43,7 @@ export function LeadsAdmin() {
 
   const exportCsv = () => {
     const head = ["created_at", "type", "software", "name", "phone", "email", "company", "users", "status", "message", "note"];
-    const rows = sorted.map((l) => [l.createdAt, l.type, l.softwareName, l.name, l.phone, l.email, l.company, l.users, l.status, l.message, l.note].map((v) => csvCell(v)).join(","));
+    const rows = sorted.map((l) => [l.createdAt, l.type, l.softwareName ?? l.serviceName, l.name, l.phone, l.email, l.company, l.users, l.status, l.message, l.note].map((v) => csvCell(v)).join(","));
     const blob = new Blob([[head.join(","), ...rows].join("\n")], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -98,7 +98,7 @@ export function LeadsAdmin() {
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {TYPE_LABEL[l.type]}
-                      {l.softwareName ? ` · ${l.softwareName}` : ""}
+                      {l.softwareName || l.serviceName ? ` · ${l.softwareName ?? l.serviceName}` : ""}
                       {l.users ? ` · ${l.users} users` : ""} · <span title={formatDateTime(l.createdAt)}>{timeAgo(l.createdAt)}</span>
                     </p>
                   </div>

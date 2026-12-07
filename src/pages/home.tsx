@@ -11,12 +11,14 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { SectionHeading, StarRating } from "@/components/site/bits";
 import { ProductCard } from "@/components/site/product-card";
 import { SoftwareCard } from "@/components/site/software-card";
+import { ServiceCard } from "@/components/site/service-card";
 import { DashboardMock } from "@/components/site/dashboard-mock";
 import { db, useData, useSettings } from "@/data/store";
 import { absoluteUrl, usePageMeta, useJsonLd } from "@/lib/seo";
 import { Icon } from "@/lib/icons";
 import { useBi, bnDigits } from "@/lib/bi";
 import { sortSoftware } from "@/lib/software";
+import { sortServices } from "@/lib/services";
 
 function NewsletterForm() {
   const { tr } = useBi();
@@ -89,6 +91,8 @@ export function Home() {
   );
 
   const published = useMemo(() => sortSoftware(software.filter((s) => s.published)), [software]);
+  const allServices = useData("services");
+  const featuredServices = useMemo(() => sortServices(allServices.filter((s) => s.published && s.featured)).slice(0, 6), [allServices]);
   const best = useMemo(() => [...products].filter((p) => p.inStock).sort((a, b) => b.popularity - a.popularity).slice(0, 4), [products]);
   const sortedCats = useMemo(() => [...categories].sort((a, b) => a.order - b.order), [categories]);
   const activeTestimonials = testimonials.filter((t) => t.active);
@@ -142,6 +146,24 @@ export function Home() {
                 <li key={i.en} className="text-sm font-semibold text-foreground/80">{pick(i)}</li>
               ))}
             </ul>
+          </div>
+        </section>
+      )}
+
+      {/* Services */}
+      {featuredServices.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pt-16" aria-labelledby="services-heading">
+          <SectionHeading
+            eyebrow={tr("IT services", "আইটি সেবা")}
+            title={tr("IT support, networks, web and marketing", "আইটি সাপোর্ট, নেটওয়ার্ক, ওয়েব ও মার্কেটিং")}
+            subtitle={tr("Practical services for Bangladeshi businesses. Ask for a quote or a free IT audit.", "বাংলাদেশি ব্যবসার জন্য বাস্তব সেবা। কোটেশন বা ফ্রি আইটি অডিট চান।")}
+            linkTo="/services"
+            linkLabel={tr("All services", "সব সেবা")}
+          />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredServices.map((s) => (
+              <ServiceCard key={s.id} service={s} />
+            ))}
           </div>
         </section>
       )}

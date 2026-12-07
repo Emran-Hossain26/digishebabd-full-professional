@@ -5,6 +5,7 @@ import {
   Box, Building2, Clapperboard, Cloud, FileText, Globe, Layers, MessageSquare, Monitor,
   Newspaper, Package, Palette, Server, ShieldCheck, Sparkles, Truck, Users, Utensils,
   Wallet, Workflow, Cpu, BarChart3, Boxes, Briefcase, Headphones, Lock,
+  ClipboardCheck, Network, Wrench, HardDrive, Smartphone, Cctv, Phone, Megaphone, Search, ShieldAlert, Code2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -35,6 +36,17 @@ export const ICONS: Record<string, LucideIcon> = {
   sparkles: Sparkles,
   cloud: Cloud,
   package: Package,
+  "clipboard-check": ClipboardCheck,
+  network: Network,
+  wrench: Wrench,
+  "hard-drive": HardDrive,
+  smartphone: Smartphone,
+  cctv: Cctv,
+  phone: Phone,
+  megaphone: Megaphone,
+  search: Search,
+  "shield-alert": ShieldAlert,
+  code: Code2,
 };
 
 export const ICON_KEYS = Object.keys(ICONS);

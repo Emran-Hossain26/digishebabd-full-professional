@@ -72,7 +72,8 @@ function fromRow(row) {
 async function fetchTable(url, key, table, query = "") {
   const res = await fetch(`${url}/rest/v1/${table}?select=*${query}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
   if (!res.ok) throw new Error(`${table}: HTTP ${res.status}`);
-  return (await res.json()).map(fromRow);
+  // Cloud tables are dsb_<name>(id, owner, data jsonb): the item itself lives in `data`.
+  return (await res.json()).map((r) => (r.data && typeof r.data === "object" ? r.data : fromRow(r)));
 }
 
 async function loadCatalogue() {
@@ -80,6 +81,7 @@ async function loadCatalogue() {
   const cat = {
     settings: seed.DEFAULT_SETTINGS,
     software: seed.SEED_SOFTWARE,
+    services: seed.SEED_SERVICES,
     products: seed.SEED_PRODUCTS,
     categories: seed.SEED_CATEGORIES,
     faqs: seed.SEED_FAQS,
@@ -94,15 +96,19 @@ async function loadCatalogue() {
     try {
       const u = cloudUrl.replace(/\/$/, "");
       const k = cloudKey;
-      const [software, products, posts, pages, faqs, settings] = await Promise.all([
-        fetchTable(u, k, "software"),
-        fetchTable(u, k, "products"),
-        fetchTable(u, k, "posts"),
-        fetchTable(u, k, "pages"),
-        fetchTable(u, k, "faqs"),
-        fetchTable(u, k, "site_settings").catch(() => []),
+      const [software, services, products, posts, pages, faqs, settings] = await Promise.all([
+        fetchTable(u, k, "dsb_software"),
+        fetchTable(u, k, "dsb_services").catch(() => []),
+        fetchTable(u, k, "dsb_products"),
+        fetchTable(u, k, "dsb_posts"),
+        fetchTable(u, k, "dsb_pages"),
+        fetchTable(u, k, "dsb_faqs"),
+        fetchTable(u, k, "dsb_settings").catch(() => []),
       ]);
-      Object.assign(cat, { software, products, posts, pages, faqs, source: "supabase" });
+      // An empty cloud collection (starter data not loaded yet) keeps the built-in default.
+      const live = { software, services, products, posts, pages, faqs };
+      for (const [name, rows] of Object.entries(live)) if (rows.length) cat[name] = rows;
+      cat.source = "supabase";
       if (settings[0]) cat.settings = { ...cat.settings, ...settings[0] };
     } catch (e) {
       console.warn(`[prerender] Supabase fetch failed (${e.message}); using seed data.`);
@@ -155,11 +161,13 @@ function applyHead(template, { title, description, path: p, type = "website", ld
 }
 
 function shell(main, cat) {
-  const nav = [["/", "Home"], ["/software", "Software"], ["/shop", "Digital Shop"], ["/demo", "Book a demo"], ["/blog", "Blog"], ["/contact", "Contact"]];
+  const nav = [["/", "Home"], ["/software", "Software"], ["/services", "Services"], ["/shop", "Digital Shop"], ["/demo", "Book a demo"], ["/blog", "Blog"], ["/contact", "Contact"]];
   const sw = cat.software.filter((s) => s.published !== false);
+  const sv = (cat.services || []).filter((s) => s.published !== false);
   return `<header><nav aria-label="Main">${nav.map(([h, l]) => `<a href="${h}">${l}</a>`).join(" ")}</nav></header>
 <main>${main}</main>
-<footer><nav aria-label="Software">${sw.map((s) => `<a href="/software/${esc(s.slug)}">${esc(s.name.en)}</a>`).join(" ")}</nav>
+<footer><nav aria-label="Services">${sv.map((s) => `<a href="/services/${esc(s.slug)}">${esc(s.name.en)}</a>`).join(" ")}</nav>
+<nav aria-label="Software">${sw.map((s) => `<a href="/software/${esc(s.slug)}">${esc(s.name.en)}</a>`).join(" ")}</nav>
 <p>${esc(cat.settings.siteName)} - ${esc(cat.settings.contactAddress || "Dhaka, Bangladesh")}</p></footer>`;
 }
 
@@ -192,6 +200,7 @@ function buildPages(cat) {
 <p lang="bn">${esc(sc.heroSubtitle?.bn || "")}</p>
 <h2>${esc(sc.softwareTitle?.en || "Business software")}</h2>
 <ul>${sw.map((x) => `<li><a href="/software/${esc(x.slug)}">${esc(x.name.en)}</a>: ${esc(x.tagline.en)}</li>`).join("")}</ul>
+${(cat.services || []).length ? `<h2>IT services</h2><ul>${(cat.services || []).filter((x) => x.published !== false && x.featured).map((x) => `<li><a href="/services/${esc(x.slug)}">${esc(x.name.en)}</a>: ${esc(x.tagline.en)}</li>`).join("")}</ul><p><a href="/services">All services</a></p>` : ""}
 <h2>${esc(sc.shopTitle?.en || "Digital products")}</h2>
 <p><a href="/shop">Browse the digital shop</a></p>`,
   });
@@ -250,6 +259,53 @@ function buildPages(cat) {
 ${(x.faqs || []).map((f) => `<h3>${esc(f.q.en)}</h3><p>${esc(f.a.en)}</p>`).join("")}
 <p><a href="/demo">Book a demo</a></p>`,
     });
+  }
+
+  // Services list and detail
+  const sv = (cat.services || []).filter((x) => x.published !== false).sort((a, b) => a.order - b.order);
+  if (sv.length) {
+    pages.push({
+      path: "/services",
+      title: "IT services in Bangladesh: support, networks, web and marketing",
+      description: "Managed IT, helpdesk, networks, firewall, cloud, CCTV, repair, web and app development, ERP, AI and SEO for Bangladeshi businesses. Request a free quote.",
+      ld: [
+        crumbs([["Home", "/"], ["Services", "/services"]]),
+        { "@context": "https://schema.org", "@type": "ItemList", name: "IT services", itemListElement: sv.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.name.en, url: abs(`/services/${x.slug}`) })) },
+      ],
+      main: `<h1>IT services for your business</h1>
+<ul>${sv.map((x) => `<li><h2><a href="/services/${esc(x.slug)}">${esc(x.name.en)}</a></h2><p>${esc(x.tagline.en)}</p><p lang="bn">${esc(x.tagline.bn)}</p></li>`).join("")}</ul>
+<p><a href="/demo?type=quote">Request a free quote</a></p>`,
+    });
+    for (const x of sv) {
+      const p = `/services/${x.slug}`;
+      pages.push({
+        path: p,
+        title: x.metaTitle || `${x.name.en} in Bangladesh`,
+        description: x.metaDescription || clip(x.summary.en, 158),
+        ld: [
+          crumbs([["Home", "/"], ["Services", "/services"], [x.name.en, p]]),
+          {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: x.name.en,
+            alternateName: x.name.bn,
+            serviceType: x.group.en,
+            description: x.summary.en,
+            url: abs(p),
+            areaServed: { "@type": "Country", name: "Bangladesh" },
+            provider: { "@type": "Organization", name: name, url: abs("/") },
+          },
+        ],
+        main: `<h1>${esc(x.name.en)}</h1>
+<p>${esc(x.tagline.en)}</p>
+<p lang="bn">${esc(x.name.bn)}: ${esc(x.tagline.bn)}</p>
+<h2>Overview</h2><p>${esc(x.summary.en)}</p><p lang="bn">${esc(x.summary.bn)}</p>
+<h2>What is included</h2><ul>${(x.includes || []).map((i) => `<li>${esc(i.en)} <span lang="bn">${esc(i.bn)}</span></li>`).join("")}</ul>
+<h2>Why it matters</h2>${(x.benefits || []).map((b) => `<h3>${esc(b.title.en)}</h3><p>${esc(b.text.en)}</p>`).join("")}
+<h2>Who it is for</h2><ul>${(x.audience || []).map((a) => `<li>${esc(a.en)}</li>`).join("")}</ul>
+<p>${typeof x.startingPrice === "number" && x.startingPrice > 0 ? `From ${money(x.startingPrice)}` : "Contract for price"}. <a href="/demo?service=${esc(x.slug)}&amp;type=quote">Request a quote</a></p>`,
+      });
+    }
   }
 
   // Demo request
@@ -385,7 +441,7 @@ async function main() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const prio = (p) => (p === "/" ? "1.0" : p === "/software" ? "0.9" : p.startsWith("/software/") ? "0.9" : p === "/shop" || p === "/demo" ? "0.8" : p.startsWith("/product/") ? "0.7" : "0.6");
+  const prio = (p) => (p === "/" ? "1.0" : p === "/software" || p === "/services" ? "0.9" : p.startsWith("/services/") ? "0.8" : p.startsWith("/software/") ? "0.9" : p === "/shop" || p === "/demo" ? "0.8" : p.startsWith("/product/") ? "0.7" : "0.6");
   fs.writeFileSync(
     path.join(dist, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages

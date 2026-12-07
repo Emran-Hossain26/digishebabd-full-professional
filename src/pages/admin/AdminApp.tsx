@@ -39,6 +39,7 @@ import {
   Inbox,
   ShieldAlert,
   MessagesSquare,
+  Wrench,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -71,12 +72,13 @@ import { ExpensesAdmin } from "@/pages/admin/expenses";
 import { AbandonedAdmin } from "@/pages/admin/abandoned";
 import { OutboxAdmin } from "@/pages/admin/outbox";
 import { SoftwareAdmin } from "@/pages/admin/software";
+import { ServicesAdmin } from "@/pages/admin/services";
 import { ShowcaseAdmin } from "@/pages/admin/showcase";
 import { LeadsAdmin } from "@/pages/admin/leads";
 import { ModerationAdmin } from "@/pages/admin/moderation";
 
 export const ADMIN_MODULES = [
-  "dashboard", "software", "showcase", "leads", "moderation", "orders", "renewals", "abandoned", "customers", "coupons", "expenses",
+  "dashboard", "software", "services", "showcase", "leads", "moderation", "orders", "renewals", "abandoned", "customers", "coupons", "expenses",
   "products", "keypool", "categories", "reviews",
   "blog", "testimonials", "faqs", "pages", "messages", "chat", "support",
   "outbox", "settings",
@@ -91,6 +93,7 @@ const NAV_GROUPS: { group: string; items: { to: string; id: string; label: strin
     group: "Software",
     items: [
       { to: "/admin/software", id: "software", label: "Software", icon: Code2, minRole: 2 },
+      { to: "/admin/services", id: "services", label: "Services", icon: Wrench, minRole: 2 },
       { to: "/admin/showcase", id: "showcase", label: "Showcase (homepage)", icon: LayoutTemplate, minRole: 2 },
       { to: "/admin/leads", id: "leads", label: "Leads", icon: Inbox, minRole: 1, badgeKey: "newLeads" },
     ],
@@ -410,6 +413,7 @@ export function AdminApp() {
       <Route element={<AdminLayout />}>
         <Route index element={g("dashboard", <DashboardAdmin />)} />
         <Route path="software" element={g("software", <SoftwareAdmin />)} />
+        <Route path="services" element={g("services", <ServicesAdmin />)} />
         <Route path="showcase" element={g("showcase", <ShowcaseAdmin />)} />
         <Route path="leads" element={g("leads", <LeadsAdmin />)} />
         <Route path="moderation" element={g("moderation", <ModerationAdmin />)} />

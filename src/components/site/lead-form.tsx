@@ -12,16 +12,18 @@ import { uid } from "@/data/ids";
 import { isValidEmail } from "@/lib/checkout";
 import { useBi } from "@/lib/bi";
 import { sortSoftware } from "@/lib/software";
-import type { Lead, Software } from "@/data/types";
+import { sortServices } from "@/lib/services";
+import type { Lead, Service, Software } from "@/data/types";
 
-type Props = { software?: Software; defaultType?: Lead["type"]; idPrefix?: string };
+type Props = { software?: Software; service?: Service; defaultType?: Lead["type"]; idPrefix?: string };
 
-export function LeadForm({ software, defaultType = "demo", idPrefix = "lead" }: Props) {
+export function LeadForm({ software, service, defaultType = "demo", idPrefix = "lead" }: Props) {
   const { tr, pick } = useBi();
   const all = useData("software");
   const catalogue = sortSoftware(all.filter((s) => s.published));
+  const serviceCatalogue = sortServices(useData("services").filter((s) => s.published));
   const [type, setType] = useState<Lead["type"]>(defaultType);
-  const [softwareId, setSoftwareId] = useState(software?.id ?? "");
+  const [softwareId, setSoftwareId] = useState(software ? `sw:${software.id}` : service ? `svc:${service.id}` : "");
   const [form, setForm] = useState({ name: "", phone: "", email: "", company: "", users: "", message: "", website: "" });
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -34,12 +36,15 @@ export function LeadForm({ software, defaultType = "demo", idPrefix = "lead" }: 
     if (form.phone.replace(/\D/g, "").length < 8) return toast.error(tr("Please enter a valid phone number", "সঠিক ফোন নম্বর দিন"));
     if (form.email.trim() && !isValidEmail(form.email)) return toast.error(tr("Please enter a valid email", "সঠিক ইমেইল দিন"));
     setBusy(true);
-    const chosen = software ?? catalogue.find((s) => s.id === softwareId);
+    const chosen = software ?? catalogue.find((s) => `sw:${s.id}` === softwareId);
+    const chosenService = service ?? serviceCatalogue.find((s) => `svc:${s.id}` === softwareId);
     const lead: Lead = {
       id: uid("lead"),
       type,
       softwareId: chosen?.id,
       softwareName: chosen ? chosen.name.en : undefined,
+      serviceId: chosenService?.id,
+      serviceName: chosenService ? chosenService.name.en : undefined,
       name: form.name.trim(),
       phone: form.phone.trim(),
       email: form.email.trim(),
@@ -50,7 +55,7 @@ export function LeadForm({ software, defaultType = "demo", idPrefix = "lead" }: 
       createdAt: new Date().toISOString(),
     };
     await db.put("leads", lead);
-    await db.logActivity(lead.email || lead.phone, `${type === "demo" ? "Demo" : type === "quote" ? "Quote" : "Enquiry"} request`, lead.softwareName);
+    await db.logActivity(lead.email || lead.phone, `${type === "demo" ? "Demo" : type === "quote" ? "Quote" : "Enquiry"} request`, lead.softwareName ?? lead.serviceName);
     setBusy(false);
     setSent(true);
   };
@@ -90,9 +95,9 @@ export function LeadForm({ software, defaultType = "demo", idPrefix = "lead" }: 
         ))}
       </fieldset>
 
-      {!software && (
+      {!software && !service && (
         <div className="space-y-1.5">
-          <Label htmlFor={id("software")}>{tr("Software of interest", "আগ্রহের সফটওয়্যার")}</Label>
+          <Label htmlFor={id("software")}>{tr("Interested in", "আগ্রহের বিষয়")}</Label>
           <select
             id={id("software")}
             value={softwareId}
@@ -100,9 +105,16 @@ export function LeadForm({ software, defaultType = "demo", idPrefix = "lead" }: 
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="">{tr("Not sure yet", "এখনো নিশ্চিত নই")}</option>
-            {catalogue.map((s) => (
-              <option key={s.id} value={s.id}>{pick(s.name)}</option>
-            ))}
+            <optgroup label={tr("Services", "সেবা")}>
+              {serviceCatalogue.map((s) => (
+                <option key={s.id} value={`svc:${s.id}`}>{pick(s.name)}</option>
+              ))}
+            </optgroup>
+            <optgroup label={tr("Software", "সফটওয়্যার")}>
+              {catalogue.map((s) => (
+                <option key={s.id} value={`sw:${s.id}`}>{pick(s.name)}</option>
+              ))}
+            </optgroup>
           </select>
         </div>
       )}

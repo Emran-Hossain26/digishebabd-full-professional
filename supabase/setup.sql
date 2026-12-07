@@ -91,7 +91,7 @@ begin
   foreach t in array array[
     'products','categories','orders','coupons','reviews','testimonials','faqs','posts','pages',
     'messages','subscribers','activity','key_pool','tickets','ledger','expenses','outbox',
-    'stock_alerts','cart_snapshots','comments','software','leads','chats','chat_messages'
+    'stock_alerts','cart_snapshots','comments','software','services','leads','chats','chat_messages'
   ] loop
     execute format('create table if not exists public.dsb_%I (
       id text primary key,
@@ -151,7 +151,7 @@ begin
   end loop;
 
   -- Drafts stay hidden: only published rows are public.
-  foreach t in array array['posts','software'] loop
+  foreach t in array array['posts','software','services'] loop
     perform public.dsb_policies('dsb_' || t, '(data->>''published'') = ''true'' or ' || mod, adm, adm, adm);
   end loop;
 
