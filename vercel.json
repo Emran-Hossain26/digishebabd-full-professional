@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/((?!assets/|demos/).*)",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ],
   "headers": [
