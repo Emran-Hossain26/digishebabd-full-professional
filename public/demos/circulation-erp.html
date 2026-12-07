@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Newspaper Circulation ERP - Demo preview</title>
+<meta name="description" content="Clickable demo of a newspaper circulation ERP: route chalans, QR bundle stickers, delivery scanning, agent ledgers, collections matching, dues analytics and print advisor. Sample data only.">
+<link rel="stylesheet" href="./_assets/demo.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="./_assets/demo.js"></script>
+<script>
+(function () {
+  var K = DemoKit, B = K.B, P = K.P, M = K.M, N = K.N, D = K.D, NA = K.NA, ACT = K.ACT, PCT = K.PCT, OK = K.OK;
+  var S = {
+    prt: P('PRINTED', 'মুদ্রিত', 'mute'), dsp: P('DISPATCHED', 'প্রেরিত', 'info'), del: P('DELIVERED', 'বিতরিত', 'ok'), ld: P('LOADING', 'বোঝাই হচ্ছে', 'warn'),
+    mat: P('Matched', 'মিলেছে', 'ok'), rev: P('Needs review', 'যাচাই দরকার', 'warn')
+  };
+  var areas = [['Mirpur-1', 'মিরপুর-১'], ['Mirpur-10', 'মিরপুর-১০'], ['Uttara', 'উত্তরা'], ['Banani', 'বনানী'], ['Gulshan', 'গুলশান'], ['Badda', 'বাড্ডা'], ['Rampura', 'রামপুরা'], ['Malibagh', 'মালিবাগ'], ['Motijheel', 'মতিঝিল'], ['Paltan', 'পল্টন'],
+    ['Dhanmondi', 'ধানমন্ডি'], ['Mohammadpur', 'মোহাম্মদপুর'], ['Farmgate', 'ফার্মগেট'], ['Tejgaon', 'তেজগাঁও'], ['Khilgaon', 'খিলগাঁও'], ['Jatrabari', 'যাত্রাবাড়ী'], ['Demra', 'ডেমরা'], ['Sadarghat', 'সদরঘাট'], ['Old Dhaka', 'পুরান ঢাকা'],
+    ['Lalbagh', 'লালবাগ'], ['Azimpur', 'আজিমপুর'], ['Kamrangirchar', 'কামরাঙ্গীরচর'], ['Savar', 'সাভার'], ['Ashulia', 'আশুলিয়া'], ['Gazipur', 'গাজীপুর'], ['Tongi', 'টঙ্গী'], ['Narayanganj', 'নারায়ণগঞ্জ'], ['Keraniganj', 'কেরানীগঞ্জ'],
+    ['Mugda', 'মুগদা'], ['Basabo', 'বাসাবো'], ['Shyamoli', 'শ্যামলী'], ['Kallyanpur', 'কল্যাণপুর'], ['Gabtoli', 'গাবতলী'], ['Cantonment', 'ক্যান্টনমেন্ট'], ['Baridhara', 'বারিধারা'], ['Khilkhet', 'খিলক্ষেত'], ['Rajarbagh', 'রাজারবাগ'], ['Wari', 'ওয়ারী']];
+  var total = 0;
+  var routes = areas.map(function (a, i) {
+    var copies = 900 + ((i * 263) % 1300); total += copies;
+    var st = i < 14 ? S.del : i < 28 ? S.dsp : i < 34 ? S.ld : S.prt;
+    return { no: i + 1, area: B(a[0], a[1]), copies: copies, ag: 8 + (i * 5) % 17, veh: 'VAN-' + (2100 + i * 13), t: ['03:10', '03:25', '03:40', '03:55', '04:10'][i % 5], st: st, note: B('Driver and bundle list are available on the dispatch tablet.', 'ড্রাইভার ও বান্ডিল তালিকা ডিসপ্যাচ ট্যাবলেটে আছে।') };
+  });
+  var run = Math.ceil(total * 1.04 / 100) * 100;
+
+  function stickers(host, k) {
+    var h = k.h, bn = k.lang() === 'bn';
+    var items = [
+      { r: 38, a: B('Wari', 'ওয়ারী'), b: 'B-0438-1', c: 400, l: [B('PAID', 'পরিশোধিত'), 'ok'] }, { r: 37, a: B('Rajarbagh', 'রাজারবাগ'), b: 'B-0437-1', c: 350, l: [B('PAID', 'পরিশোধিত'), 'ok'] },
+      { r: 36, a: B('Khilkhet', 'খিলক্ষেত'), b: 'B-0436-1', c: 120, l: [B('COMPLIMENTARY', 'সৌজন্য'), 'info'] }, { r: 35, a: B('Baridhara', 'বারিধারা'), b: 'B-0435-1', c: 300, l: [B('PAID', 'পরিশোধিত'), 'ok'] },
+      { r: 34, a: B('Cantonment', 'ক্যান্টনমেন্ট'), b: 'B-0434-1', c: 50, l: [B('EXTRA', 'অতিরিক্ত'), 'warn'] }, { r: 33, a: B('Gabtoli', 'গাবতলী'), b: 'B-0433-1', c: 500, l: [B('PAID', 'পরিশোধিত'), 'ok'] }];
+    host.appendChild(h('p', { class: 'muted sm', style: 'margin-bottom:12px' }, bn ? 'বান্ডিল ভ্যানে LIFO ক্রমে সাজানো: যে রুট সবার শেষে নামবে তার বান্ডিল সবার আগে ওঠে। স্টিকারের ক্রমিক নম্বর সেই ক্রম অনুসরণ করে।' : 'Bundles are loaded in LIFO order: the route dropped last is loaded first. Sticker sequence numbers follow that order.'));
+    host.appendChild(h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px' }, items.map(function (x, i) {
+      return h('div', { class: 'card', style: 'padding:12px;border-style:dashed;border-width:2px' }, [
+        h('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px' }, [h('b', null, (bn ? 'রুট ' : 'Route ') + k.num(x.r)), h('span', { class: 'pill ' + x.l[1] }, k.t(x.l[0]))]),
+        h('div', { style: 'display:flex;gap:12px;align-items:center' }, [h('div', { style: 'border:1px solid var(--bd);border-radius:6px;overflow:hidden;background:#fff;line-height:0' }, k.qr(x.r * 7 + 3, 88)),
+          h('div', { class: 'sm' }, [h('div', null, k.t(x.a)), h('div', { class: 'muted' }, k.num(x.c) + (bn ? ' কপি' : ' copies')), h('code', { class: 'mono' }, x.b)])]),
+        h('div', { class: 'sm', style: 'margin-top:8px;display:flex;justify-content:space-between' }, [h('span', { class: 'muted' }, bn ? 'বোঝাই নং ' + k.num(i + 1) : 'Load seq ' + (i + 1)), h('b', null, bn ? 'নামানো নং ' + k.num(6 - i) : 'Drop seq ' + (6 - i))])]);
+    })));
+    host.appendChild(h('div', { class: 'fa' }, [h('button', { type: 'button', class: 'btn p', onclick: function () { k.toast(); } }, [k.icon('printer', 16), ' ', bn ? 'স্টিকার শিট প্রিন্ট' : 'Print sticker sheet']), h('button', { type: 'button', class: 'btn', onclick: function () { k.toast(); } }, bn ? 'পুনরায় তৈরি' : 'Regenerate')]));
+  }
+
+  function mth(en, bn) { return B(en, bn); }
+  window.DEMO = {
+    brand: B('Circulation ERP', 'সার্কুলেশন ইআরপি'), org: B('Dhaka Daily (sample)', 'ঢাকা ডেইলি (নমুনা)'), icon: 'newspaper',
+    user: { name: N(4), role: B('Circulation Manager', 'সার্কুলেশন ম্যানেজার') },
+    screens: [
+      { id: 'dashboard', icon: 'dashboard', title: B('Dashboard', 'ড্যাশবোর্ড'), desc: B('Print run and delivery progress for today\'s edition.', 'আজকের সংস্করণের মুদ্রণ ও বিতরণের অগ্রগতি।'),
+        blocks: [
+          { type: 'kpis', items: [
+            { label: B('Print run', 'মুদ্রণ সংখ্যা'), value: run, icon: 'printer', delta: B('+1.8% vs last Monday', 'গত সোমবারের চেয়ে ১.৮% বেশি'), trend: 'up' },
+            { label: B('Dispatched', 'প্রেরিত'), value: Math.round(total * 0.74), icon: 'truck', tone: 'info', delta: B('28 of 38 routes', '৩৮টির মধ্যে ২৮ রুট') },
+            { label: B('Delivered', 'বিতরিত'), value: Math.round(total * 0.37), icon: 'check', delta: B('14 routes complete', '১৪টি রুট সম্পন্ন') },
+            { label: B('Collections today', 'আজকের আদায়'), value: M(1284500), icon: 'wallet', tone: 'warn', delta: B('62% auto-matched', '৬২% স্বয়ংক্রিয়ভাবে মিলেছে') }] },
+          { type: 'bar', span: 7, title: B('Copies dispatched by hour', 'ঘণ্টা অনুযায়ী প্রেরিত কপি'), data: [
+            { label: '2', value: 4200 }, { label: '3', value: 11800 }, { label: '4', value: 16400 }, { label: '5', value: 9300 }, { label: '6', value: 3500 }] },
+          { type: 'donut', span: 5, title: B('Routes by status', 'অবস্থা অনুযায়ী রুট'), center: B('routes', 'রুট'), data: [
+            { label: B('Delivered', 'বিতরিত'), value: 14 }, { label: B('Dispatched', 'প্রেরিত'), value: 14 }, { label: B('Loading', 'বোঝাই হচ্ছে'), value: 6 }, { label: B('Printed', 'মুদ্রিত'), value: 4 }] },
+          { type: 'list', title: B('Alerts', 'সতর্কতা'), items: [
+            { icon: 'alert', tone: 'bad', title: B('Route 22 van delayed by 35 minutes', 'রুট ২২-এর ভ্যান ৩৫ মিনিট দেরিতে'), sub: B('Kamrangirchar - driver notified', 'কামরাঙ্গীরচর - ড্রাইভারকে জানানো হয়েছে') },
+            { icon: 'qr', tone: 'warn', title: B('3 bundles scanned out of LIFO order', '৩টি বান্ডিল LIFO ক্রমের বাইরে স্ক্যান'), sub: B('Route 27 - review at dispatch', 'রুট ২৭ - ডিসপ্যাচে যাচাই করুন') },
+            { icon: 'wallet', tone: 'info', title: B('14 wallet payments need review', '১৪টি ওয়ালেট পেমেন্ট যাচাই দরকার'), sub: B('Open Collections to match', 'মেলাতে কালেকশন খুলুন') }] }] },
+      { id: 'chalan', icon: 'truck', title: B('Route chalan', 'রুট চালান'), desc: B('All 38 routes with copies and live status. Click a row for details.', 'কপি ও সরাসরি অবস্থাসহ ৩৮টি রুট। বিস্তারিত দেখতে সারিতে ক্লিক করুন।'),
+        actions: [{ label: B('Print chalans', 'চালান প্রিন্ট') }],
+        blocks: [{ type: 'table', detail: true, title: B('Today\'s chalan - 38 routes', 'আজকের চালান - ৩৮ রুট'), cols: [
+          { key: 'no', label: B('Route', 'রুট') }, { key: 'area', label: B('Area', 'এলাকা') }, { key: 'copies', label: B('Copies', 'কপি'), num: true }, { key: 'ag', label: B('Agents', 'এজেন্ট'), num: true }, { key: 'veh', label: B('Vehicle', 'যানবাহন') }, { key: 't', label: B('Departs', 'ছাড়ার সময়') }, { key: 'st', label: B('Status', 'অবস্থা') }], rows: routes }] },
+      { id: 'stickers', icon: 'qr', title: B('QR bundle stickers', 'কিউআর বান্ডিল স্টিকার'), desc: B('Each bundle gets a unique QR sticker with its payment label.', 'প্রতিটি বান্ডিলে পেমেন্ট লেবেলসহ আলাদা কিউআর স্টিকার থাকে।'),
+        blocks: [{ type: 'custom', title: B('Sticker sheet - van VAN-2118 (LIFO)', 'স্টিকার শিট - ভ্যান VAN-2118 (LIFO)'), render: stickers }] },
+      { id: 'scanning', icon: 'device', title: B('Delivery scanning', 'ডেলিভারি স্ক্যানিং'), desc: B('Every bundle moves through PRINTED, DISPATCHED and DELIVERED.', 'প্রতিটি বান্ডিল মুদ্রিত, প্রেরিত ও বিতরিত ধাপ পার হয়।'),
+        blocks: [
+          { type: 'chain', title: B('Status chain - today', 'অবস্থার ধারা - আজ'), steps: [
+            { label: B('PRINTED', 'মুদ্রিত'), count: run, sub: B('All bundles tagged', 'সব বান্ডিলে ট্যাগ'), state: 'done' },
+            { label: B('DISPATCHED', 'প্রেরিত'), count: Math.round(total * 0.74), sub: B('74% scanned at gate', '৭৪% গেটে স্ক্যান'), state: 'active' },
+            { label: B('DELIVERED', 'বিতরিত'), count: Math.round(total * 0.37), sub: B('37% confirmed by agent', '৩৭% এজেন্ট নিশ্চিত'), state: 'todo' }] },
+          { type: 'timeline', span: 5, title: B('Bundle B-0422-2', 'বান্ডিল B-0422-2'), items: [
+            { title: B('PRINTED - press hall', 'মুদ্রিত - প্রেস হল'), sub: B('02:48 - Operator Imran Hasan', '০২:৪৮ - অপারেটর ইমরান হাসান'), state: 'done' },
+            { title: B('DISPATCHED - main gate', 'প্রেরিত - মূল ফটক'), sub: B('03:25 - Van VAN-2252', '০৩:২৫ - ভ্যান VAN-2252'), state: 'done' },
+            { title: B('DELIVERED - agent point', 'বিতরিত - এজেন্ট পয়েন্ট'), sub: B('Awaiting scan by agent', 'এজেন্টের স্ক্যানের অপেক্ষা'), state: 'active' }] },
+          { type: 'table', span: 7, title: B('Recent scans', 'সাম্প্রতিক স্ক্যান'), cols: [
+            { key: 'tm', label: B('Time', 'সময়') }, { key: 'b', label: B('Bundle', 'বান্ডিল') }, { key: 'who', label: B('Scanned by', 'স্ক্যানকারী') }, { key: 'r', label: B('Event', 'ঘটনা') }], rows: [
+            { tm: '04:21', b: { mono: 'B-0418-1' }, who: NA(14), r: P('Delivered', 'বিতরিত', 'ok') }, { tm: '04:19', b: { mono: 'B-0417-2' }, who: NA(8), r: P('Delivered', 'বিতরিত', 'ok') },
+            { tm: '04:12', b: { mono: 'B-0427-1' }, who: NA(16), r: P('Dispatched', 'প্রেরিত', 'info') }, { tm: '04:09', b: { mono: 'B-0427-3' }, who: NA(16), r: P('Out of LIFO order', 'LIFO ক্রমের বাইরে', 'warn') },
+            { tm: '04:03', b: { mono: 'B-0426-1' }, who: NA(16), r: P('Dispatched', 'প্রেরিত', 'info') }, { tm: '03:58', b: { mono: 'B-0419-1' }, who: NA(10), r: P('Delivered', 'বিতরিত', 'ok') }] }] },
+      { id: 'agents', icon: 'users', title: B('Agents & ledger', 'এজেন্ট ও খতিয়ান'), desc: B('Monthly bills, statements and aging of receivables.', 'মাসিক বিল, বিবরণী ও পাওনার বয়সভিত্তিক বিশ্লেষণ।'),
+        blocks: [
+          { type: 'bar', span: 5, title: B('Receivables by age (BDT)', 'বয়স অনুযায়ী পাওনা (টাকা)'), money: true, data: [
+            { label: B('0-30 d', '০-৩০ দিন'), value: 2860000 }, { label: B('31-60 d', '৩১-৬০ দিন'), value: 1340000 }, { label: B('61-90 d', '৬১-৯০ দিন'), value: 690000 }, { label: B('90+ d', '৯০+ দিন'), value: 410000 }] },
+          { type: 'table', span: 7, title: B('Aging buckets by agent', 'এজেন্ট অনুযায়ী বয়সভিত্তিক পাওনা'), cols: [
+            { key: 'n', label: B('Agent', 'এজেন্ট') }, { key: 'a', label: B('0-30', '০-৩০'), num: true }, { key: 'b', label: B('31-60', '৩১-৬০'), num: true }, { key: 'c', label: B('61-90', '৬১-৯০'), num: true }, { key: 'd', label: B('90+', '৯০+'), num: true }], rows: [
+            { n: NA(8), a: M(182000), b: M(41000), c: M(0), d: M(0) }, { n: NA(10), a: M(96000), b: M(88000), c: M(52000), d: M(0) }, { n: NA(14), a: M(211000), b: M(0), c: M(0), d: M(0) },
+            { n: NA(16), a: M(74000), b: M(66000), c: M(71000), d: M(48000) }, { n: NA(6), a: M(131000), b: M(23000), c: M(0), d: M(0) }, { n: NA(18), a: M(58000), b: M(61000), c: M(39000), d: M(94000) }] },
+          { type: 'table', span: 12, title: B('Monthly bill matrix (BDT)', 'মাসিক বিল ম্যাট্রিক্স (টাকা)'), cols: [
+            { key: 'n', label: B('Agent', 'এজেন্ট') }, { key: 'm1', label: B('Jul', 'জুলাই'), num: true }, { key: 'm2', label: B('Aug', 'আগস্ট'), num: true }, { key: 'm3', label: B('Sep', 'সেপ্টে'), num: true }, { key: 'm4', label: B('Oct', 'অক্টো'), num: true }, { key: 'm5', label: B('Nov', 'নভে'), num: true }, { key: 'm6', label: B('Dec', 'ডিসে'), num: true }], rows: [
+            { n: NA(8), m1: M(212000), m2: M(214000), m3: M(209000), m4: M(215000), m5: M(218000), m6: M(104000) }, { n: NA(10), m1: M(188000), m2: M(190000), m3: M(186000), m4: M(192000), m5: M(194000), m6: M(97000) },
+            { n: NA(14), m1: M(231000), m2: M(236000), m3: M(233000), m4: M(240000), m5: M(244000), m6: M(121000) }, { n: NA(16), m1: M(176000), m2: M(171000), m3: M(168000), m4: M(163000), m5: M(160000), m6: M(78000) },
+            { n: NA(6), m1: M(150000), m2: M(152000), m3: M(155000), m4: M(154000), m5: M(158000), m6: M(80000) }] },
+          { type: 'table', span: 12, title: B('Statement - agent Mizanur Rahman', 'বিবরণী - এজেন্ট মিজানুর রহমান'), filter: false, cols: [
+            { key: 'dt', label: B('Date', 'তারিখ') }, { key: 'ds', label: B('Description', 'বিবরণ') }, { key: 'dr', label: B('Debit', 'ডেবিট'), num: true }, { key: 'cr', label: B('Credit', 'ক্রেডিট'), num: true }, { key: 'bal', label: B('Balance', 'স্থিতি'), num: true }], rows: [
+            { dt: B('1 Dec', '১ ডিসেম্বর'), ds: B('Opening balance', 'প্রারম্ভিক স্থিতি'), dr: null, cr: null, bal: M(163000) },
+            { dt: B('3 Dec', '৩ ডিসেম্বর'), ds: B('Copies supplied - week 1', 'সরবরাহ - ১ম সপ্তাহ'), dr: M(54000), cr: null, bal: M(217000) },
+            { dt: B('4 Dec', '৪ ডিসেম্বর'), ds: B('Payment received - mobile wallet', 'পেমেন্ট - মোবাইল ওয়ালেট'), dr: null, cr: M(120000), bal: M(97000) },
+            { dt: B('6 Dec', '৬ ডিসেম্বর'), ds: B('Return credit - unsold copies', 'ফেরত ক্রেডিট - অবিক্রীত কপি'), dr: null, cr: M(6200), bal: M(90800) },
+            { dt: B('7 Dec', '৭ ডিসেম্বর'), ds: B('Copies supplied - today', 'সরবরাহ - আজ'), dr: M(7800), cr: null, bal: M(98600) }] }] },
+      { id: 'collections', icon: 'wallet', title: B('Collections', 'কালেকশন'), desc: B('Mobile-wallet payments are matched to agents automatically by reference and amount.', 'রেফারেন্স ও টাকার পরিমাণ দিয়ে মোবাইল-ওয়ালেট পেমেন্ট স্বয়ংক্রিয়ভাবে এজেন্টের সাথে মেলানো হয়।'),
+        blocks: [
+          { type: 'kpis', items: [{ label: B('Received today', 'আজ প্রাপ্ত'), value: M(1284500), icon: 'wallet' }, { label: B('Auto-matched', 'স্বয়ংক্রিয় মিল'), value: B('62%', '৬২%'), icon: 'check', tone: 'info' }, { label: B('Needs review', 'যাচাই দরকার'), value: 14, icon: 'alert', tone: 'warn' }] },
+          { type: 'table', detail: true, title: B('Wallet payments', 'ওয়ালেট পেমেন্ট'), cols: [
+            { key: 'id', label: B('Txn', 'লেনদেন') }, { key: 'w', label: B('Wallet', 'ওয়ালেট') }, { key: 'p', label: B('Payer number', 'প্রেরকের নম্বর') }, { key: 'a', label: B('Amount', 'টাকা'), num: true }, { key: 'ag', label: B('Matched agent', 'মিলে যাওয়া এজেন্ট') }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+            { id: { mono: 'TX90412' }, w: 'TakaPay', p: '017XX-XX4421', a: M(120000), ag: NA(6), s: S.mat },
+            { id: { mono: 'TX90413' }, w: 'PayEasy', p: '018XX-XX9082', a: M(86000), ag: NA(8), s: S.mat },
+            { id: { mono: 'TX90415' }, w: 'TakaPay', p: '019XX-XX1177', a: M(45500), ag: B('Possible: Jahangir Alam', 'সম্ভাব্য: জাহাঙ্গীর আলম'), s: ACT([{ label: B('Match', 'মেলান'), tone: 'ok', result: B('Matched', 'মিলেছে'), rtone: 'ok' }]) },
+            { id: { mono: 'TX90417' }, w: 'PayEasy', p: '016XX-XX5530', a: M(212000), ag: NA(14), s: S.mat },
+            { id: { mono: 'TX90418' }, w: 'TakaPay', p: '017XX-XX7764', a: M(30000), ag: B('Unknown reference', 'অজানা রেফারেন্স'), s: ACT([{ label: B('Match', 'মেলান'), tone: 'ok', result: B('Matched', 'মিলেছে'), rtone: 'ok' }]) },
+            { id: { mono: 'TX90421' }, w: 'PayEasy', p: '018XX-XX2209', a: M(64800), ag: NA(10), s: S.mat },
+            { id: { mono: 'TX90424' }, w: 'TakaPay', p: '019XX-XX6618', a: M(15000), ag: B('Amount differs from bill', 'বিলের সাথে টাকা মেলে না'), s: S.rev }] }] },
+      { id: 'dues', icon: 'trending', title: B('Dues analytics', 'বকেয়া বিশ্লেষণ'), desc: B('Spot agents who stopped buying but still owe.', 'যেসব এজেন্ট কপি নেওয়া বন্ধ করেছেন কিন্তু বকেয়া আছে তাঁদের চিহ্নিত করুন।'),
+        blocks: [
+          { type: 'kpis', items: [{ label: B('Total dues', 'মোট বকেয়া'), value: M(5300000), icon: 'wallet', tone: 'warn' }, { label: B('Dormant with dues', 'নিষ্ক্রিয় কিন্তু বকেয়া'), value: 9, icon: 'alert', tone: 'bad', delta: B('No copies for 30+ days', '৩০+ দিন কপি নেননি') }, { label: B('Recovered this month', 'এ মাসে আদায়'), value: M(3840000), icon: 'check' }] },
+          { type: 'line', span: 7, title: B('Dues trend - 6 months (BDT)', 'বকেয়ার ধারা - ৬ মাস (টাকা)'), money: true, labels: [B('Jul', 'জুলাই'), B('Aug', 'আগস্ট'), B('Sep', 'সেপ্টে'), B('Oct', 'অক্টো'), B('Nov', 'নভে'), B('Dec', 'ডিসে')], series: [{ name: B('Outstanding', 'বকেয়া'), data: [4600000, 4900000, 5150000, 5000000, 5420000, 5300000] }] },
+          { type: 'table', span: 5, title: B('Dormant-due alert', 'নিষ্ক্রিয় বকেয়া সতর্কতা'), cols: [{ key: 'n', label: B('Agent', 'এজেন্ট') }, { key: 'd', label: B('Idle days', 'নিষ্ক্রিয় দিন'), num: true }, { key: 'a', label: B('Due', 'বকেয়া'), num: true }], rows: [
+            { n: NA(18), d: 74, a: M(94000) }, { n: NA(16), d: 52, a: M(48000) }, { n: NA(3), d: 41, a: M(36500) }, { n: NA(11), d: 38, a: M(27800) }, { n: NA(19), d: 33, a: M(18200) }] }] },
+      { id: 'advisor', icon: 'chart', title: B('Print advisor', 'প্রিন্ট অ্যাডভাইজার'), desc: B('Suggested print run based on sales, returns and day of week.', 'বিক্রয়, ফেরত ও সপ্তাহের দিনের ভিত্তিতে প্রস্তাবিত মুদ্রণ সংখ্যা।'),
+        blocks: [
+          { type: 'kpis', items: [{ label: B('Suggested run - Tuesday', 'প্রস্তাবিত সংখ্যা - মঙ্গলবার'), value: 60400, icon: 'printer', delta: B('-1,600 vs today', 'আজকের চেয়ে ১,৬০০ কম'), trend: 'up' }, { label: B('7-day return rate', '৭ দিনের ফেরত হার'), value: B('3.6%', '৩.৬%'), icon: 'refresh', tone: 'warn' }, { label: B('Estimated saving', 'সম্ভাব্য সাশ্রয়'), value: M(8400), icon: 'cash', tone: 'info', delta: B('per day', 'প্রতিদিন') }] },
+          { type: 'line', span: 8, title: B('Print run vs net sales - last 7 days', 'মুদ্রণ বনাম নিট বিক্রয় - গত ৭ দিন'), labels: [B('Tue', 'মঙ্গল'), B('Wed', 'বুধ'), B('Thu', 'বৃহ'), B('Fri', 'শুক্র'), B('Sat', 'শনি'), B('Sun', 'রবি'), B('Mon', 'সোম')], area: false, series: [
+            { name: B('Print run', 'মুদ্রণ'), data: [61500, 61800, 62300, 58200, 57400, 61900, run] }, { name: B('Net sales', 'নিট বিক্রয়'), data: [59100, 59800, 60400, 55300, 55000, 59600, 60100] }] },
+          { type: 'progress', span: 4, title: B('Factors in the suggestion', 'প্রস্তাবের নির্ধারক'), items: [
+            { label: B('Recent sales trend', 'সাম্প্রতিক বিক্রয়ের ধারা'), value: 45, right: B('45%', '৪৫%') }, { label: B('Day-of-week pattern', 'সপ্তাহের দিনের ধরন'), value: 30, right: B('30%', '৩০%'), tone: 'info' },
+            { label: B('Return history', 'ফেরতের ইতিহাস'), value: 15, right: B('15%', '১৫%'), tone: 'warn' }, { label: B('Special events', 'বিশেষ ঘটনা'), value: 10, right: B('10%', '১০%') }] }] },
+      { id: 'settings', icon: 'settings', title: B('Settings', 'সেটিংস'), desc: B('Roles and permissions.', 'ভূমিকা ও অনুমতি।'),
+        blocks: [{ type: 'table', title: B('Permission matrix', 'অনুমতি ম্যাট্রিক্স'), filter: false, cols: [
+          { key: 'p', label: B('Permission', 'অনুমতি') }, { key: 'a', label: B('Admin', 'অ্যাডমিন') }, { key: 'm', label: B('Circulation manager', 'সার্কুলেশন ম্যানেজার') }, { key: 'd', label: B('Dispatch clerk', 'ডিসপ্যাচ ক্লার্ক') }, { key: 'c', label: B('Accounts', 'হিসাব') }, { key: 'v', label: B('Viewer', 'দর্শক') }], rows: [
+          { p: B('Edit route chalan', 'রুট চালান সম্পাদনা'), a: OK(1), m: OK(1), d: OK(1), c: OK(0), v: OK(0) }, { p: B('Print QR stickers', 'কিউআর স্টিকার প্রিন্ট'), a: OK(1), m: OK(1), d: OK(1), c: OK(0), v: OK(0) },
+          { p: B('Scan deliveries', 'ডেলিভারি স্ক্যান'), a: OK(1), m: OK(1), d: OK(1), c: OK(0), v: OK(0) }, { p: B('View agent ledger', 'এজেন্ট খতিয়ান দেখা'), a: OK(1), m: OK(1), d: OK(0), c: OK(1), v: OK(1) },
+          { p: B('Match payments', 'পেমেন্ট মেলানো'), a: OK(1), m: OK(0), d: OK(0), c: OK(1), v: OK(0) }, { p: B('Approve print run', 'মুদ্রণ সংখ্যা অনুমোদন'), a: OK(1), m: OK(1), d: OK(0), c: OK(0), v: OK(0) },
+          { p: B('Manage users', 'ব্যবহারকারী ব্যবস্থাপনা'), a: OK(1), m: OK(0), d: OK(0), c: OK(0), v: OK(0) }] }] }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

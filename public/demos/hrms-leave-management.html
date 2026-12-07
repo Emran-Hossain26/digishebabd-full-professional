@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HRMS Leave Management - Demo preview</title>
+<meta name="description" content="Clickable demo of an HRMS with biometric attendance sync, shift roster, overtime approvals, leave balances, payroll runs and device monitoring. Sample data only.">
+<link rel="stylesheet" href="./_assets/demo.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="./_assets/demo.js"></script>
+<script>
+(function () {
+  var K = DemoKit, B = K.B, P = K.P, M = K.M, N = K.N, D = K.D, NA = K.NA, ACT = K.ACT, PCT = K.PCT;
+  var S = {
+    ok: P('Normal', 'স্বাভাবিক', 'ok'), late: P('Late', 'বিলম্ব', 'warn'), miss: P('Missed punch', 'পাঞ্চ বাদ', 'bad'),
+    dup: P('Duplicate punch', 'দ্বিতীয়বার পাঞ্চ', 'info'), off: P('Outside shift', 'শিফটের বাইরে', 'warn'),
+    appr: P('Approved', 'অনুমোদিত', 'ok'), pend: P('Pending', 'অপেক্ষমাণ', 'warn'), rej: P('Rejected', 'প্রত্যাখ্যাত', 'bad'),
+    on: P('Online', 'অনলাইন', 'ok'), offl: P('Offline', 'অফলাইন', 'bad'), slow: P('Delayed sync', 'সিঙ্ক বিলম্বিত', 'warn')
+  };
+  var approve = ACT([{ label: B('Approve', 'অনুমোদন'), tone: 'ok', result: B('Approved', 'অনুমোদিত'), rtone: 'ok' }, { label: B('Reject', 'বাতিল'), tone: 'bad', result: B('Rejected', 'প্রত্যাখ্যাত'), rtone: 'bad' }]);
+  var Mo = P('Morning', 'সকাল', 'info'), Ev = P('Evening', 'বিকাল', 'warn'), Ni = P('Night', 'রাত', 'mute'), Of = P('Off', 'বন্ধ', 'ok');
+  var days = [B('Mon', 'সোম'), B('Tue', 'মঙ্গল'), B('Wed', 'বুধ'), B('Thu', 'বৃহ'), B('Fri', 'শুক্র'), B('Sat', 'শনি'), B('Sun', 'রবি')];
+
+  window.DEMO = {
+    brand: B('HRMS Leave', 'এইচআরএমএস লিভ'), org: B('Demo Corporation Ltd', 'ডেমো কর্পোরেশন লিমিটেড'), icon: 'users',
+    user: { name: N(1), role: B('HR Manager', 'এইচআর ম্যানেজার') },
+    screens: [
+      { id: 'dashboard', icon: 'dashboard', title: B('Dashboard', 'ড্যাশবোর্ড'), desc: B('Live attendance for Monday, 7 December 2026.', 'সোমবার, ৭ ডিসেম্বর ২০২৬ - সরাসরি উপস্থিতি।'),
+        blocks: [
+          { type: 'kpis', items: [
+            { label: B('Present', 'উপস্থিত'), value: 118, icon: 'check', delta: B('83% of workforce', 'মোট জনবলের ৮৩%'), trend: 'up' },
+            { label: B('Absent', 'অনুপস্থিত'), value: 11, icon: 'x', tone: 'bad', delta: B('6 without notice', '৬ জন অবহিত করেননি') },
+            { label: B('Late arrivals', 'বিলম্বে আগমন'), value: 9, icon: 'clock', tone: 'warn', delta: B('-3 vs last Monday', 'গত সোমবারের চেয়ে ৩ কম'), trend: 'up' },
+            { label: B('On leave', 'ছুটিতে'), value: 13, icon: 'calendar', tone: 'info', delta: B('all approved', 'সবই অনুমোদিত') }] },
+          { type: 'line', span: 8, title: B('Attendance - last 14 working days', 'উপস্থিতি - গত ১৪ কর্মদিবস'), labels: ['1', '2', '3', '4', '7', '8', '9', '10', '11', '14', '15', '16', '17', '18'], series: [
+            { name: B('Present', 'উপস্থিত'), data: [121, 119, 124, 117, 122, 120, 126, 123, 118, 121, 125, 120, 124, 118] },
+            { name: B('Late', 'বিলম্ব'), data: [12, 8, 7, 14, 10, 9, 6, 11, 13, 8, 7, 10, 9, 9] }] },
+          { type: 'donut', span: 4, title: B('Today by status', 'আজকের অবস্থা'), center: B('staff', 'কর্মী'), data: [
+            { label: B('On time', 'সময়মতো'), value: 109 }, { label: B('Late', 'বিলম্ব'), value: 9 }, { label: B('Absent', 'অনুপস্থিত'), value: 11 }, { label: B('On leave', 'ছুটিতে'), value: 13 }] },
+          { type: 'table', title: B('Late arrivals today', 'আজ বিলম্বে আসা'), filter: false, cols: [
+            { key: 'n', label: B('Employee', 'কর্মী') }, { key: 'd', label: B('Department', 'বিভাগ') }, { key: 'in', label: B('Punch in', 'প্রবেশ') }, { key: 'm', label: B('Late by', 'বিলম্ব'), num: true }, { key: 'dv', label: B('Device', 'ডিভাইস') }], rows: [
+            { n: NA(3), d: D(3), in: '09:42', m: B('42 min', '৪২ মিনিট'), dv: 'GATE-A' }, { n: NA(8), d: D(4), in: '09:25', m: B('25 min', '২৫ মিনিট'), dv: 'GATE-A' },
+            { n: NA(12), d: D(7), in: '09:18', m: B('18 min', '১৮ মিনিট'), dv: 'PLANT-1' }, { n: NA(17), d: D(6), in: '09:16', m: B('16 min', '১৬ মিনিট'), dv: 'GATE-B' }] }] },
+      { id: 'attendance', icon: 'clock', title: B('Attendance & punches', 'উপস্থিতি ও পাঞ্চ লগ'), desc: B('Punches arrive automatically from biometric terminals. Anomalies are flagged for review.', 'বায়োমেট্রিক টার্মিনাল থেকে পাঞ্চ স্বয়ংক্রিয়ভাবে আসে। অসংগতি চিহ্নিত থাকে।'),
+        blocks: [
+          { type: 'kpis', items: [
+            { label: B('Punches today', 'আজকের পাঞ্চ'), value: 247, icon: 'device' }, { label: B('Flagged anomalies', 'চিহ্নিত অসংগতি'), value: 8, icon: 'alert', tone: 'warn' },
+            { label: B('Missed punches', 'বাদ পড়া পাঞ্চ'), value: 3, icon: 'x', tone: 'bad' }, { label: B('Synced devices', 'সিঙ্ক ডিভাইস'), value: B('5 of 6', '৬টির ৫টি'), icon: 'refresh', tone: 'info' }] },
+          { type: 'table', detail: true, title: B('Punch log', 'পাঞ্চ লগ'), cols: [
+            { key: 'n', label: B('Employee', 'কর্মী') }, { key: 'dt', label: B('Date', 'তারিখ') }, { key: 'in', label: B('In', 'প্রবেশ') }, { key: 'out', label: B('Out', 'বহির্গমন') }, { key: 'dv', label: B('Terminal', 'টার্মিনাল') }, { key: 's', label: B('Flag', 'চিহ্ন') }], rows: [
+            { n: NA(0), dt: B('7 Dec', '৭ ডিসেম্বর'), in: '08:52', out: '-', dv: 'GATE-A', s: S.ok },
+            { n: NA(3), dt: B('7 Dec', '৭ ডিসেম্বর'), in: '09:42', out: '-', dv: 'GATE-A', s: S.late },
+            { n: NA(5), dt: B('6 Dec', '৬ ডিসেম্বর'), in: '08:58', out: '-', dv: 'GATE-B', s: S.miss, note: B('No out punch recorded. Employee can submit a correction request.', 'বহির্গমন পাঞ্চ নেই। কর্মী সংশোধনের আবেদন করতে পারবেন।') },
+            { n: NA(9), dt: B('6 Dec', '৬ ডিসেম্বর'), in: '09:01', out: '17:34', dv: 'GATE-B', s: S.ok },
+            { n: NA(12), dt: B('6 Dec', '৬ ডিসেম্বর'), in: '08:40', out: '08:41', dv: 'PLANT-1', s: S.dup },
+            { n: NA(14), dt: B('6 Dec', '৬ ডিসেম্বর'), in: '21:55', out: '06:12', dv: 'PLANT-1', s: S.off },
+            { n: NA(16), dt: B('6 Dec', '৬ ডিসেম্বর'), in: '08:47', out: '17:50', dv: 'GATE-A', s: S.ok },
+            { n: NA(18), dt: B('6 Dec', '৬ ডিসেম্বর'), in: '09:20', out: '17:30', dv: 'GATE-A', s: S.late }] }] },
+      { id: 'roster', icon: 'calendar', title: B('Shift roster', 'শিফট রোস্টার'), desc: B('Weekly roster and shift-swap requests.', 'সাপ্তাহিক রোস্টার ও শিফট বদলের অনুরোধ।'),
+        actions: [{ label: B('Publish roster', 'রোস্টার প্রকাশ') }],
+        blocks: [
+          { type: 'table', title: B('Week of 7 - 13 December', '৭ - ১৩ ডিসেম্বর সপ্তাহ'), cols: [{ key: 'n', label: B('Employee', 'কর্মী') }].concat(days.map(function (d, i) { return { key: 'd' + i, label: d }; })), rows: [
+            { n: NA(8), d0: Mo, d1: Mo, d2: Mo, d3: Mo, d4: Of, d5: Of, d6: Mo }, { n: NA(12), d0: Ev, d1: Ev, d2: Ev, d3: Of, d4: Of, d5: Ev, d6: Ev },
+            { n: NA(14), d0: Ni, d1: Ni, d2: Ni, d3: Ni, d4: Of, d5: Of, d6: Ni }, { n: NA(16), d0: Mo, d1: Mo, d2: Of, d3: Of, d4: Mo, d5: Mo, d6: Mo },
+            { n: NA(18), d0: Ev, d1: Ev, d2: Ev, d3: Ev, d4: Of, d5: Of, d6: Ev }, { n: NA(19), d0: Of, d1: Mo, d2: Mo, d3: Mo, d4: Mo, d5: Mo, d6: Of }] },
+          { type: 'table', title: B('Shift-swap requests', 'শিফট বদলের অনুরোধ'), cols: [
+            { key: 'a', label: B('Requester', 'আবেদনকারী') }, { key: 'b', label: B('Swap with', 'যার সাথে বদল') }, { key: 'dt', label: B('Date', 'তারিখ') }, { key: 'sh', label: B('Shift', 'শিফট') }, { key: 's', label: B('Decision', 'সিদ্ধান্ত') }], rows: [
+            { a: NA(12), b: NA(16), dt: B('9 Dec', '৯ ডিসেম্বর'), sh: B('Evening to Morning', 'বিকাল থেকে সকাল'), s: approve },
+            { a: NA(18), b: NA(19), dt: B('10 Dec', '১০ ডিসেম্বর'), sh: B('Evening to Off', 'বিকাল থেকে ছুটি'), s: approve },
+            { a: NA(8), b: NA(14), dt: B('5 Dec', '৫ ডিসেম্বর'), sh: B('Morning to Night', 'সকাল থেকে রাত'), s: S.appr }] }] },
+      { id: 'overtime', icon: 'trending', title: B('Overtime approvals', 'ওভারটাইম অনুমোদন'), desc: B('Hours are computed from punches; managers approve before payroll.', 'পাঞ্চ থেকে ঘণ্টা গণনা হয়; পে-রোলের আগে ম্যানেজার অনুমোদন দেন।'),
+        blocks: [
+          { type: 'bar', span: 5, title: B('Overtime hours by department', 'বিভাগ অনুযায়ী ওভারটাইম ঘণ্টা'), data: [
+            { label: D(7), value: 212 }, { label: D(4), value: 148 }, { label: D(3), value: 64 }, { label: D(2), value: 41 }, { label: D(0), value: 28 }] },
+          { type: 'table', span: 7, detail: true, title: B('Requests - December', 'আবেদন - ডিসেম্বর'), cols: [
+            { key: 'n', label: B('Employee', 'কর্মী') }, { key: 'h', label: B('Hours', 'ঘণ্টা'), num: true }, { key: 'a', label: B('Amount', 'টাকা'), num: true }, { key: 's', label: B('Decision', 'সিদ্ধান্ত') }], rows: [
+            { n: NA(14), h: 18, a: M(5400), s: approve }, { n: NA(12), h: 14, a: M(4200), s: approve }, { n: NA(16), h: 22, a: M(6600), s: S.appr },
+            { n: NA(2), h: 9, a: M(3150), s: approve }, { n: NA(18), h: 6, a: M(1800), s: S.pend }, { n: NA(4), h: 4, a: M(1600), s: S.rej }] }] },
+      { id: 'leave', icon: 'hand', title: B('Leave balances', 'ছুটির জমা'), desc: B('Entitlements, usage and the team calendar.', 'প্রাপ্যতা, ব্যবহার ও টিম ক্যালেন্ডার।'),
+        blocks: [
+          { type: 'table', span: 7, detail: true, title: B('Balances', 'জমা ছুটি'), cols: [
+            { key: 'n', label: B('Employee', 'কর্মী') }, { key: 'an', label: B('Annual', 'বার্ষিক'), num: true }, { key: 'ca', label: B('Casual', 'নৈমিত্তিক'), num: true }, { key: 'si', label: B('Sick', 'অসুস্থতা'), num: true }, { key: 'u', label: B('Used', 'ব্যবহৃত') }], rows: [
+            { n: NA(0), an: 12, ca: 5, si: 10, u: PCT(40) }, { n: NA(2), an: 8, ca: 3, si: 14, u: PCT(55, 'warn') }, { n: NA(4), an: 15, ca: 8, si: 12, u: PCT(25) },
+            { n: NA(6), an: 3, ca: 1, si: 9, u: PCT(85, 'bad') }, { n: NA(9), an: 10, ca: 6, si: 13, u: PCT(35) }, { n: NA(13), an: 14, ca: 7, si: 10, u: PCT(30) }, { n: NA(17), an: 6, ca: 2, si: 14, u: PCT(70, 'warn') }] },
+          { type: 'calendar', span: 5, month: B('December 2026', 'ডিসেম্বর ২০২৬'), start: 2, days: 31, today: 7, events: {
+            3: [{ t: B('Rahim - Casual', 'রহিম - নৈমিত্তিক'), tone: 'info' }], 7: [{ t: B('Sadia - Sick', 'সাদিয়া - অসুস্থ'), tone: 'bad' }, { t: B('Kamal - Annual', 'কামাল - বার্ষিক') }],
+            10: [{ t: B('Farzana - Casual', 'ফারজানা - নৈমিত্তিক'), tone: 'info' }], 16: [{ t: B('Victory Day', 'বিজয় দিবস'), tone: 'warn' }], 21: [{ t: B('Mizanur - Annual', 'মিজানুর - বার্ষিক') }], 22: [{ t: B('Mizanur - Annual', 'মিজানুর - বার্ষিক') }], 25: [{ t: B('Holiday', 'ছুটি'), tone: 'warn' }] } }] },
+      { id: 'payroll', icon: 'wallet', title: B('Payroll run', 'পে-রোল রান'), desc: B('Gross, deductions and net pay with attendance-linked adjustments.', 'উপস্থিতিভিত্তিক সমন্বয়সহ মোট, কর্তন ও নিট বেতন।'),
+        actions: [{ label: B('Run payroll', 'পে-রোল চালান') }],
+        blocks: [
+          { type: 'form', span: 4, title: B('Payroll period', 'পে-রোল সময়কাল'), fields: [
+            { label: B('Month', 'মাস'), type: 'select', value: B('November 2026', 'নভেম্বর ২০২৬'), options: [B('November 2026', 'নভেম্বর ২০২৬'), B('October 2026', 'অক্টোবর ২০২৬'), B('September 2026', 'সেপ্টেম্বর ২০২৬')] },
+            { label: B('Pay group', 'পে গ্রুপ'), type: 'select', value: B('All employees', 'সকল কর্মী'), options: [B('All employees', 'সকল কর্মী'), B('Plant staff', 'কারখানা কর্মী')] },
+            { label: B('Include overtime', 'ওভারটাইম যুক্ত করুন'), type: 'toggle', value: true }] },
+          { type: 'kpis', span: 8, items: [
+            { label: B('Gross', 'মোট বেতন'), value: M(1148500), icon: 'wallet' }, { label: B('Deductions', 'কর্তন'), value: M(141200), icon: 'cash', tone: 'warn' }, { label: B('Net payable', 'নিট প্রদেয়'), value: M(1007300), icon: 'check', tone: 'info' }] },
+          { type: 'table', span: 8, detail: true, title: B('Salary sheet - November 2026', 'বেতন শীট - নভেম্বর ২০২৬'), cols: [
+            { key: 'n', label: B('Employee', 'কর্মী') }, { key: 'g', label: B('Gross', 'মোট'), num: true }, { key: 'd', label: B('Deductions', 'কর্তন'), num: true }, { key: 'ot', label: B('Overtime', 'ওভারটাইম'), num: true }, { key: 'net', label: B('Net', 'নিট'), num: true }], rows: [
+            { n: NA(0), g: M(72000), d: M(8400), ot: M(0), net: M(63600) }, { n: NA(2), g: M(85000), d: M(10100), ot: M(0), net: M(74900) }, { n: NA(8), g: M(64000), d: M(7300), ot: M(2100), net: M(58800) },
+            { n: NA(12), g: M(48000), d: M(5200), ot: M(4200), net: M(47000) }, { n: NA(14), g: M(41000), d: M(4400), ot: M(5400), net: M(42000) }, { n: NA(16), g: M(46500), d: M(5000), ot: M(6600), net: M(48100) }, { n: NA(18), g: M(39000), d: M(4100), ot: M(1800), net: M(36700) }] },
+          { type: 'table', span: 4, title: B('Payslip preview', 'পে স্লিপ প্রিভিউ'), filter: false, cols: [{ key: 'i', label: B('Item', 'খাত') }, { key: 'v', label: B('Amount', 'টাকা'), num: true }], rows: [
+            { i: B('Basic', 'মূল বেতন'), v: M(32000) }, { i: B('House rent', 'বাড়ি ভাড়া'), v: M(16000) }, { i: B('Allowances', 'ভাতা'), v: M(8500) }, { i: B('Overtime', 'ওভারটাইম'), v: M(4200) },
+            { i: B('Late deduction', 'বিলম্ব কর্তন'), v: M(-600) }, { i: B('Net pay', 'নিট বেতন'), v: M(60100) }] }] },
+      { id: 'reports', icon: 'chart', title: B('Reports', 'রিপোর্ট'), desc: B('Operational and compliance reports.', 'পরিচালনা ও কমপ্লায়েন্স রিপোর্ট।'),
+        blocks: [
+          { type: 'bar', span: 7, title: B('Absenteeism rate by department (%)', 'বিভাগ অনুযায়ী অনুপস্থিতির হার (%)'), data: [
+            { label: D(3), value: 4.2 }, { label: D(4), value: 6.1 }, { label: D(7), value: 7.8 }, { label: D(0), value: 2.4 }, { label: D(2), value: 3.1 }, { label: D(1), value: 1.9 }, { label: D(6), value: 3.6 }] },
+          { type: 'list', span: 5, title: B('Report library', 'রিপোর্ট তালিকা'), items: [
+            { icon: 'file', title: B('Monthly attendance summary', 'মাসিক উপস্থিতি সারাংশ'), sub: B('Excel, PDF', 'এক্সেল, পিডিএফ') },
+            { icon: 'file', title: B('Late and early-out report', 'বিলম্ব ও আগে প্রস্থান রিপোর্ট'), sub: B('Excel', 'এক্সেল') },
+            { icon: 'file', title: B('Leave liability', 'ছুটির দায়'), sub: B('PDF', 'পিডিএফ'), tone: 'info' },
+            { icon: 'file', title: B('Overtime cost by department', 'বিভাগভিত্তিক ওভারটাইম খরচ'), sub: B('Excel', 'এক্সেল'), tone: 'warn' },
+            { icon: 'file', title: B('Bank advice for salary transfer', 'বেতন স্থানান্তরের ব্যাংক অ্যাডভাইস'), sub: B('CSV', 'সিএসভি'), tone: 'info' }] }] },
+      { id: 'devices', icon: 'device', title: B('Devices', 'ডিভাইস'), desc: B('Biometric terminal health and last sync.', 'বায়োমেট্রিক টার্মিনালের অবস্থা ও সর্বশেষ সিঙ্ক।'),
+        blocks: [
+          { type: 'kpis', items: [{ label: B('Online', 'অনলাইন'), value: 4, icon: 'check' }, { label: B('Delayed', 'বিলম্বিত'), value: 1, icon: 'clock', tone: 'warn' }, { label: B('Offline', 'অফলাইন'), value: 1, icon: 'alert', tone: 'bad' }, { label: B('Enrolled users', 'নিবন্ধিত ব্যবহারকারী'), value: 142, icon: 'users', tone: 'info' }] },
+          { type: 'table', detail: true, title: B('Terminals', 'টার্মিনাল'), cols: [
+            { key: 'id', label: B('Terminal', 'টার্মিনাল') }, { key: 'loc', label: B('Location', 'অবস্থান') }, { key: 'ip', label: B('IP address', 'আইপি ঠিকানা') }, { key: 'users', label: B('Users', 'ব্যবহারকারী'), num: true }, { key: 'sync', label: B('Last sync', 'শেষ সিঙ্ক') }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+            { id: { mono: 'GATE-A' }, loc: B('Head office - main gate', 'প্রধান কার্যালয় - মূল ফটক'), ip: '10.20.1.21', users: 142, sync: B('2 min ago', '২ মিনিট আগে'), s: S.on },
+            { id: { mono: 'GATE-B' }, loc: B('Head office - back gate', 'প্রধান কার্যালয় - পেছনের ফটক'), ip: '10.20.1.22', users: 142, sync: B('3 min ago', '৩ মিনিট আগে'), s: S.on },
+            { id: { mono: 'PLANT-1' }, loc: B('Gazipur plant - entry', 'গাজীপুর কারখানা - প্রবেশ'), ip: '10.30.4.11', users: 61, sync: B('1 min ago', '১ মিনিট আগে'), s: S.on },
+            { id: { mono: 'PLANT-2' }, loc: B('Gazipur plant - floor', 'গাজীপুর কারখানা - ফ্লোর'), ip: '10.30.4.12', users: 61, sync: B('47 min ago', '৪৭ মিনিট আগে'), s: S.slow },
+            { id: { mono: 'CTG-01' }, loc: B('Chattogram office', 'চট্টগ্রাম অফিস'), ip: '10.40.2.15', users: 18, sync: B('5 min ago', '৫ মিনিট আগে'), s: S.on },
+            { id: { mono: 'SYL-01' }, loc: B('Sylhet office', 'সিলেট অফিস'), ip: '10.50.2.15', users: 9, sync: B('Yesterday 18:40', 'গতকাল ১৮:৪০'), s: S.offl, note: B('Terminal unreachable since yesterday evening. Check power and network cable.', 'গতকাল সন্ধ্যা থেকে টার্মিনাল পাওয়া যাচ্ছে না। বিদ্যুৎ ও নেটওয়ার্ক তার পরীক্ষা করুন।') }] }] }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

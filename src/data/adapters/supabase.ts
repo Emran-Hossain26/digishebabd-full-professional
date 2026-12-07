@@ -12,7 +12,7 @@ import { SCHEMA_VERSION } from "@/data/types";
 const COLLECTIONS: CollectionName[] = [
   "products", "categories", "orders", "users", "coupons", "reviews",
   "testimonials", "faqs", "posts", "pages", "messages", "subscribers", "activity",
-  "keyPool", "tickets", "ledger", "expenses", "outbox", "stockAlerts", "cartSnapshots", "comments",
+  "keyPool", "tickets", "ledger", "expenses", "outbox", "stockAlerts", "cartSnapshots", "comments", "software", "leads",
 ];
 
 const SETTINGS_TABLE = "site_settings";
@@ -23,7 +23,8 @@ const JSON_COLS: Record<string, string[]> = {
   products: ["plans", "features", "images"],
   orders: ["items", "customer", "payment"],
   posts: ["tags"],
-  settings: ["socials", "announcement", "hero", "theme", "sections", "deals", "payments"],
+  software: ["name", "category", "tagline", "summary", "problem", "marketValue", "modules", "benefits", "audience", "techStack", "faqs", "plans"],
+  settings: ["socials", "announcement", "hero", "theme", "sections", "deals", "payments", "integrations", "seo", "rolePermissions", "showcase", "currency", "reseller", "referral", "loyalty", "wallet", "renewal", "notifyMe", "abandonedCart", "blogComments", "dailySummary", "autoBackup"],
 };
 
 const camelToSnake = (s: string) => s.replace(/[A-Z]/g, (c) => "_" + c.toLowerCase());

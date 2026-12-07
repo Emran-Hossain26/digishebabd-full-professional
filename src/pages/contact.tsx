@@ -16,7 +16,7 @@ import { isValidEmail } from "@/lib/checkout";
 
 export function ContactPage() {
   const s = useSettings();
-  usePageMeta("Contact Us", "Reach DigiSheba BD support — WhatsApp, phone, email or the form.");
+  usePageMeta("Contact Us", "Reach Digital Sheba BD — WhatsApp, phone, email or the form.");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");

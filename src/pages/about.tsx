@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/site/bits";
 export function AboutPage() {
   const pages = useData("pages");
   const page = pages.find((p) => p.slug === "about");
-  usePageMeta("About Us", "Learn about DigiSheba BD — Bangladesh's genuine digital products store.");
+  usePageMeta("About Us", "Digital Sheba BD builds business software for Bangladeshi organisations and sells genuine digital licences and subscriptions.");
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">

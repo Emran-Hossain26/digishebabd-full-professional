@@ -34,6 +34,10 @@ import {
   BellRing,
   Wallet,
   Clock,
+  Code2,
+  LayoutTemplate,
+  Inbox,
+  ShieldAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -63,18 +67,30 @@ import { SupportAdmin } from "@/pages/admin/support";
 import { ExpensesAdmin } from "@/pages/admin/expenses";
 import { AbandonedAdmin } from "@/pages/admin/abandoned";
 import { OutboxAdmin } from "@/pages/admin/outbox";
+import { SoftwareAdmin } from "@/pages/admin/software";
+import { ShowcaseAdmin } from "@/pages/admin/showcase";
+import { LeadsAdmin } from "@/pages/admin/leads";
+import { ModerationAdmin } from "@/pages/admin/moderation";
 
 export const ADMIN_MODULES = [
-  "dashboard", "orders", "renewals", "abandoned", "customers", "coupons", "expenses",
+  "dashboard", "software", "showcase", "leads", "moderation", "orders", "renewals", "abandoned", "customers", "coupons", "expenses",
   "products", "keypool", "categories", "reviews",
   "blog", "testimonials", "faqs", "pages", "messages", "support",
   "outbox", "settings",
 ] as const;
 
-const NAV_GROUPS: { group: string; items: { to: string; id: string; label: string; icon: React.ElementType; minRole: number; badgeKey?: "pendingOrders" | "unreadMessages" | "pendingReviews" | "openTickets" }[] }[] = [
+const NAV_GROUPS: { group: string; items: { to: string; id: string; label: string; icon: React.ElementType; minRole: number; badgeKey?: "pendingOrders" | "unreadMessages" | "pendingReviews" | "openTickets" | "newLeads" | "pendingModeration" }[] }[] = [
   {
     group: "Overview",
     items: [{ to: "/admin", id: "dashboard", label: "Dashboard", icon: LayoutDashboard, minRole: 1 }],
+  },
+  {
+    group: "Software",
+    items: [
+      { to: "/admin/software", id: "software", label: "Software", icon: Code2, minRole: 2 },
+      { to: "/admin/showcase", id: "showcase", label: "Showcase (homepage)", icon: LayoutTemplate, minRole: 2 },
+      { to: "/admin/leads", id: "leads", label: "Leads", icon: Inbox, minRole: 1, badgeKey: "newLeads" },
+    ],
   },
   {
     group: "Sales",
@@ -103,6 +119,7 @@ const NAV_GROUPS: { group: string; items: { to: string; id: string; label: strin
       { to: "/admin/testimonials", id: "testimonials", label: "Testimonials", icon: MessageSquareQuote, minRole: 2 },
       { to: "/admin/faqs", id: "faqs", label: "FAQs", icon: HelpCircle, minRole: 2 },
       { to: "/admin/pages", id: "pages", label: "Pages", icon: FileText, minRole: 2 },
+      { to: "/admin/moderation", id: "moderation", label: "Moderation", icon: ShieldAlert, minRole: 1, badgeKey: "pendingModeration" },
       { to: "/admin/messages", id: "messages", label: "Messages", icon: Mail, minRole: 1, badgeKey: "unreadMessages" },
       { to: "/admin/support", id: "support", label: "Support Tickets", icon: LifeBuoy, minRole: 1, badgeKey: "openTickets" },
     ],
@@ -159,18 +176,22 @@ function AdminLayout() {
   const messages = useData("messages");
   const reviews = useData("reviews");
   const tickets = useData("tickets");
+  const leads = useData("leads");
+  const pendingComments = useData("comments").filter((c) => !c.approved).length;
   const [mobileNav, setMobileNav] = useState(false);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem("dsb:admin-collapsed") === "1");
 
-  usePageMeta("Admin");
+  usePageMeta("Admin", undefined, undefined, { noindex: true });
 
   const pendingOrders = orders.filter((o) => o.status === "pending").length;
   const unreadMessages = messages.filter((m) => !m.read).length;
   const pendingReviews = reviews.filter((r) => !r.approved).length;
   const openTickets = tickets.filter((x) => x.status !== "closed").length;
+  const newLeads = leads.filter((l) => l.status === "new").length;
+  const pendingModeration = pendingReviews + pendingComments;
   const badges = useMemo(
-    () => ({ pendingOrders, unreadMessages, pendingReviews, openTickets }),
-    [pendingOrders, unreadMessages, pendingReviews, openTickets],
+    () => ({ pendingOrders, unreadMessages, pendingReviews, openTickets, newLeads, pendingModeration }),
+    [pendingOrders, unreadMessages, pendingReviews, openTickets, newLeads, pendingModeration],
   );
 
   // LIVE ALERTS — cross-tab: fires when a brand-new pending order appears.
@@ -185,13 +206,13 @@ function AdminLayout() {
       if (!seen.current.has(o.id)) {
         seen.current.add(o.id);
         beep();
-        toast(`🛎️ New order ${o.code} — ${o.customer.name} paid via ${o.payment.method}`, {
+        toast(`New order ${o.code} — ${o.customer.name} paid via ${o.payment.method}`, {
           description: `${o.items.length} item(s) · verify payment in Orders`,
           duration: 10000,
         });
         if (typeof Notification !== "undefined" && Notification.permission === "granted") {
           try {
-            new Notification("New DigiSheba order!", { body: `${o.code} · ${o.customer.name} · pending verification` });
+            new Notification("New order", { body: `${o.code} · ${o.customer.name} · pending verification` });
           } catch {
             /* ignore */
           }
@@ -318,9 +339,9 @@ function AdminLayout() {
             <Button variant="ghost" size="icon" asChild className="relative rounded-full" aria-label="Notifications">
               <span>
                 <Bell className="h-5 w-5" />
-                {pendingOrders + unreadMessages + openTickets > 0 && (
+                {pendingOrders + unreadMessages + openTickets + newLeads > 0 && (
                   <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-sale px-1 text-[10px] font-bold text-white">
-                    {pendingOrders + unreadMessages + openTickets}
+                    {pendingOrders + unreadMessages + openTickets + newLeads}
                   </span>
                 )}
               </span>
@@ -342,7 +363,7 @@ function AdminLayout() {
         </main>
 
         <footer className="border-t border-border px-6 py-3 text-center text-xs text-muted-foreground">
-          DigiSheba Admin · data mode: <Badge variant="secondary" className="text-[10px]">{db.mode}</Badge> · <Link to="/" className="underline">storefront <ExternalLink className="inline h-3 w-3" /></Link>
+          Admin · data mode: <Badge variant="secondary" className="text-[10px]">{db.mode}</Badge> · <Link to="/" className="underline">storefront <ExternalLink className="inline h-3 w-3" /></Link>
         </footer>
       </div>
 
@@ -382,6 +403,10 @@ export function AdminApp() {
     <Routes>
       <Route element={<AdminLayout />}>
         <Route index element={g("dashboard", <DashboardAdmin />)} />
+        <Route path="software" element={g("software", <SoftwareAdmin />)} />
+        <Route path="showcase" element={g("showcase", <ShowcaseAdmin />)} />
+        <Route path="leads" element={g("leads", <LeadsAdmin />)} />
+        <Route path="moderation" element={g("moderation", <ModerationAdmin />)} />
         <Route path="orders" element={g("orders", <OrdersAdmin />)} />
         <Route path="renewals" element={g("renewals", <RenewalsAdmin />)} />
         <Route path="abandoned" element={g("abandoned", <AbandonedAdmin />)} />

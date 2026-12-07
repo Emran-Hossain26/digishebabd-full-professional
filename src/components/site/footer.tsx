@@ -5,10 +5,13 @@ import { Facebook, Mail, MapPin, Phone, Youtube, Zap } from "lucide-react";
 import { useSettings } from "@/data/store";
 import { useData } from "@/data/store";
 import { PayBadges } from "@/lib/payment";
+import { useBi } from "@/lib/bi";
+import { softwareUrl, sortSoftware } from "@/lib/software";
 
 export function Footer() {
   const s = useSettings();
-  const categories = useData("categories");
+  const software = sortSoftware(useData("software").filter((x) => x.published));
+  const { pick, tr } = useBi();
 
   const payMethods = [
     ...(s.payments.bkash.enabled ? (["bkash"] as const) : []),
@@ -20,7 +23,7 @@ export function Footer() {
 
   return (
     <footer className="mt-20 border-t border-border bg-deep text-deep-foreground">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <div className="flex items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground">
@@ -29,7 +32,10 @@ export function Footer() {
             <span className="text-lg font-extrabold">{s.siteName}</span>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-deep-muted">
-            {s.tagline}. Genuine licenses and premium subscriptions with instant delivery and full warranty.
+            {tr(
+              "Business software for Bangladeshi organisations, and genuine digital licences and subscriptions.",
+              "বাংলাদেশি প্রতিষ্ঠানের জন্য বিজনেস সফটওয়্যার, এবং আসল ডিজিটাল লাইসেন্স ও সাবস্ক্রিপশন।",
+            )}
           </p>
           <div className="mt-4 flex gap-2">
             {s.socials.facebook && (
@@ -51,9 +57,19 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider">Quick Links</h3>
+          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider">{tr("Software", "সফটওয়্যার")}</h3>
           <ul className="space-y-2 text-sm text-deep-muted">
-            <li><Link className="transition hover:text-deep-foreground" to="/shop">Shop All Products</Link></li>
+            {software.map((x) => (
+              <li key={x.id}><Link className="transition hover:text-deep-foreground" to={softwareUrl(x)}>{pick(x.name)}</Link></li>
+            ))}
+            <li><Link className="transition hover:text-deep-foreground" to="/demo">{tr("Book a demo", "ডেমো বুক করুন")}</Link></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider">{tr("Quick Links", "দ্রুত লিংক")}</h3>
+          <ul className="space-y-2 text-sm text-deep-muted">
+            <li><Link className="transition hover:text-deep-foreground" to="/shop">Digital Shop</Link></li>
             <li><Link className="transition hover:text-deep-foreground" to="/cart">Cart</Link></li>
             <li><Link className="transition hover:text-deep-foreground" to="/track-order">Track Your Order</Link></li>
             <li><Link className="transition hover:text-deep-foreground" to="/blog">Blog</Link></li>
@@ -89,7 +105,7 @@ export function Footer() {
       <div className="border-t border-deep-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-deep-muted">
           <p>© {new Date().getFullYear()} {s.siteName}. All rights reserved.</p>
-          <p>Delivered with ❤️ from Dhaka · {categories.length} categories · 7 days support</p>
+          <p>{tr("Dhaka, Bangladesh", "ঢাকা, বাংলাদেশ")}</p>
         </div>
       </div>
     </footer>

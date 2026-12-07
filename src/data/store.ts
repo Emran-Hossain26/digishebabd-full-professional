@@ -15,7 +15,6 @@ import type {
 import { SCHEMA_VERSION } from "@/data/types";
 import type { DataAdapter, DataBundle } from "@/data/adapters/types";
 import { LocalAdapter } from "@/data/adapters/local";
-import { SupabaseAdapter } from "@/data/adapters/supabase";
 import {
   DEFAULT_SETTINGS,
   SEED_CATEGORIES,
@@ -32,12 +31,16 @@ import {
   SEED_USERS,
   buildSeedOrders,
 } from "@/data/seed";
+import { SEED_SOFTWARE } from "@/data/software-seed";
 import { hashPassword } from "@/lib/crypto";
+
+/** Collections added after the first release; missing in older backups is fine. */
+const OPTIONAL_COLLECTIONS: CollectionName[] = ["software", "leads"];
 
 const COLLECTIONS: CollectionName[] = [
   "products", "categories", "orders", "users", "coupons", "reviews",
   "testimonials", "faqs", "posts", "pages", "messages", "subscribers", "activity",
-  "keyPool", "tickets", "ledger", "expenses", "outbox", "stockAlerts", "cartSnapshots", "comments",
+  "keyPool", "tickets", "ledger", "expenses", "outbox", "stockAlerts", "cartSnapshots", "comments", "software", "leads",
 ];
 
 const ACTIVITY_CAP = 400;
@@ -63,7 +66,8 @@ function mergeSettings(stored: any | null | undefined): SiteSettings {
 
 class DataStore {
   readonly mode: "local" | "supabase";
-  private adapter: DataAdapter;
+  private adapter!: DataAdapter;
+  private supabaseCfg: { url: string; key: string } | null = null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private cache = new Map<CollectionName, any[]>();
   private settingsCache: SiteSettings = structuredClone(DEFAULT_SETTINGS);
@@ -75,7 +79,8 @@ class DataStore {
     const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
     const wantsSupabase = import.meta.env.VITE_DATA_MODE === "supabase";
     if (wantsSupabase && url && key) {
-      this.adapter = new SupabaseAdapter(url, key);
+      // Loaded on demand in boot(): the Supabase client is large and most visitors never need it here.
+      this.supabaseCfg = { url, key };
       this.mode = "supabase";
     } else {
       this.adapter = new LocalAdapter();
@@ -89,6 +94,10 @@ class DataStore {
   }
 
   private async boot(): Promise<void> {
+    if (this.supabaseCfg) {
+      const { SupabaseAdapter } = await import("@/data/adapters/supabase");
+      this.adapter = new SupabaseAdapter(this.supabaseCfg.url, this.supabaseCfg.key);
+    }
     const { data, settings } = await this.adapter.loadAll();
     const isEmpty = COLLECTIONS.every((k) => (data[k] ?? []).length === 0);
     if (isEmpty) {
@@ -99,9 +108,17 @@ class DataStore {
     } else {
       this.fillCaches(data);
       this.settingsCache = mergeSettings(settings);
+      await this.ensureSoftwareSeed();
     }
     this.adapter.onExternalChange(() => void this.reloadExternal());
     this.notify();
+  }
+
+  /** Existing installs get the software catalogue the first time it is missing. */
+  private async ensureSoftwareSeed(): Promise<void> {
+    if ((this.cache.get("software") ?? []).length > 0) return;
+    await this.adapter.upsert("software", SEED_SOFTWARE);
+    this.cache.set("software", [...SEED_SOFTWARE]);
   }
 
   private fillCaches(data: DataBundle) {
@@ -135,6 +152,8 @@ class DataStore {
     await this.adapter.upsert("stockAlerts", []);
     await this.adapter.upsert("cartSnapshots", []);
     await this.adapter.upsert("comments", SEED_COMMENTS);
+    await this.adapter.upsert("software", SEED_SOFTWARE);
+    await this.adapter.upsert("leads", []);
     await this.adapter.saveSettings(structuredClone(DEFAULT_SETTINGS));
   }
 
@@ -284,14 +303,15 @@ class DataStore {
   async importAll(dump: DbDump): Promise<void> {
     if (dump.app !== "digisheba-bd") throw new Error("This file is not a DigiSheba BD backup");
     for (const k of COLLECTIONS) {
+      if (OPTIONAL_COLLECTIONS.includes(k)) continue;
       if (!Array.isArray(dump.data?.[k])) throw new Error(`Backup is missing the "${k}" collection`);
     }
     await this.adapter.clearAll();
     for (const k of COLLECTIONS) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      this.cache.set(k, dump.data[k] as any[]);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await this.adapter.upsert(k, dump.data[k] as any[]);
+      const rows = (Array.isArray(dump.data?.[k]) ? dump.data[k] : []) as any[];
+      this.cache.set(k, rows);
+      await this.adapter.upsert(k, rows);
     }
     this.settingsCache = mergeSettings(dump.settings);
     await this.adapter.saveSettings(this.settingsCache);

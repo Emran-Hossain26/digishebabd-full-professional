@@ -19,6 +19,7 @@ import type {
   User,
 } from "@/data/types";
 import { makeOrderCode, uid } from "@/data/ids";
+import { DEFAULT_SHOWCASE } from "@/data/software-seed";
 
 const day = (offset: number) => {
   const d = new Date();
@@ -43,13 +44,13 @@ const inDays = (days: number) => {
 // ─── Categories ────────────────────────────────────────────────────────────
 
 export const SEED_CATEGORIES: Category[] = [
-  { id: "cat-os", name: "Operating Systems", icon: "🖥️", description: "Genuine Windows licenses with lifetime activation", order: 1 },
-  { id: "cat-office", name: "Office Suites", icon: "📄", description: "Microsoft Office & productivity suites", order: 2 },
-  { id: "cat-security", name: "Antivirus & Security", icon: "🛡️", description: "Protect every device with trusted security", order: 3 },
-  { id: "cat-creative", name: "Creative Tools", icon: "🎨", description: "Design, edit and create like a pro", order: 4 },
-  { id: "cat-streaming", name: "Streaming Services", icon: "🎬", description: "Netflix, Spotify and more at local prices", order: 5 },
-  { id: "cat-ai", name: "AI Tools", icon: "🤖", description: "ChatGPT and premium AI subscriptions", order: 6 },
-  { id: "cat-cloud", name: "Cloud Storage", icon: "☁️", description: "Google One and cloud backup plans", order: 7 },
+  { id: "cat-os", name: "Operating Systems", icon: "monitor", description: "Genuine Windows licenses with lifetime activation", order: 1 },
+  { id: "cat-office", name: "Office Suites", icon: "file-text", description: "Microsoft Office & productivity suites", order: 2 },
+  { id: "cat-security", name: "Antivirus & Security", icon: "shield-check", description: "Protect every device with trusted security", order: 3 },
+  { id: "cat-creative", name: "Creative Tools", icon: "palette", description: "Design, edit and create like a pro", order: 4 },
+  { id: "cat-streaming", name: "Streaming Services", icon: "clapperboard", description: "Netflix, Spotify and more at local prices", order: 5 },
+  { id: "cat-ai", name: "AI Tools", icon: "sparkles", description: "ChatGPT and premium AI subscriptions", order: 6 },
+  { id: "cat-cloud", name: "Cloud Storage", icon: "cloud", description: "Google One and cloud backup plans", order: 7 },
 ];
 
 // ─── Products (12-item starter catalog) ────────────────────────────────────
@@ -124,8 +125,8 @@ export const SEED_POSTS: BlogPost[] = [
 // ─── Editable content pages ────────────────────────────────────────────────
 
 export const SEED_PAGES: PageContent[] = [
-  { id: "about", slug: "about", title: "About DigiSheba BD", updatedAt: day(-30), content: "DigiSheba BD is a Bangladeshi digital products store founded by **Md. Emran Hossain**. We sell genuine software licenses and premium subscriptions — Windows, Office, Adobe, Canva, Netflix, ChatGPT and more — at prices made for Bangladesh.\n\n## Why customers trust us\n\n- **Genuine products only** — retail keys and official upgrades, with plan-duration warranty\n- **Fast delivery** — most orders delivered within 15–60 minutes (9am–11pm)\n- **Local payments** — bKash, Nagad, Rocket, cards and WhatsApp ordering\n- **Real human support** — WhatsApp and email support in Bangla and English\n\n## Our mission\n\nPremium software shouldn't cost a month's salary. We source genuine licenses in bulk and pass the savings on — safely, legally, instantly.\n\n---\n\nContact us any time at the numbers on our Contact page — we reply fast." },
-  { id: "terms", slug: "terms", title: "Terms & Conditions", updatedAt: day(-30), content: "By using DigiSheba BD you agree to these terms.\n\n## 1. Orders\n\nAn order becomes valid when payment is verified by our team (mobile banking) or the gateway (card). We may cancel any order that fails verification.\n\n## 2. Delivery\n\nDigital products are delivered to your account's My Orders page and, where applicable, to your email/WhatsApp. Delivery times are estimates, not guarantees.\n\n## 3. Acceptable use\n\nDo not resell shared subscriptions without permission, attempt chargebacks, or abuse coupons. Accounts doing so may be blocked.\n\n## 4. Pricing\n\nPrices are in BDT and may change without notice. The price shown at checkout is the price you pay.\n\n## 5. Liability\n\nOur liability for any order is limited to the amount paid for that order." },
+  { id: "about", slug: "about", title: "About Digital Sheba BD", updatedAt: day(-30), content: "Digital Sheba BD builds business software for Bangladeshi organisations and sells genuine digital licences and subscriptions. It was founded by **Md. Emran Hossain**, an IT infrastructure and operations professional with more than 13 years of experience.\n\n## What we do\n\n- **Business software** for HR and leave, office intranet, canteen, IT operations, internal communication and newspaper circulation, with live demos, Bangla and English interfaces, and installed or hosted deployment\n- **Digital products** such as Windows, Office, Adobe, Canva and AI subscriptions, paid with bKash, Nagad, Rocket or card\n\n## How we work\n\nWe design, build and support the software we sell, so changes and fixes do not wait on a third party. Pricing is agreed by contract once we understand your team, modules and hosting needs.\n\n---\n\nUse the demo form or the numbers on the Contact page to talk to us." },
+  { id: "terms", slug: "terms", title: "Terms & Conditions", updatedAt: day(-30), content: "By using Digital Sheba BD you agree to these terms.\n\n## 1. Orders\n\nAn order becomes valid when payment is verified by our team (mobile banking) or the gateway (card). We may cancel any order that fails verification.\n\n## 2. Delivery\n\nDigital products are delivered to your account's My Orders page and, where applicable, to your email/WhatsApp. Delivery times are estimates, not guarantees.\n\n## 3. Acceptable use\n\nDo not resell shared subscriptions without permission, attempt chargebacks, or abuse coupons. Accounts doing so may be blocked.\n\n## 4. Pricing\n\nPrices are in BDT and may change without notice. The price shown at checkout is the price you pay.\n\n## 5. Liability\n\nOur liability for any order is limited to the amount paid for that order." },
   { id: "privacy", slug: "privacy", title: "Privacy Policy", updatedAt: day(-30), content: "Your privacy matters to us.\n\n## What we collect\n\n- Account details you give us: name, email, phone\n- Order details: items, payment references (TrxID / last 4 card digits)\n- Technical data needed to run the site (nothing sneaky)\n\n## What we never do\n\n- We never sell your data\n- We never see or store your full card number — only the last 4 digits\n\n## Data removal\n\nAsk us on the Contact page and we'll delete your account and order history within 7 days, keeping only what law requires." },
   { id: "refund", slug: "refund", title: "Refund & Replacement Policy", updatedAt: day(-30), content: "Every product carries a full plan-duration warranty.\n\n## Free replacement\n\nIf a key or subscription stops working during its validity period, we replace it free within 24 hours of verification.\n\n## Full refund\n\nWe refund 100% when:\n\n- We fail to deliver within 24 hours of payment confirmation\n- The product cannot be activated and no replacement is available\n- You were charged twice for the same order\n\n## How to claim\n\nSend your order code + a short description of the issue via the Contact page or WhatsApp. Claims are processed within 24 hours; refunds reach your bKash/Nagad/card within 3 working days.\n\n## Not refundable\n\n- Change of mind after a working key has been delivered\n- Products misused against the provider's terms (e.g. sharing a single-device key)" },
   { id: "how-to-order", slug: "how-to-order", title: "How to Order", updatedAt: day(-30), content: "Ordering takes about two minutes.\n\n## 1. Pick your product\n\nBrowse the shop, open a product and choose a plan (1 month, 1 year, lifetime…).\n\n## 2. Add to cart\n\nAdd more products if you like, then open the cart and apply a coupon if you have one.\n\n## 3. Checkout\n\nEnter your name, phone and email. Then choose how to pay:\n\n- **bKash / Nagad / Rocket** — send money to the number shown, paste your TrxID\n- **Card** — pay with Visa/Mastercard\n- **WhatsApp** — we confirm your order in chat\n\n## 4. Get your product\n\nAfter payment is verified, your license key or subscription details appear in **My Account → My Orders** — usually within 15–60 minutes." },
@@ -279,13 +280,13 @@ export const SEED_COMMENTS: PostComment[] = [
 // ─── Site settings defaults ────────────────────────────────────────────────
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  siteName: "DigiSheba BD",
-  tagline: "Genuine digital products, delivered instantly",
+  siteName: "Digital Sheba BD",
+  tagline: "Business software and digital products",
   contactPhone: "+8801924437817",
   contactEmail: "engremran.it@gmail.com",
   contactAddress: "Kawran Bazar, Dhaka",
   socials: { facebook: "https://facebook.com/digishebabd", youtube: "https://youtube.com/@digishebabd", whatsapp: "https://wa.me/8801924437817" },
-  announcement: { enabled: true, text: "🎉 Eid Offer: Use coupon WELCOME10 for 10% off — instant delivery 9am–11pm!" },
+  announcement: { enabled: true, text: "Digital products: use coupon WELCOME10 for 10% off your first order." },
   hero: {
     title: "Genuine Software & Subscriptions at Bangladesh Prices",
     subtitle: "Windows, Office, Adobe, Netflix, ChatGPT Plus and more — instant delivery after bKash, Nagad, Rocket or card payment. 100% genuine with full warranty.",
@@ -293,7 +294,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     image: undefined,
   },
   theme: { accent: "green", defaultMode: "light" },
-  sections: { categories: true, deals: true, bestsellers: true, howitworks: true, testimonials: true, faq: true, blog: true, newsletter: true, recent: true },
+  sections: { categories: true, deals: false, bestsellers: true, howitworks: false, testimonials: true, faq: true, blog: true, newsletter: true, recent: false },
   deals: { endsAt: inDays(3) },
   payments: {
     bkash: { enabled: true, number: "01700-000000", accountType: "Merchant" },
@@ -323,7 +324,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     livechat: { enabled: false, propertyId: "" },
     googleLogin: { enabled: false },
   },
-  seo: { metaDescription: "Genuine software licenses & premium subscriptions delivered instantly in Bangladesh. bKash, Nagad, Rocket & card accepted.", ogImage: "", verification: "" },
+  seo: { metaDescription: "Digital Sheba BD builds business software for Bangladeshi organisations (HRMS, office intranet, canteen, IT operations, newspaper circulation) and sells genuine digital licences and subscriptions.", ogImage: "/og-image.png", verification: "" },
+  showcase: structuredClone(DEFAULT_SHOWCASE),
   rolePermissions: { staff: [], admin: [] },
 };
 

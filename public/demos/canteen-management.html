@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canteen Management - Demo preview</title>
+<meta name="description" content="Clickable demo of a corporate canteen system: daily menu, kitchen order queue, point of sale, meal subscriptions, employee dues, stock and sales reports. Sample data only.">
+<link rel="stylesheet" href="./_assets/demo.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="./_assets/demo.js"></script>
+<script>
+(function () {
+  var K = DemoKit, B = K.B, P = K.P, M = K.M, N = K.N, D = K.D, NA = K.NA, ACT = K.ACT, PCT = K.PCT;
+  var S = {
+    in: P('In stock', 'মজুদ আছে', 'ok'), low: P('Low stock', 'মজুদ কম', 'warn'), out: P('Sold out', 'শেষ', 'bad'),
+    act: P('Active', 'সক্রিয়', 'ok'), exp: P('Expiring', 'মেয়াদ শেষ হচ্ছে', 'warn'), pau: P('Paused', 'স্থগিত', 'mute'),
+    paid: P('Paid', 'পরিশোধিত', 'ok'), due: P('Due', 'বকেয়া', 'warn'), over: P('Overdue', 'মেয়াদোত্তীর্ণ বকেয়া', 'bad'),
+    rec: P('Received', 'গৃহীত', 'ok'), ord: P('Ordered', 'অর্ডার দেওয়া', 'info'), pend: P('Pending', 'অপেক্ষমাণ', 'warn')
+  };
+  var posItems = [
+    { n: B('Rice and chicken curry', 'ভাত ও মুরগির ঝোল'), p: 120 }, { n: B('Beef khichuri', 'গরুর খিচুড়ি'), p: 150 }, { n: B('Fish curry meal', 'মাছের ঝোল ভাত'), p: 130 },
+    { n: B('Vegetable platter', 'সবজি প্লেটার'), p: 80 }, { n: B('Egg omelette', 'ডিম অমলেট'), p: 35 }, { n: B('Plain paratha', 'সাদা পরোটা'), p: 15 },
+    { n: B('Lentil soup (dal)', 'ডাল'), p: 25 }, { n: B('Milk tea', 'দুধ চা'), p: 20 }, { n: B('Seasonal fruit', 'মৌসুমি ফল'), p: 40 }, { n: B('Mineral water', 'মিনারেল পানি'), p: 20 }];
+  var cart = {}, payer = 0;
+  function pos(host, k) {
+    var h = k.h;
+    function draw() {
+      host.textContent = '';
+      var total = 0, rows = [];
+      Object.keys(cart).forEach(function (i) {
+        var q = cart[i], it = posItems[i]; total += q * it.p;
+        rows.push(h('div', { class: 'crow' }, [h('span', { class: 'n' }, k.t(it.n)),
+          h('span', { class: 'q' }, [h('button', { type: 'button', 'aria-label': 'Decrease', onclick: function () { if (--cart[i] <= 0) delete cart[i]; draw(); } }, '-'), h('b', null, k.num(q)),
+            h('button', { type: 'button', 'aria-label': 'Increase', onclick: function () { cart[i]++; draw(); } }, '+')]), h('span', null, k.money(q * it.p))]));
+      });
+      var sel = h('select', { class: 'flt', 'aria-label': k.lang() === 'bn' ? 'কর্মী' : 'Employee', style: 'width:100%', onchange: function (e) { payer = e.target.selectedIndex; } },
+        [0, 3, 6, 9, 12].map(function (n, i) { return h('option', { selected: i === payer }, k.t(k.N(n))); }));
+      var grid = h('div', { class: 'pgrid' }, posItems.map(function (it, i) {
+        return h('button', { type: 'button', class: 'pitem', onclick: function () { cart[i] = (cart[i] || 0) + 1; draw(); } }, [h('b', null, k.t(it.n)), h('span', null, k.money(it.p))]);
+      }));
+      var cartEl = h('div', { class: 'cart' }, [h('b', null, k.lang() === 'bn' ? 'বর্তমান অর্ডার' : 'Current order'), sel,
+        rows.length ? rows : h('p', { class: 'muted sm' }, k.lang() === 'bn' ? 'পণ্য বেছে নিন' : 'Tap an item to add it'),
+        h('div', { class: 'tot' }, [h('span', null, k.lang() === 'bn' ? 'মোট' : 'Total'), h('span', null, k.money(total))]),
+        h('button', { type: 'button', class: 'btn p', onclick: function () { if (total) { cart = {}; draw(); } k.toast(k.B('Order sent to kitchen (demo)', 'অর্ডার রান্নাঘরে পাঠানো হয়েছে (ডেমো)')); } }, k.lang() === 'bn' ? 'বেতন থেকে কর্তন - অর্ডার করুন' : 'Charge to payroll and order'),
+        h('button', { type: 'button', class: 'btn', onclick: function () { cart = {}; draw(); } }, k.lang() === 'bn' ? 'পরিষ্কার করুন' : 'Clear')]);
+      host.appendChild(h('div', { class: 'pos' }, [grid, cartEl]));
+    }
+    draw();
+  }
+
+  window.DEMO = {
+    brand: B('Canteen Manager', 'ক্যান্টিন ম্যানেজার'), org: B('Demo Corporation Ltd', 'ডেমো কর্পোরেশন লিমিটেড'), icon: 'utensils',
+    user: { name: N(4), role: B('Canteen Supervisor', 'ক্যান্টিন সুপারভাইজার') },
+    screens: [
+      { id: 'dashboard', icon: 'dashboard', title: B('Dashboard', 'ড্যাশবোর্ড'), desc: B('Today, Monday 7 December 2026.', 'আজ, সোমবার ৭ ডিসেম্বর ২০২৬।'),
+        blocks: [
+          { type: 'kpis', items: [
+            { label: B('Orders today', 'আজকের অর্ডার'), value: 286, icon: 'utensils', delta: B('+12% vs last Monday', 'গত সোমবারের চেয়ে ১২% বেশি'), trend: 'up' },
+            { label: B('Revenue', 'বিক্রয়'), value: M(31450), icon: 'cash', tone: 'info', delta: B('Lunch peak at 1 PM', 'দুপুর ১টায় সর্বোচ্চ') },
+            { label: B('Outstanding dues', 'মোট বকেয়া'), value: M(184200), icon: 'wallet', tone: 'warn', delta: B('37 employees', '৩৭ জন কর্মী') },
+            { label: B('Active subscriptions', 'সক্রিয় সাবস্ক্রিপশন'), value: 96, icon: 'calendar', delta: B('5 expiring this week', 'এই সপ্তাহে ৫টির মেয়াদ শেষ') }] },
+          { type: 'bar', span: 8, title: B('Orders by hour', 'ঘণ্টা অনুযায়ী অর্ডার'), data: [
+            { label: '8', value: 22 }, { label: '9', value: 14 }, { label: '10', value: 31 }, { label: '11', value: 28 }, { label: '12', value: 74 }, { label: '1', value: 88 }, { label: '2', value: 49 }, { label: '3', value: 24 }, { label: '4', value: 18 }] },
+          { type: 'donut', span: 4, title: B('Payment mode', 'পরিশোধের ধরন'), center: B('orders', 'অর্ডার'), data: [
+            { label: B('Salary deduction', 'বেতন থেকে কর্তন'), value: 171 }, { label: B('Subscription', 'সাবস্ক্রিপশন'), value: 82 }, { label: B('Cash', 'নগদ'), value: 33 }] },
+          { type: 'progress', title: B('Top items today', 'আজকের জনপ্রিয় আইটেম'), items: [
+            { label: B('Rice and chicken curry', 'ভাত ও মুরগির ঝোল'), value: 96, max: 120, right: B('96 sold', '৯৬টি বিক্রি') },
+            { label: B('Beef khichuri', 'গরুর খিচুড়ি'), value: 64, max: 120, right: B('64 sold', '৬৪টি বিক্রি') },
+            { label: B('Fish curry meal', 'মাছের ঝোল ভাত'), value: 48, max: 120, right: B('48 sold', '৪৮টি বিক্রি'), tone: 'info' },
+            { label: B('Milk tea', 'দুধ চা'), value: 110, max: 120, right: B('110 sold', '১১০টি বিক্রি'), tone: 'warn' }] }] },
+      { id: 'menu', icon: 'utensils', title: B("Today's menu", 'আজকের মেনু'), desc: B('Items, prices and live stock for lunch service.', 'দুপুরের খাবারের আইটেম, দাম ও মজুদ।'),
+        actions: [{ label: B('Add item', 'আইটেম যোগ') }],
+        blocks: [{ type: 'table', detail: true, title: B('Lunch menu', 'দুপুরের মেনু'), cols: [
+          { key: 'i', label: B('Item', 'আইটেম') }, { key: 'c', label: B('Category', 'ধরন') }, { key: 'p', label: B('Price', 'দাম'), num: true }, { key: 's', label: B('Stock left', 'মজুদ'), num: true }, { key: 'st', label: B('Status', 'অবস্থা') }], rows: [
+          { i: B('Rice and chicken curry', 'ভাত ও মুরগির ঝোল'), c: B('Main', 'প্রধান'), p: M(120), s: 24, st: S.in },
+          { i: B('Beef khichuri', 'গরুর খিচুড়ি'), c: B('Main', 'প্রধান'), p: M(150), s: 8, st: S.low },
+          { i: B('Fish curry meal', 'মাছের ঝোল ভাত'), c: B('Main', 'প্রধান'), p: M(130), s: 31, st: S.in },
+          { i: B('Vegetable platter', 'সবজি প্লেটার'), c: B('Vegetarian', 'নিরামিষ'), p: M(80), s: 40, st: S.in },
+          { i: B('Egg omelette', 'ডিম অমলেট'), c: B('Side', 'সাইড'), p: M(35), s: 0, st: S.out },
+          { i: B('Lentil soup (dal)', 'ডাল'), c: B('Side', 'সাইড'), p: M(25), s: 55, st: S.in },
+          { i: B('Milk tea', 'দুধ চা'), c: B('Beverage', 'পানীয়'), p: M(20), s: 12, st: S.low },
+          { i: B('Seasonal fruit', 'মৌসুমি ফল'), c: B('Dessert', 'মিষ্টান্ন'), p: M(40), s: 22, st: S.in }] }] },
+      { id: 'orders', icon: 'clipboard', title: B('Order queue', 'অর্ডার কিউ'), desc: B('Kitchen display. Press the arrow on a card to move it to the next stage.', 'রান্নাঘরের ডিসপ্লে। কার্ডের তীর চাপলে পরের ধাপে যাবে।'),
+        blocks: [{ type: 'kanban', advance: true, title: B('Live orders', 'চলমান অর্ডার'), columns: [
+          { title: B('New', 'নতুন'), tone: 'info', cards: [
+            { title: B('#A-1042  Rice and chicken curry x2', '#A-1042  ভাত ও মুরগির ঝোল x২'), sub: N(2), tag: P('1 min', '১ মিনিট', 'info') },
+            { title: B('#A-1043  Fish curry meal', '#A-1043  মাছের ঝোল ভাত'), sub: N(7), tag: P('2 min', '২ মিনিট', 'info') },
+            { title: B('#A-1044  Beef khichuri, Milk tea', '#A-1044  গরুর খিচুড়ি, দুধ চা'), sub: N(10), tag: P('3 min', '৩ মিনিট', 'warn') }] },
+          { title: B('Preparing', 'প্রস্তুত হচ্ছে'), tone: 'warn', cards: [
+            { title: B('#A-1039  Vegetable platter x3', '#A-1039  সবজি প্লেটার x৩'), sub: N(1), tag: P('6 min', '৬ মিনিট', 'warn') },
+            { title: B('#A-1040  Rice and chicken curry', '#A-1040  ভাত ও মুরগির ঝোল'), sub: N(5), tag: P('5 min', '৫ মিনিট', 'warn') }] },
+          { title: B('Ready', 'প্রস্তুত'), tone: 'ok', cards: [
+            { title: B('#A-1036  Beef khichuri x2', '#A-1036  গরুর খিচুড়ি x২'), sub: N(11), tag: P('Counter 2', 'কাউন্টার ২', 'ok') },
+            { title: B('#A-1037  Fish curry meal', '#A-1037  মাছের ঝোল ভাত'), sub: N(15), tag: P('Counter 1', 'কাউন্টার ১', 'ok') }] },
+          { title: B('Served', 'পরিবেশিত'), tone: '', cards: [
+            { title: B('#A-1033  Rice and chicken curry', '#A-1033  ভাত ও মুরগির ঝোল'), sub: N(13), tag: P('Done', 'সম্পন্ন', 'mute') },
+            { title: B('#A-1034  Lentil soup, Paratha x3', '#A-1034  ডাল, পরোটা x৩'), sub: N(17), tag: P('Done', 'সম্পন্ন', 'mute') }] }] }] },
+      { id: 'pos', icon: 'cart', title: B('POS counter', 'পিওএস কাউন্টার'), desc: B('Tap items to build an order, then charge to payroll or collect cash.', 'আইটেম বেছে অর্ডার তৈরি করুন, তারপর বেতনে কর্তন বা নগদ নিন।'),
+        blocks: [{ type: 'custom', title: B('Point of sale', 'পয়েন্ট অফ সেল'), render: pos }] },
+      { id: 'subscriptions', icon: 'calendar', title: B('Subscriptions', 'সাবস্ক্রিপশন'), desc: B('Monthly meal plans for employees.', 'কর্মীদের মাসিক মিল প্ল্যান।'),
+        blocks: [
+          { type: 'donut', span: 4, title: B('Plan mix', 'প্ল্যান অনুযায়ী'), center: B('plans', 'প্ল্যান'), data: [
+            { label: B('Lunch only', 'শুধু দুপুর'), value: 58 }, { label: B('Lunch and tea', 'দুপুর ও চা'), value: 27 }, { label: B('Full day', 'পুরো দিন'), value: 11 }] },
+          { type: 'table', span: 8, detail: true, title: B('Active plans', 'সক্রিয় প্ল্যান'), cols: [
+            { key: 'n', label: B('Employee', 'কর্মী') }, { key: 'p', label: B('Plan', 'প্ল্যান') }, { key: 'f', label: B('Monthly fee', 'মাসিক ফি'), num: true }, { key: 'e', label: B('Ends', 'শেষ') }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+            { n: NA(0), p: B('Lunch only', 'শুধু দুপুর'), f: M(2400), e: B('31 Dec', '৩১ ডিসেম্বর'), s: S.act }, { n: NA(3), p: B('Lunch and tea', 'দুপুর ও চা'), f: M(2900), e: B('31 Dec', '৩১ ডিসেম্বর'), s: S.act },
+            { n: NA(6), p: B('Full day', 'পুরো দিন'), f: M(3800), e: B('10 Dec', '১০ ডিসেম্বর'), s: S.exp }, { n: NA(9), p: B('Lunch only', 'শুধু দুপুর'), f: M(2400), e: B('31 Dec', '৩১ ডিসেম্বর'), s: S.act },
+            { n: NA(12), p: B('Lunch only', 'শুধু দুপুর'), f: M(2400), e: B('12 Dec', '১২ ডিসেম্বর'), s: S.exp }, { n: NA(15), p: B('Lunch and tea', 'দুপুর ও চা'), f: M(2900), e: B('-', '-'), s: S.pau }] }] },
+      { id: 'dues', icon: 'wallet', title: B('Employee dues', 'কর্মীর বকেয়া'), desc: B('Ledger of meals charged to payroll.', 'বেতন থেকে কর্তনযোগ্য খাবারের খতিয়ান।'),
+        blocks: [
+          { type: 'kpis', items: [{ label: B('Total outstanding', 'মোট বকেয়া'), value: M(184200), icon: 'wallet', tone: 'warn' }, { label: B('Deducted this month', 'এ মাসে কর্তিত'), value: M(412600), icon: 'check' }, { label: B('Overdue > 30 days', '৩০ দিনের বেশি বকেয়া'), value: M(23800), icon: 'alert', tone: 'bad' }] },
+          { type: 'table', detail: true, title: B('Ledger', 'খতিয়ান'), cols: [
+            { key: 'n', label: B('Employee', 'কর্মী') }, { key: 'd', label: B('Department', 'বিভাগ') }, { key: 'm', label: B('Meals', 'খাবার'), num: true }, { key: 'a', label: B('Amount', 'টাকা'), num: true }, { key: 'dt', label: B('Last payment', 'শেষ পরিশোধ') }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+            { n: NA(2), d: D(2), m: 22, a: M(2640), dt: B('30 Nov', '৩০ নভেম্বর'), s: S.due }, { n: NA(5), d: D(0), m: 18, a: M(2160), dt: B('30 Nov', '৩০ নভেম্বর'), s: S.paid },
+            { n: NA(7), d: D(7), m: 24, a: M(3480), dt: B('2 Nov', '২ নভেম্বর'), s: S.over }, { n: NA(10), d: D(4), m: 20, a: M(2900), dt: B('30 Nov', '৩০ নভেম্বর'), s: S.due },
+            { n: NA(13), d: D(6), m: 12, a: M(1500), dt: B('30 Nov', '৩০ নভেম্বর'), s: S.paid }, { n: NA(16), d: D(3), m: 25, a: M(3750), dt: B('15 Oct', '১৫ অক্টোবর'), s: S.over }, { n: NA(19), d: D(1), m: 9, a: M(980), dt: B('30 Nov', '৩০ নভেম্বর'), s: S.due }] }] },
+      { id: 'stock', icon: 'box', title: B('Stock & purchase', 'মজুদ ও ক্রয়'), desc: B('Ingredients on hand and open purchase orders.', 'হাতে থাকা উপকরণ ও চলমান ক্রয় আদেশ।'),
+        blocks: [
+          { type: 'table', span: 7, title: B('Ingredients', 'উপকরণ'), cols: [
+            { key: 'i', label: B('Ingredient', 'উপকরণ') }, { key: 'q', label: B('On hand', 'হাতে আছে') }, { key: 'l', label: B('Reorder level', 'পুনঃঅর্ডার সীমা') }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+            { i: B('Miniket rice', 'মিনিকেট চাল'), q: B('180 kg', '১৮০ কেজি'), l: B('100 kg', '১০০ কেজি'), s: S.in }, { i: B('Chicken', 'মুরগি'), q: B('22 kg', '২২ কেজি'), l: B('30 kg', '৩০ কেজি'), s: S.low },
+            { i: B('Beef', 'গরুর মাংস'), q: B('14 kg', '১৪ কেজি'), l: B('15 kg', '১৫ কেজি'), s: S.low }, { i: B('Rohu fish', 'রুই মাছ'), q: B('40 kg', '৪০ কেজি'), l: B('20 kg', '২০ কেজি'), s: S.in },
+            { i: B('Soybean oil', 'সয়াবিন তেল'), q: B('36 L', '৩৬ লিটার'), l: B('20 L', '২০ লিটার'), s: S.in }, { i: B('Eggs', 'ডিম'), q: B('0 dozen', '০ ডজন'), l: B('10 dozen', '১০ ডজন'), s: S.out }] },
+          { type: 'table', span: 5, title: B('Purchase orders', 'ক্রয় আদেশ'), cols: [
+            { key: 'id', label: B('PO', 'পিও') }, { key: 'v', label: B('Supplier', 'সরবরাহকারী') }, { key: 'a', label: B('Amount', 'টাকা'), num: true }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+            { id: { mono: 'PO-311' }, v: B('Hasan Poultry', 'হাসান পোল্ট্রি'), a: M(24600), s: S.ord }, { id: { mono: 'PO-310' }, v: B('Rahman Egg Farm', 'রহমান ডিম খামার'), a: M(7800), s: S.pend },
+            { id: { mono: 'PO-309' }, v: B('Alam Traders', 'আলম ট্রেডার্স'), a: M(58000), s: S.rec }, { id: { mono: 'PO-307' }, v: B('Fresh Meat House', 'ফ্রেশ মিট হাউস'), a: M(31200), s: S.rec }] }] },
+      { id: 'reports', icon: 'chart', title: B('Reports', 'রিপোর্ট'), desc: B('Sales and consumption summaries.', 'বিক্রয় ও ব্যবহারের সারাংশ।'),
+        blocks: [
+          { type: 'line', span: 8, title: B('Daily sales - last 14 days', 'দৈনিক বিক্রয় - গত ১৪ দিন'), money: true, labels: ['24', '25', '26', '27', '28', '29', '30', '1', '2', '3', '4', '5', '6', '7'], series: [
+            { name: B('Sales', 'বিক্রয়'), data: [28400, 30100, 27900, 31200, 29800, 18400, 12100, 30500, 32800, 29900, 31900, 30200, 28700, 31450] }] },
+          { type: 'bar', span: 4, title: B('Revenue by meal', 'খাবার অনুযায়ী আয়'), money: true, data: [
+            { label: B('Lunch', 'দুপুর'), value: 22400 }, { label: B('Tea', 'চা'), value: 4100 }, { label: B('Snacks', 'নাস্তা'), value: 4950 }] },
+          { type: 'list', title: B('Available reports', 'উপলব্ধ রিপোর্ট'), items: [
+            { icon: 'file', title: B('Daily sales summary', 'দৈনিক বিক্রয় সারাংশ'), sub: B('PDF, Excel', 'পিডিএফ, এক্সেল') }, { icon: 'file', title: B('Item-wise consumption', 'আইটেমভিত্তিক ব্যবহার'), sub: B('Excel', 'এক্সেল'), tone: 'info' },
+            { icon: 'file', title: B('Payroll deduction file', 'বেতন কর্তন ফাইল'), sub: B('CSV for Accounts', 'হিসাব বিভাগের জন্য সিএসভি'), tone: 'warn' }] }] }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

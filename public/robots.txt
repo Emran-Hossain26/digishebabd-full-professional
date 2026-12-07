@@ -1,4 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /auth
+Disallow: /order/
+Disallow: /demos/
 
-Sitemap: /sitemap.xml
+# The build (npm run build) rewrites this file and adds the Sitemap line using VITE_SITE_URL.

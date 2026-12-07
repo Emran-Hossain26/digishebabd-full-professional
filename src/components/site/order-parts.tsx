@@ -105,7 +105,7 @@ export function OrderPaymentBlock({ order }: { order: Order }) {
       <div className="flex items-center justify-between">
         <span className="text-muted-foreground">Payment status</span>
         <span className="font-semibold">
-          {order.payment.state === "paid" ? "Paid ✓" :
+          {order.payment.state === "paid" ? "Paid" :
            order.payment.state === "awaiting_verification" ? "Awaiting verification" :
            order.payment.state === "failed" ? "Failed" : "Not paid yet"}
         </span>

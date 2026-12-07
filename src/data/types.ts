@@ -40,7 +40,7 @@ export type Product = {
 export type Category = {
   id: string;
   name: string;
-  icon: string; // emoji
+  icon: string; // icon key (see lib/icons.tsx); legacy emoji values fall back by id
   description?: string;
   order: number;
 };
@@ -279,9 +279,89 @@ export type ActivityLog = {
   detail?: string;
 };
 
+
+// ─── Business software showcase ────────────────────────────────────────────
+
+/** Bilingual text: every customer-facing software string exists in both languages. */
+export type Bi = { en: string; bn: string };
+
+export type SoftwareModule = { name: Bi; desc: Bi };
+export type SoftwareBenefit = { title: Bi; text: Bi };
+export type SoftwareFaq = { q: Bi; a: Bi };
+export type SoftwarePlan = {
+  id: string;
+  label: Bi;
+  billing: "one-time" | "monthly" | "yearly";
+  price?: number; // BDT. Empty/undefined → "Contract for price"
+  features: Bi[];
+  highlight?: boolean;
+};
+
+export type Software = {
+  id: string; // === slug
+  slug: string;
+  name: Bi;
+  category: Bi;
+  tagline: Bi;
+  summary: Bi;
+  problem: Bi;
+  marketValue: Bi; // why the product matters in the market
+  modules: SoftwareModule[];
+  benefits: SoftwareBenefit[];
+  audience: Bi[];
+  techStack: string[];
+  faqs: SoftwareFaq[];
+  plans: SoftwarePlan[];
+  demoUrl: string; // e.g. /demos/hrms-leave-management.html (opens in a new tab)
+  projectPath?: string; // admin-only note: where the source project lives
+  icon: string; // icon key (lib/icons.tsx)
+  status: "operational" | "ready" | "development";
+  published: boolean;
+  featured: boolean;
+  order: number;
+  metaTitle?: string;
+  metaDescription?: string;
+  updatedAt: string;
+};
+
+export type LeadStatus = "new" | "contacted" | "demo" | "quote" | "won" | "lost";
+export type Lead = {
+  id: string;
+  type: "demo" | "quote" | "enquiry";
+  softwareId?: string;
+  softwareName?: string;
+  name: string;
+  phone: string;
+  email: string;
+  company: string;
+  users?: string; // approximate team size
+  message: string;
+  status: LeadStatus;
+  note?: string;
+  createdAt: string;
+};
+
 // ─── Site settings (single editable object — the "super admin control") ────
 
 export type AccentName = "green" | "blue" | "purple" | "orange";
+
+
+export type ShowcaseSettings = {
+  heroEyebrow: Bi;
+  heroTitle: Bi;
+  heroSubtitle: Bi;
+  stats: { value: string; label: Bi }[];
+  industries: Bi[];
+  softwareTitle: Bi;
+  softwareSubtitle: Bi;
+  process: { title: Bi; text: Bi }[];
+  why: { title: Bi; text: Bi }[];
+  shopTitle: Bi;
+  shopSubtitle: Bi;
+  ctaTitle: Bi;
+  ctaText: Bi;
+  sections: { industries: boolean; software: boolean; process: boolean; why: boolean; shop: boolean; cta: boolean };
+};
 
 export type SiteSettings = {
   siteName: string;
@@ -335,6 +415,7 @@ export type SiteSettings = {
     googleLogin: { enabled: boolean }; // F32
   };
   seo: { metaDescription: string; ogImage: string; verification: string }; // F26
+  showcase: ShowcaseSettings;
   // super-admin only switches for staff/admin capability (F20 matrix is per-role in settings too)
   rolePermissions: { staff: string[]; admin: string[] }; // module ids; empty = all
 };
@@ -363,6 +444,8 @@ export type Collections = {
   stockAlerts: StockAlert;
   cartSnapshots: CartSnapshot;
   comments: PostComment;
+  software: Software;
+  leads: Lead;
 };
 
 export type CollectionName = keyof Collections;

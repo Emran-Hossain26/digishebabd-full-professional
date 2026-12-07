@@ -143,7 +143,7 @@ export function DashboardAdmin() {
   return (
     <div>
       <AdminPageHeader
-        title={`${greeting}, ${user?.name.split(" ")[0]} 👋`}
+        title={`${greeting}, ${user?.name.split(" ")[0]}`}
         subtitle={`Here's what's happening — ${pending.length} order${pending.length === 1 ? "" : "s"} awaiting verification right now.`}
         actions={
           <>
@@ -161,7 +161,7 @@ export function DashboardAdmin() {
           icon={AlertTriangle}
           label="Awaiting verification"
           value={pending.length}
-          sub={pending.length > 0 ? "Action needed →" : "All caught up ✓"}
+          sub={pending.length > 0 ? "Action needed →" : "All caught up"}
           tone={pending.length > 0 ? "warning" : "success"}
         />
         <StatCard icon={Users} label="Customers" value={customers.length} sub={`${reviews.filter((r) => r.approved).length} approved reviews`} tone="primary" />
@@ -289,7 +289,7 @@ export function DashboardAdmin() {
         <Card className="pt-6">
           <CardHeader><CardTitle className="flex items-center gap-2 text-base"><AlertTriangle className="h-4 w-4 text-amber-500" /> Out of stock</CardTitle></CardHeader>
           <CardContent className="space-y-2.5">
-            {lowStock.length === 0 && <p className="text-sm text-muted-foreground">Everything is in stock ✓</p>}
+            {lowStock.length === 0 && <p className="text-sm text-muted-foreground">Everything is in stock</p>}
             {lowStock.slice(0, 5).map((p) => (
               <div key={p.id} className="flex items-center justify-between gap-2">
                 <span className="truncate text-sm font-semibold">{p.name}</span>
@@ -330,7 +330,7 @@ export function DashboardAdmin() {
         <Card className="pt-6">
           <CardHeader><CardTitle className="text-base">Unread messages</CardTitle></CardHeader>
           <CardContent className="space-y-2">
-            {messages.filter((m) => !m.read).length === 0 && <p className="text-sm text-muted-foreground">Inbox is clear ✓</p>}
+            {messages.filter((m) => !m.read).length === 0 && <p className="text-sm text-muted-foreground">Inbox is clear</p>}
             {messages.filter((m) => !m.read).slice(0, 3).map((m) => (
               <Link key={m.id} to="/admin/messages" className="block rounded-lg px-2 py-1.5 hover:bg-muted">
                 <p className="truncate text-sm font-bold">{m.subject}</p>
@@ -342,7 +342,7 @@ export function DashboardAdmin() {
         <Card className="pt-6">
           <CardHeader><CardTitle className="text-base">Reviews awaiting moderation</CardTitle></CardHeader>
           <CardContent className="space-y-2">
-            {reviews.filter((r) => !r.approved).length === 0 && <p className="text-sm text-muted-foreground">Nothing to moderate ✓</p>}
+            {reviews.filter((r) => !r.approved).length === 0 && <p className="text-sm text-muted-foreground">Nothing to moderate</p>}
             {reviews.filter((r) => !r.approved).slice(0, 3).map((r) => (
               <Link key={r.id} to="/admin/reviews" className="block rounded-lg px-2 py-1.5 hover:bg-muted">
                 <p className="truncate text-sm font-bold">{r.userName} on {products.find((p) => p.id === r.productId)?.name ?? r.productId}</p>

@@ -139,7 +139,7 @@ export function ProductPage() {
     }
     add(product, plan.label, qty);
     if (openCart) setCartOpen(true);
-    toast.success(`${product.name} (${plan.label}) × ${qty} — ${t("Add to Cart")} ✓`);
+    toast.success(`${product.name} (${plan.label}) x ${qty} — ${t("Add to Cart")}`);
   };
 
   const submitReview = async (e: React.FormEvent) => {
@@ -213,9 +213,9 @@ export function ProductPage() {
           <div className="relative overflow-hidden rounded-3xl border border-border">
             <ProductArt key={activeImage} product={{ ...product, images: gallery[activeImage] ? [gallery[activeImage]!] : [] }} className="aspect-square w-full" iconSize="text-8xl" showName={!gallery.length} />
             <div className="absolute left-4 top-4 flex gap-2">
-              {discount > 0 && <Badge className="bg-sale text-white hover:bg-sale">-{discount}% {t("Discount").toLowerCase()}</Badge>}
-              {saleNow && <Badge className="bg-sale text-white hover:bg-sale">⚡ Flash Sale</Badge>}
-              {product.deal && <Badge className="bg-star text-deep hover:bg-star">🔥 Deal</Badge>}
+              {discount > 0 && <Badge className="bg-primary text-primary-foreground hover:bg-primary">{t("Save")} {discount}%</Badge>}
+              {saleNow && <Badge className="bg-deep text-deep-foreground hover:bg-deep">Limited-time price</Badge>}
+              {product.deal && <Badge variant="secondary">Offer</Badge>}
             </div>
           </div>
           {gallery.length > 1 && (
@@ -291,7 +291,7 @@ export function ProductPage() {
           {/* Stock info (F16) */}
           {!stock.unlimited && (
             <p className={cn("mt-3 text-xs font-semibold", stock.inStock ? "text-emerald-600 dark:text-emerald-400" : "text-destructive")}>
-              {stock.inStock ? `✓ ${stock.count} in stock` : `✗ ${t("Out of stock")}`}
+              {stock.inStock ? `${stock.count} in stock` : t("Out of stock")}
             </p>
           )}
 

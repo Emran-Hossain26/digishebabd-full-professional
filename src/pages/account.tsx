@@ -55,7 +55,7 @@ export function AccountPage() {
   const navigate = useNavigate();
   const [detail, setDetail] = useState<Order | null>(null);
 
-  usePageMeta(t("My Account"));
+  usePageMeta(t("My Account"), undefined, undefined, { noindex: true });
 
   const orders = useMemo(
     () => ordersAll.filter((o) => o.userId === user?.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),

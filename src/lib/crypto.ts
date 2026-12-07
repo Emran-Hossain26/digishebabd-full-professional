@@ -2,7 +2,7 @@
 // Format: "sha256:<salt>:<hex>" via WebCrypto; "plain:<pw>" fallback when
 // crypto.subtle is unavailable (e.g. non-HTTPS hosting without localhost).
 // Seeded users start with "seed:<pw>" markers upgraded to sha256 on first boot.
-// ⚠️ Demo-grade security — when you switch to Supabase mode, Supabase Auth
+// Warning: demo-grade security — when you switch to Supabase mode, Supabase Auth
 // (bcrypt, server-side) takes over automatically.
 
 export async function hashPassword(pw: string): Promise<string> {

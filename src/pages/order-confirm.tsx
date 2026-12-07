@@ -15,7 +15,7 @@ export function OrderConfirmPage() {
   const { code } = useParams<{ code: string }>();
   const orders = useData("orders");
   const order = orders.find((o) => o.code === code);
-  usePageMeta(`Order ${code ?? ""}`);
+  usePageMeta(`Order ${code ?? ""}`, undefined, undefined, { noindex: true });
 
   if (!order) {
     return (

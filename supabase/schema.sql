@@ -243,6 +243,65 @@ create policy "activity_all"     on public.activity     for all using (true) wit
 create policy "settings_write"   on public.site_settings for all using (true) with check (true);
 create policy "orders_delete"    on public.orders       for delete using (true);
 
+-- ─── Business software showcase ────────────────────────────────────────
+-- Bilingual fields are jsonb of the shape {"en": "...", "bn": "..."}.
+create table if not exists public.software (
+  id text primary key,                                  -- === slug
+  slug text not null unique,
+  name jsonb not null,
+  category jsonb not null,
+  tagline jsonb not null,
+  summary jsonb not null,
+  problem jsonb not null,
+  market_value jsonb not null,
+  modules jsonb not null default '[]'::jsonb,
+  benefits jsonb not null default '[]'::jsonb,
+  audience jsonb not null default '[]'::jsonb,
+  tech_stack jsonb not null default '[]'::jsonb,
+  faqs jsonb not null default '[]'::jsonb,
+  plans jsonb not null default '[]'::jsonb,
+  demo_url text not null default '',
+  project_path text,
+  icon text not null default 'box',
+  status text not null default 'operational',
+  published boolean not null default true,
+  featured boolean not null default false,
+  "order" int not null default 0,
+  meta_title text,
+  meta_description text,
+  updated_at timestamptz not null default now()
+);
+
+-- ─── Leads (demo / quote requests) ─────────────────────────────────────
+create table if not exists public.leads (
+  id text primary key,
+  type text not null default 'enquiry',
+  software_id text,
+  software_name text,
+  name text not null,
+  phone text not null default '',
+  email text not null default '',
+  company text not null default '',
+  users text,
+  message text not null default '',
+  status text not null default 'new',
+  note text,
+  created_at timestamptz not null default now()
+);
+
+-- Extra site_settings columns used by newer builds (safe to re-run)
+alter table public.site_settings add column if not exists showcase jsonb not null default '{}'::jsonb;
+alter table public.site_settings add column if not exists seo jsonb not null default '{}'::jsonb;
+alter table public.site_settings add column if not exists integrations jsonb not null default '{}'::jsonb;
+alter table public.site_settings add column if not exists role_permissions jsonb not null default '{}'::jsonb;
+
+alter table public.software enable row level security;
+alter table public.leads    enable row level security;
+create policy "software_read" on public.software for select using (true);
+create policy "software_write" on public.software for all using (true) with check (true);
+create policy "leads_insert" on public.leads for insert with check (true);
+create policy "leads_all"    on public.leads for all using (true) with check (true);
+
 -- Done! Next steps (see docs/04-ADMIN-GUIDE-AND-HANDOVER.md):
 --   1. Settings → Database → Connection string → copy "Project URL" + anon key into .env
 --   2. Set VITE_DATA_MODE=supabase

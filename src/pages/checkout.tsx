@@ -52,7 +52,7 @@ import type { Coupon, LedgerEntry, Order, PaymentMethod } from "@/data/types";
 const STEPS = ["Your Info", "Payment", "Review"] as const;
 
 export function CheckoutPage() {
-  usePageMeta("Checkout");
+  usePageMeta("Checkout", undefined, undefined, { noindex: true });
   const { t } = useT();
   const { fmt } = useFmt();
   const { priced, clearCart, couponCode, setCouponCode } = useCart();
@@ -366,7 +366,7 @@ export function CheckoutPage() {
               {(settings.reseller.enabled || settings.referral.enabled || settings.loyalty.enabled) && (
                 <Card className="pt-6">
                   <CardContent className="space-y-3">
-                    <h2 className="font-extrabold">🎁 Rewards & discounts</h2>
+                    <h2 className="font-extrabold">Rewards & discounts</h2>
                     {resellerPercent > 0 && (
                       <p className="flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
                         <BadgeCheck className="h-4 w-4" /> {t("Reseller discount")} active — {resellerPercent}% off
@@ -477,7 +477,7 @@ export function CheckoutPage() {
                 <Card className="pt-6">
                   <CardContent className="space-y-4">
                     <div className="rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:bg-sky-950 dark:text-sky-200">
-                      <p className="font-bold">🔒 Secure card checkout</p>
+                      <p className="font-bold">Secure card checkout</p>
                       <p className="mt-0.5 text-xs">{settings.payments.card.note}</p>
                     </div>
                     <div className="space-y-1.5">
@@ -547,7 +547,7 @@ export function CheckoutPage() {
                       </div>
                       <div className="space-y-1.5">
                         <Label>{t("Gift message (optional)")}</Label>
-                        <Input value={giftMessage} onChange={(e) => setGiftMessage(e.target.value)} placeholder="Eid Mubarak! 🎁" />
+                        <Input value={giftMessage} onChange={(e) => setGiftMessage(e.target.value)} placeholder="Eid Mubarak!" />
                       </div>
                     </div>
                   )}
@@ -645,7 +645,7 @@ export function CheckoutPage() {
                   <Link to="/cart">＋ {t("Coupon code")}</Link>
                 </Button>
               )}
-              {isSuperAdmin && <p className="text-center text-[10px] text-muted-foreground">Mode check ✓</p>}
+              {isSuperAdmin && <p className="text-center text-[10px] text-muted-foreground">Mode check</p>}
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><BadgeCheck className="h-3.5 w-3.5 text-primary" /> {t("100% Genuine")} · {t("Full Warranty")}</p>
             </CardContent>
           </Card>

@@ -102,7 +102,7 @@ export function ExpensesAdmin() {
         <StatCard icon={Wallet} label="Revenue (paid)" value={tk(paidRevenue)} sub={month} tone="primary" />
         <StatCard icon={Wallet} label="Product costs" value={tk(cogs)} sub="keys you paid for" tone="warning" />
         <StatCard icon={Wallet} label="Expenses" value={tk(totals.total)} sub={month} tone="danger" />
-        <StatCard icon={Wallet} label="Net profit" value={tk(netProfit)} sub={netProfit >= 0 ? "in the green ✓" : "loss — review costs"} tone={netProfit >= 0 ? "success" : "danger"} />
+        <StatCard icon={Wallet} label="Net profit" value={tk(netProfit)} sub={netProfit >= 0 ? "in profit" : "loss — review costs"} tone={netProfit >= 0 ? "success" : "danger"} />
       </div>
 
       <Card className="mt-4 pt-0">

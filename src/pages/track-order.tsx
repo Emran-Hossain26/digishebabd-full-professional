@@ -14,7 +14,7 @@ import { formatDateTime, tk } from "@/lib/format";
 import type { Order } from "@/data/types";
 
 export function TrackOrderPage() {
-  usePageMeta("Track Order", "Check the live status of your DigiSheba BD order.");
+  usePageMeta("Track Order", "Check the live status of your Digital Sheba BD order.");
   const orders = useData("orders");
   const [code, setCode] = useState("");
   const [result, setResult] = useState<Order | null>(null);

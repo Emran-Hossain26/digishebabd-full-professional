@@ -33,7 +33,7 @@ export function AbandonedAdmin() {
       return;
     }
     const link = `https://wa.me/${to.replace(/\D/g, "").replace(/^880/, "").padStart(13, "880")}?text=${encodeURIComponent(
-      `Hi! You left ৳${value.toLocaleString("en-US")} worth of items in your ${settings.siteName} cart. Complete your order — we deliver within the hour! 🚀`,
+      `Hi! You left ৳${value.toLocaleString("en-US")} worth of items in your ${settings.siteName} cart. Complete your order — we will deliver promptly.`,
     )}`;
     window.open(link, "_blank");
     await db.logActivity(user?.email ?? "system", "Abandoned-cart reminder sent", to);
@@ -77,7 +77,7 @@ export function AbandonedAdmin() {
                 </div>
                 <Badge variant="secondary">{tk(c.value)}</Badge>
                 {c.reminded ? (
-                  <Badge variant="outline">reminded ✓</Badge>
+                  <Badge variant="outline">reminded</Badge>
                 ) : (
                   <Button size="sm" variant="outline" onClick={() => void remind(c.contact, c.value)}>
                     <MessageCircle className="h-3.5 w-3.5" /> Nudge

@@ -1,4 +1,4 @@
-// Categories admin — CRUD with emoji icon + ordering + product counts.
+// Categories admin — CRUD with icon picker + ordering + product counts.
 
 import { useState } from "react";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import { useAuth } from "@/context/auth";
 import { db, useData } from "@/data/store";
 import { uid } from "@/data/ids";
 import type { Category } from "@/data/types";
+import { ICON_KEYS, Icon } from "@/lib/icons";
 
 export function CategoriesAdmin() {
   const categories = useData("categories");
@@ -55,7 +56,7 @@ export function CategoriesAdmin() {
           <Card key={c.id} className="pt-5">
             <CardContent>
               <div className="flex items-start gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-2xl">{c.icon}</span>
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-primary"><Icon name={c.icon} fallbackId={c.id} className="h-5 w-5" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="font-bold">{c.name}</p>
                   <p className="line-clamp-1 text-xs text-muted-foreground">{c.description ?? "—"}</p>
@@ -95,12 +96,12 @@ function CategoryDialog({ category, nextOrder, onClose }: { category: Category |
   const { user } = useAuth();
   const isNew = category === null;
   const [form, setForm] = useState<Category>(
-    category ?? { id: uid("cat"), name: "", icon: "📦", description: "", order: nextOrder },
+    category ?? { id: uid("cat"), name: "", icon: "package", description: "", order: nextOrder },
   );
 
   const save = async () => {
     if (form.name.trim().length < 3) return toast.error("Category name too short");
-    await db.put("categories", { ...form, name: form.name.trim(), icon: form.icon.trim() || "📦" });
+    await db.put("categories", { ...form, name: form.name.trim(), icon: form.icon || "package" });
     await db.logActivity(user?.email ?? "system", `${isNew ? "Created" : "Updated"} category ${form.name}`);
     toast.success(`Category ${isNew ? "created" : "updated"}`);
     onClose();
@@ -111,10 +112,19 @@ function CategoryDialog({ category, nextOrder, onClose }: { category: Category |
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{isNew ? "New category" : `Edit ${form.name}`}</DialogTitle></DialogHeader>
         <div className="space-y-4">
-          <div className="grid grid-cols-[70px_1fr] gap-3">
+          <div className="grid grid-cols-[110px_1fr] gap-3">
             <div className="space-y-1.5">
-              <Label>Icon</Label>
-              <Input value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })} className="text-center text-xl" maxLength={4} />
+              <Label htmlFor="cat-icon">Icon</Label>
+              <select
+                id="cat-icon"
+                value={form.icon}
+                onChange={(e) => setForm({ ...form, icon: e.target.value })}
+                className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+              >
+                {ICON_KEYS.map((k) => (
+                  <option key={k} value={k}>{k}</option>
+                ))}
+              </select>
             </div>
             <div className="space-y-1.5">
               <Label>Name *</Label>

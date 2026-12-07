@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IT Management System - Demo preview</title>
+<meta name="description" content="Clickable demo of an IT management platform: asset register, inventory, service desk with SLA timers, repairs, gate passes, network records and license renewals. Sample data only.">
+<link rel="stylesheet" href="./_assets/demo.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="./_assets/demo.js"></script>
+<script>
+(function () {
+  var K = DemoKit, B = K.B, P = K.P, M = K.M, N = K.N, D = K.D, NA = K.NA, ACT = K.ACT, PCT = K.PCT;
+  var S = {
+    use: P('In use', 'ব্যবহৃত', 'ok'), stk: P('In stock', 'মজুদে', 'info'), rep: P('In repair', 'মেরামতে', 'warn'), ret: P('Retired', 'অবসরপ্রাপ্ত', 'mute'),
+    open: P('Open', 'খোলা', 'info'), prog: P('In progress', 'চলমান', 'warn'), res: P('Resolved', 'সমাধান', 'ok'), hold: P('On hold', 'স্থগিত', 'mute'),
+    hi: P('High', 'জরুরি', 'bad'), md: P('Medium', 'মাঝারি', 'warn'), lo: P('Low', 'সাধারণ', 'mute'),
+    appr: P('Approved', 'অনুমোদিত', 'ok'), pend: P('Pending', 'অপেক্ষমাণ', 'warn'), ord: P('Ordered', 'অর্ডার দেওয়া', 'info'), rec: P('Received', 'গৃহীত', 'ok')
+  };
+  var allow = ACT([{ label: B('Approve', 'অনুমোদন'), tone: 'ok', result: B('Approved', 'অনুমোদিত'), rtone: 'ok' }, { label: B('Reject', 'বাতিল'), tone: 'bad', result: B('Rejected', 'প্রত্যাখ্যাত'), rtone: 'bad' }]);
+
+  window.DEMO = {
+    brand: B('IT Manager', 'আইটি ম্যানেজার'), org: B('Demo Corporation Ltd', 'ডেমো কর্পোরেশন লিমিটেড'), icon: 'network',
+    user: { name: N(2), role: B('IT Administrator', 'আইটি অ্যাডমিনিস্ট্রেটর') },
+    screens: [
+      { id: 'dashboard', icon: 'dashboard', title: B('Dashboard', 'ড্যাশবোর্ড'), desc: B('A 20-module platform; the nine most used modules are shown in this preview.', '২০টি মডিউলের প্ল্যাটফর্ম; এই প্রিভিউতে সবচেয়ে বেশি ব্যবহৃত ৯টি দেখানো হয়েছে।'),
+        blocks: [
+          { type: 'kpis', items: [
+            { label: B('Total assets', 'মোট সম্পদ'), value: 1248, icon: 'laptop', delta: B('+18 this month', 'এ মাসে +১৮') },
+            { label: B('Open tickets', 'খোলা টিকেট'), value: 23, icon: 'ticket', tone: 'info', delta: B('4 near SLA breach', '৪টি এসএলএ সীমার কাছে'), trend: 'down' },
+            { label: B('Warranties expiring', 'ওয়ারেন্টি শেষ হচ্ছে'), value: 17, icon: 'shield', tone: 'warn', delta: B('within 60 days', '৬০ দিনের মধ্যে') },
+            { label: B('Licenses due', 'লাইসেন্স নবায়ন'), value: 6, icon: 'key', tone: 'bad', delta: B('next 30 days', 'আগামী ৩০ দিন') }] },
+          { type: 'donut', span: 4, title: B('Assets by status', 'অবস্থা অনুযায়ী সম্পদ'), center: B('assets', 'সম্পদ'), data: [
+            { label: B('In use', 'ব্যবহৃত'), value: 962 }, { label: B('In stock', 'মজুদে'), value: 148 }, { label: B('In repair', 'মেরামতে'), value: 41 }, { label: B('Retired', 'অবসরপ্রাপ্ত'), value: 97 }] },
+          { type: 'bar', span: 8, title: B('Tickets opened per week', 'সাপ্তাহিক খোলা টিকেট'), names: [B('Opened', 'খোলা'), B('Resolved', 'সমাধান')], data: [
+            { label: 'W45', v: [34, 31] }, { label: 'W46', v: [29, 33] }, { label: 'W47', v: [41, 37] }, { label: 'W48', v: [26, 30] }, { label: 'W49', v: [31, 22] }] },
+          { type: 'table', title: B('Warranties expiring soon', 'শিগগিরই ওয়ারেন্টি শেষ'), filter: false, cols: [
+            { key: 'a', label: B('Asset', 'সম্পদ') }, { key: 't', label: B('Type', 'ধরন') }, { key: 'e', label: B('Expires', 'মেয়াদ শেষ') }, { key: 'd', label: B('Days left', 'বাকি দিন'), num: true }], rows: [
+            { a: { mono: 'DC-LT-0087' }, t: B('Laptop', 'ল্যাপটপ'), e: B('18 Dec 2026', '১৮ ডিসেম্বর ২০২৬'), d: 11 }, { a: { mono: 'DC-SW-0012' }, t: B('Network switch', 'নেটওয়ার্ক সুইচ'), e: B('4 Jan 2027', '৪ জানুয়ারি ২০২৭'), d: 28 },
+            { a: { mono: 'DC-PR-0031' }, t: B('Printer', 'প্রিন্টার'), e: B('15 Jan 2027', '১৫ জানুয়ারি ২০২৭'), d: 39 }, { a: { mono: 'DC-DT-0210' }, t: B('Desktop', 'ডেস্কটপ'), e: B('30 Jan 2027', '৩০ জানুয়ারি ২০২৭'), d: 54 }] }] },
+      { id: 'assets', icon: 'laptop', title: B('Asset register', 'সম্পদ নিবন্ধন'), desc: B('Every device with assignee, desk and warranty.', 'প্রতিটি ডিভাইস, দায়িত্বপ্রাপ্ত ব্যক্তি, ডেস্ক ও ওয়ারেন্টিসহ।'),
+        actions: [{ label: B('Register asset', 'সম্পদ নিবন্ধন') }],
+        blocks: [{ type: 'table', detail: true, title: B('Assets', 'সম্পদ'), cols: [
+          { key: 'tag', label: B('Tag', 'ট্যাগ') }, { key: 't', label: B('Type', 'ধরন') }, { key: 'm', label: B('Model', 'মডেল') }, { key: 'u', label: B('Assignee', 'দায়িত্বপ্রাপ্ত') }, { key: 'dk', label: B('Desk', 'ডেস্ক') }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+          { tag: { mono: 'DC-LT-0142' }, t: B('Laptop', 'ল্যাপটপ'), m: 'Aero 14 i5', u: NA(1), dk: '2F-A12', s: S.use },
+          { tag: { mono: 'DC-LT-0087' }, t: B('Laptop', 'ল্যাপটপ'), m: 'Aero 15 i7', u: NA(4), dk: '3F-C04', s: S.use },
+          { tag: { mono: 'DC-DT-0210' }, t: B('Desktop', 'ডেস্কটপ'), m: 'Tower T30', u: NA(0), dk: '1F-B07', s: S.use },
+          { tag: { mono: 'DC-DT-0233' }, t: B('Desktop', 'ডেস্কটপ'), m: 'Tower T30', u: B('Unassigned', 'বরাদ্দহীন'), dk: '-', s: S.stk },
+          { tag: { mono: 'DC-PR-0031' }, t: B('Printer', 'প্রিন্টার'), m: 'LaserJet L400', u: B('Shared - 3rd floor', 'যৌথ - ৩য় তলা'), dk: '3F-HALL', s: S.rep },
+          { tag: { mono: 'DC-SW-0012' }, t: B('Switch', 'সুইচ'), m: 'S2400-24P', u: B('Server room', 'সার্ভার রুম'), dk: 'SR-R2', s: S.use },
+          { tag: { mono: 'DC-LT-0019' }, t: B('Laptop', 'ল্যাপটপ'), m: 'Aero 13 i3', u: B('Retired 2026', 'অবসর ২০২৬'), dk: '-', s: S.ret },
+          { tag: { mono: 'DC-MN-0377' }, t: B('Monitor', 'মনিটর'), m: 'View 24 FHD', u: NA(1), dk: '2F-A12', s: S.use }] }] },
+      { id: 'inventory', icon: 'box', title: B('Inventory & procurement', 'ইনভেন্টরি ও ক্রয়'), desc: B('Spare stock levels and purchase requests.', 'অতিরিক্ত মজুদের পরিমাণ ও ক্রয় অনুরোধ।'),
+        blocks: [
+          { type: 'progress', span: 5, title: B('Spare stock vs minimum', 'ন্যূনতম সীমার তুলনায় মজুদ'), items: [
+            { label: B('Laptop chargers', 'ল্যাপটপ চার্জার'), value: 14, max: 20, right: B('14 / 20', '১৪ / ২০') }, { label: B('Network cables', 'নেটওয়ার্ক ক্যাবল'), value: 6, max: 30, right: B('6 / 30', '৬ / ৩০'), tone: 'bad' },
+            { label: B('Toner cartridges', 'টোনার কার্টিজ'), value: 5, max: 10, right: B('5 / 10', '৫ / ১০'), tone: 'warn' }, { label: B('Wireless mice', 'ওয়্যারলেস মাউস'), value: 22, max: 25, right: B('22 / 25', '২২ / ২৫') }] },
+          { type: 'table', span: 7, detail: true, title: B('Purchase requests', 'ক্রয় অনুরোধ'), cols: [
+            { key: 'id', label: B('PR', 'পিআর') }, { key: 'i', label: B('Item', 'পণ্য') }, { key: 'q', label: B('Qty', 'পরিমাণ'), num: true }, { key: 'a', label: B('Estimate', 'প্রাক্কলন'), num: true }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+            { id: { mono: 'PR-771' }, i: B('Laptops for new joiners', 'নতুন কর্মীদের ল্যাপটপ'), q: 8, a: M(680000), s: allow },
+            { id: { mono: 'PR-770' }, i: B('Cat6 cable boxes', 'ক্যাট৬ ক্যাবল বক্স'), q: 5, a: M(42500), s: S.ord },
+            { id: { mono: 'PR-768' }, i: B('Toner cartridges', 'টোনার কার্টিজ'), q: 12, a: M(96000), s: S.rec },
+            { id: { mono: 'PR-766' }, i: B('UPS batteries', 'ইউপিএস ব্যাটারি'), q: 4, a: M(88000), s: allow },
+            { id: { mono: 'PR-765' }, i: B('24-port switch', '২৪ পোর্ট সুইচ'), q: 1, a: M(54000), s: S.appr }] }] },
+      { id: 'tickets', icon: 'ticket', title: B('Service desk', 'সার্ভিস ডেস্ক'), desc: B('Tickets with live SLA timers.', 'সরাসরি এসএলএ টাইমারসহ টিকেট।'),
+        blocks: [
+          { type: 'kpis', items: [{ label: B('Within SLA', 'এসএলএ-র মধ্যে'), value: B('91%', '৯১%'), icon: 'check' }, { label: B('At risk', 'ঝুঁকিতে'), value: 4, icon: 'clock', tone: 'warn' }, { label: B('Breached', 'লঙ্ঘিত'), value: 1, icon: 'alert', tone: 'bad' }, { label: B('First response', 'প্রথম সাড়া'), value: B('22 min', '২২ মিনিট'), icon: 'trending', tone: 'info' }] },
+          { type: 'table', detail: true, title: B('Open tickets', 'খোলা টিকেট'), cols: [
+            { key: 'id', label: B('Ticket', 'টিকেট') }, { key: 'sub', label: B('Subject', 'বিষয়') }, { key: 'u', label: B('Requester', 'অনুরোধকারী') }, { key: 'pr', label: B('Priority', 'অগ্রাধিকার') }, { key: 'sla', label: B('SLA timer', 'এসএলএ টাইমার') }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+            { id: { mono: 'IT-5521' }, sub: B('Core switch port flapping, floor 2', '২য় তলার কোর সুইচ পোর্ট অস্থির'), u: N(5), pr: S.hi, sla: P('00:42 left', '০০:৪২ বাকি', 'bad'), s: S.prog },
+            { id: { mono: 'IT-5519' }, sub: B('New joiner laptop setup', 'নতুন কর্মীর ল্যাপটপ সেটআপ'), u: N(1), pr: S.md, sla: P('05:10 left', '০৫:১০ বাকি', 'warn'), s: S.open },
+            { id: { mono: 'IT-5517' }, sub: B('Shared drive access request', 'শেয়ার্ড ড্রাইভ অ্যাক্সেসের অনুরোধ'), u: N(9), pr: S.lo, sla: P('21:30 left', '২১:৩০ বাকি', 'ok'), s: S.open },
+            { id: { mono: 'IT-5514' }, sub: B('Projector not detected in boardroom', 'বোর্ডরুমে প্রজেক্টর শনাক্ত হচ্ছে না'), u: N(13), pr: S.md, sla: P('Breached 1h 05m', 'লঙ্ঘিত ১ ঘ ০৫ মি', 'bad'), s: S.prog },
+            { id: { mono: 'IT-5511' }, sub: B('Email quota increase', 'ইমেইল কোটা বাড়ানো'), u: N(17), pr: S.lo, sla: P('Met', 'পূরণ', 'ok'), s: S.res },
+            { id: { mono: 'IT-5508' }, sub: B('Waiting for vendor part', 'ভেন্ডরের যন্ত্রাংশের অপেক্ষা'), u: N(3), pr: S.md, sla: P('Paused', 'বিরতি', 'mute'), s: S.hold }] }] },
+      { id: 'repairs', icon: 'wrench', title: B('Repairs log', 'মেরামত লগ'), desc: B('Items sent for service, cost and turnaround.', 'সার্ভিসে পাঠানো সামগ্রী, খরচ ও সময়।'),
+        blocks: [
+          { type: 'bar', span: 5, title: B('Repair cost by month (BDT)', 'মাসভিত্তিক মেরামত খরচ (টাকা)'), money: true, data: [
+            { label: B('Aug', 'আগস্ট'), value: 18500 }, { label: B('Sep', 'সেপ্টে'), value: 24200 }, { label: B('Oct', 'অক্টো'), value: 12800 }, { label: B('Nov', 'নভে'), value: 31400 }, { label: B('Dec', 'ডিসে'), value: 9600 }] },
+          { type: 'table', span: 7, detail: true, title: B('Recent repairs', 'সাম্প্রতিক মেরামত'), cols: [
+            { key: 'a', label: B('Asset', 'সম্পদ') }, { key: 'i', label: B('Issue', 'সমস্যা') }, { key: 'v', label: B('Vendor', 'ভেন্ডর') }, { key: 'c', label: B('Cost', 'খরচ'), num: true }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+            { a: { mono: 'DC-PR-0031' }, i: B('Paper feed roller', 'পেপার ফিড রোলার'), v: B('Metro Service Hub', 'মেট্রো সার্ভিস হাব'), c: M(3200), s: S.prog },
+            { a: { mono: 'DC-LT-0064' }, i: B('Battery replacement', 'ব্যাটারি পরিবর্তন'), v: B('Metro Service Hub', 'মেট্রো সার্ভিস হাব'), c: M(5400), s: S.res },
+            { a: { mono: 'DC-DT-0150' }, i: B('Power supply failure', 'পাওয়ার সাপ্লাই বিকল'), v: B('In-house', 'নিজস্ব'), c: M(2800), s: S.res },
+            { a: { mono: 'DC-UP-0007' }, i: B('UPS not holding charge', 'ইউপিএস চার্জ ধরছে না'), v: B('PowerBack Ltd', 'পাওয়ারব্যাক লিমিটেড'), c: M(9600), s: S.prog },
+            { a: { mono: 'DC-MN-0201' }, i: B('Screen flicker', 'স্ক্রিন কাঁপছে'), v: B('Metro Service Hub', 'মেট্রো সার্ভিস হাব'), c: M(0), s: S.hold }] }] },
+      { id: 'gatepass', icon: 'exit', title: B('Gate passes', 'গেট পাস'), desc: B('Authorise equipment leaving the premises.', 'প্রাঙ্গণের বাইরে যাওয়া সরঞ্জামের অনুমতি।'),
+        actions: [{ label: B('New gate pass', 'নতুন গেট পাস') }],
+        blocks: [{ type: 'table', detail: true, title: B('Gate pass register', 'গেট পাস নিবন্ধন'), cols: [
+          { key: 'id', label: B('Pass no.', 'পাস নং') }, { key: 'it', label: B('Item', 'সামগ্রী') }, { key: 'p', label: B('Purpose', 'উদ্দেশ্য') }, { key: 'by', label: B('Carried by', 'বহনকারী') }, { key: 'rt', label: B('Return by', 'ফেরত') }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+          { id: { mono: 'GP-0912' }, it: B('Printer DC-PR-0031', 'প্রিন্টার DC-PR-0031'), p: B('Repair', 'মেরামত'), by: N(8), rt: B('12 Dec', '১২ ডিসেম্বর'), s: P('Out', 'বাইরে', 'warn') },
+          { id: { mono: 'GP-0911' }, it: B('Laptop DC-LT-0064', 'ল্যাপটপ DC-LT-0064'), p: B('Warranty service', 'ওয়ারেন্টি সার্ভিস'), by: N(2), rt: B('5 Dec', '৫ ডিসেম্বর'), s: P('Returned', 'ফেরত', 'ok') },
+          { id: { mono: 'GP-0910' }, it: B('UPS DC-UP-0007', 'ইউপিএস DC-UP-0007'), p: B('Repair', 'মেরামত'), by: N(14), rt: B('9 Dec', '৯ ডিসেম্বর'), s: P('Overdue', 'মেয়াদোত্তীর্ণ', 'bad') },
+          { id: { mono: 'GP-0908' }, it: B('Projector x1', 'প্রজেক্টর x১'), p: B('Branch event', 'শাখার অনুষ্ঠান'), by: N(10), rt: B('3 Dec', '৩ ডিসেম্বর'), s: P('Returned', 'ফেরত', 'ok') },
+          { id: { mono: 'GP-0907' }, it: B('Old monitors x6', 'পুরোনো মনিটর x৬'), p: B('Disposal', 'নিষ্পত্তি'), by: N(16), rt: '-', s: P('Closed', 'বন্ধ', 'mute') }] }] },
+      { id: 'network', icon: 'network', title: B('Network records', 'নেটওয়ার্ক রেকর্ড'), desc: B('VLANs, switch ports and IP allocation.', 'ভিল্যান, সুইচ পোর্ট ও আইপি বরাদ্দ।'),
+        blocks: [
+          { type: 'table', span: 5, title: B('VLANs', 'ভিল্যান'), cols: [{ key: 'id', label: B('VLAN', 'ভিল্যান') }, { key: 'n', label: B('Name', 'নাম') }, { key: 's', label: B('Subnet', 'সাবনেট') }, { key: 'u', label: B('Usage', 'ব্যবহার') }], rows: [
+            { id: 10, n: B('Staff', 'কর্মী'), s: '10.20.10.0/24', u: PCT(72) }, { id: 20, n: B('Servers', 'সার্ভার'), s: '10.20.20.0/24', u: PCT(35) }, { id: 30, n: B('Guest Wi-Fi', 'অতিথি ওয়াই-ফাই'), s: '10.20.30.0/24', u: PCT(18) },
+            { id: 40, n: B('CCTV', 'সিসিটিভি'), s: '10.20.40.0/24', u: PCT(61) }, { id: 50, n: B('Printers', 'প্রিন্টার'), s: '10.20.50.0/24', u: PCT(22) }] },
+          { type: 'table', span: 7, title: B('Switch ports - S2400-24P (SR-R2)', 'সুইচ পোর্ট - S2400-24P (SR-R2)'), cols: [
+            { key: 'p', label: B('Port', 'পোর্ট') }, { key: 'd', label: B('Connected device', 'সংযুক্ত ডিভাইস') }, { key: 'v', label: B('VLAN', 'ভিল্যান'), num: true }, { key: 'ip', label: B('IP', 'আইপি') }, { key: 's', label: B('Link', 'লিংক') }], rows: [
+            { p: 'Gi0/1', d: B('Uplink to core', 'কোরের সাথে আপলিংক'), v: 1, ip: '-', s: P('Up', 'চালু', 'ok') }, { p: 'Gi0/5', d: B('Floor 2 access point', '২য় তলার অ্যাক্সেস পয়েন্ট'), v: 30, ip: '10.20.30.2', s: P('Up', 'চালু', 'ok') },
+            { p: 'Gi0/9', d: B('Finance printer', 'হিসাব বিভাগের প্রিন্টার'), v: 50, ip: '10.20.50.14', s: P('Up', 'চালু', 'ok') }, { p: 'Gi0/12', d: B('Door controller', 'ডোর কন্ট্রোলার'), v: 40, ip: '10.20.40.7', s: P('Flapping', 'অস্থির', 'bad') },
+            { p: 'Gi0/18', d: B('File server', 'ফাইল সার্ভার'), v: 20, ip: '10.20.20.5', s: P('Up', 'চালু', 'ok') }, { p: 'Gi0/22', d: B('Unused', 'অব্যবহৃত'), v: 10, ip: '-', s: P('Down', 'বন্ধ', 'mute') }] }] },
+      { id: 'renewals', icon: 'key', title: B('Vendors & licenses', 'ভেন্ডর ও লাইসেন্স'), desc: B('Contracts and subscriptions with days remaining.', 'চুক্তি ও সাবস্ক্রিপশনের বাকি দিনসহ তালিকা।'),
+        blocks: [{ type: 'table', detail: true, title: B('Renewals', 'নবায়ন'), cols: [
+          { key: 'n', label: B('Item', 'বিষয়') }, { key: 'v', label: B('Vendor', 'ভেন্ডর') }, { key: 'c', label: B('Annual cost', 'বার্ষিক খরচ'), num: true }, { key: 'e', label: B('Expires', 'মেয়াদ শেষ') }, { key: 'd', label: B('Days left', 'বাকি দিন') }], rows: [
+          { n: B('Antivirus - 300 seats', 'অ্যান্টিভাইরাস - ৩০০ সিট'), v: B('SecureNet Ltd', 'সিকিউরনেট লিমিটেড'), c: M(210000), e: B('14 Dec 2026', '১৪ ডিসেম্বর ২০২৬'), d: P('7 days', '৭ দিন', 'bad') },
+          { n: B('Office suite - 150 users', 'অফিস স্যুট - ১৫০ ব্যবহারকারী'), v: B('CloudDesk Bangladesh', 'ক্লাউডডেস্ক বাংলাদেশ'), c: M(540000), e: B('31 Dec 2026', '৩১ ডিসেম্বর ২০২৬'), d: P('24 days', '২৪ দিন', 'warn') },
+          { n: B('Internet - 200 Mbps dedicated', 'ইন্টারনেট - ২০০ এমবিপিএস ডেডিকেটেড'), v: B('LinkUp ISP', 'লিংকআপ আইএসপি'), c: M(396000), e: B('15 Jan 2027', '১৫ জানুয়ারি ২০২৭'), d: P('39 days', '৩৯ দিন', 'warn') },
+          { n: B('Firewall support contract', 'ফায়ারওয়াল সাপোর্ট চুক্তি'), v: B('SecureNet Ltd', 'সিকিউরনেট লিমিটেড'), c: M(120000), e: B('28 Feb 2027', '২৮ ফেব্রুয়ারি ২০২৭'), d: P('83 days', '৮৩ দিন', 'ok') },
+          { n: B('Domain and hosting', 'ডোমেইন ও হোস্টিং'), v: B('NetHost BD', 'নেটহোস্ট বিডি'), c: M(36000), e: B('30 Apr 2027', '৩০ এপ্রিল ২০২৭'), d: P('144 days', '১৪৪ দিন', 'ok') },
+          { n: B('ERP maintenance', 'ইআরপি রক্ষণাবেক্ষণ'), v: B('Digital Systems Co.', 'ডিজিটাল সিস্টেমস কোং'), c: M(480000), e: B('30 Jun 2027', '৩০ জুন ২০২৭'), d: P('205 days', '২০৫ দিন', 'ok') }] }] },
+      { id: 'reports', icon: 'chart', title: B('Reports', 'রিপোর্ট'), desc: B('Asset, ticket and spend analytics.', 'সম্পদ, টিকেট ও ব্যয় বিশ্লেষণ।'),
+        blocks: [
+          { type: 'bar', span: 6, title: B('Assets by type', 'ধরন অনুযায়ী সম্পদ'), data: [
+            { label: B('Laptop', 'ল্যাপটপ'), value: 412 }, { label: B('Desktop', 'ডেস্কটপ'), value: 286 }, { label: B('Monitor', 'মনিটর'), value: 330 }, { label: B('Printer', 'প্রিন্টার'), value: 46 }, { label: B('Switch', 'সুইচ'), value: 38 }, { label: B('Other', 'অন্যান্য'), value: 136 }] },
+          { type: 'line', span: 6, title: B('Mean time to resolve (hours)', 'গড় সমাধান সময় (ঘণ্টা)'), labels: [B('Jul', 'জুলাই'), B('Aug', 'আগস্ট'), B('Sep', 'সেপ্টে'), B('Oct', 'অক্টো'), B('Nov', 'নভে'), B('Dec', 'ডিসে')], series: [{ name: B('Hours', 'ঘণ্টা'), data: [9, 8, 8, 6, 6, 5] }] },
+          { type: 'list', title: B('Scheduled reports', 'নির্ধারিত রিপোর্ট'), items: [
+            { icon: 'file', title: B('Monthly asset audit', 'মাসিক সম্পদ অডিট'), sub: B('1st of every month, PDF', 'প্রতি মাসের ১ তারিখ, পিডিএফ') }, { icon: 'file', tone: 'info', title: B('SLA compliance', 'এসএলএ কমপ্লায়েন্স'), sub: B('Every Monday, Excel', 'প্রতি সোমবার, এক্সেল') },
+            { icon: 'file', tone: 'warn', title: B('Renewals forecast', 'নবায়ন পূর্বাভাস'), sub: B('Quarterly, PDF', 'ত্রৈমাসিক, পিডিএফ') }] }] }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

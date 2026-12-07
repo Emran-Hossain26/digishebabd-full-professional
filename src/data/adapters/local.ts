@@ -13,7 +13,7 @@ const CHANNEL = "dsb-sync";
 const COLLECTIONS: CollectionName[] = [
   "products", "categories", "orders", "users", "coupons", "reviews",
   "testimonials", "faqs", "posts", "pages", "messages", "subscribers", "activity",
-  "keyPool", "tickets", "ledger", "expenses", "outbox", "stockAlerts", "cartSnapshots", "comments",
+  "keyPool", "tickets", "ledger", "expenses", "outbox", "stockAlerts", "cartSnapshots", "comments", "software", "leads",
 ];
 
 export class LocalAdapter implements DataAdapter {

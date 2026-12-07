@@ -18,7 +18,7 @@ import { applyCoupon } from "@/lib/checkout";
 import { minPrice, tk } from "@/lib/format";
 
 export function CartPage() {
-  usePageMeta("Your Cart");
+  usePageMeta("Your Cart", undefined, undefined, { noindex: true });
   const { priced, subtotal, setQty, removeLine, add, couponCode, setCouponCode } = useCart();
   const coupons = useData("coupons");
   const navigate = useNavigate();

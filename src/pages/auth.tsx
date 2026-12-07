@@ -16,7 +16,7 @@ import { usePageMeta } from "@/lib/seo";
 import { isValidBdPhone, isValidEmail } from "@/lib/checkout";
 
 export function AuthPage() {
-  usePageMeta("Sign in");
+  usePageMeta("Sign in", undefined, undefined, { noindex: true });
   const { login, register, logout } = useAuth();
   const { setCartOpen } = useCart();
   const navigate = useNavigate();
@@ -76,7 +76,7 @@ export function AuthPage() {
     const res = await register(rName, rEmail, rPhone, rPw);
     setBusy(false);
     if (!res.ok) return setRErr(res.error ?? "Registration failed");
-    toast.success("Account created — welcome to DigiSheba!");
+    toast.success("Account created — welcome to Digital Sheba BD.");
     navigate(redirect);
   };
 

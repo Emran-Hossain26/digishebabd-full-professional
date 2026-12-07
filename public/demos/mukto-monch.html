@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mukto Monch - Demo preview</title>
+<meta name="description" content="Clickable demo of an internal social platform for employees: feed, anonymous posting, polls, categories, leaderboard, guidelines, moderation and engagement analytics. Sample data only.">
+<link rel="stylesheet" href="./_assets/demo.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="./_assets/demo.js"></script>
+<script>
+(function () {
+  var K = DemoKit, B = K.B, P = K.P, M = K.M, N = K.N, D = K.D, NA = K.NA, ACT = K.ACT, PCT = K.PCT;
+  var CAT = { ann: B('Announcements', 'ঘোষণা'), idea: B('Ideas', 'ধারণা'), ask: B('Ask the team', 'টিমকে জিজ্ঞাসা'), fun: B('Culture and fun', 'সংস্কৃতি ও আনন্দ'), fb: B('Feedback', 'মতামত'), help: B('Help and how-to', 'সহায়তা ও নির্দেশনা') };
+  var hide = ACT([{ label: B('Approve', 'অনুমোদন'), tone: 'ok', result: B('Approved', 'অনুমোদিত'), rtone: 'ok' }, { label: B('Hide', 'লুকান'), tone: 'bad', result: B('Hidden', 'লুকানো'), rtone: 'bad' }]);
+
+  var posts = [
+    { who: N(3), anon: false, dept: D(3), time: B('25 min ago', '২৫ মিনিট আগে'), cat: CAT.ann, text: B('Our Chattogram team crossed the quarterly target two weeks early. Thank you to everyone who helped with logistics and follow-ups.', 'চট্টগ্রাম টিম ত্রৈমাসিক লক্ষ্য দুই সপ্তাহ আগেই ছাড়িয়ে গেছে। লজিস্টিকস ও ফলো-আপে যাঁরা সাহায্য করেছেন সবাইকে ধন্যবাদ।'), tags: ['#teamwork', '#sales'], likes: 42, cm: [[N(8), B('Congratulations, well deserved!', 'অভিনন্দন, যোগ্য প্রাপ্তি!')], [N(11), B('Great work, team.', 'দারুণ কাজ, টিম।')]] },
+    { who: null, anon: true, dept: null, time: B('1 h ago', '১ ঘণ্টা আগে'), cat: CAT.fb, text: B('Could we please move the Thursday all-hands to the afternoon? The morning slot clashes with the factory shift handover.', 'বৃহস্পতিবারের অল-হ্যান্ডস বিকালে করা যাবে কি? সকালের সময়টা কারখানার শিফট হ্যান্ডওভারের সাথে মিলে যায়।'), tags: ['#meetings'], likes: 57, cm: [[N(14), B('Agree. Afternoon works better for plant staff.', 'একমত। কারখানার কর্মীদের জন্য বিকাল ভালো।')]] },
+    { who: N(7), anon: false, dept: D(0), time: B('3 h ago', '৩ ঘণ্টা আগে'), cat: CAT.help, text: B('Tip: you can now download your pay slip as a PDF from the employee portal, no need to visit the HR desk.', 'টিপস: এখন কর্মী পোর্টাল থেকেই পে স্লিপ পিডিএফ হিসেবে ডাউনলোড করা যায়, এইচআর ডেস্কে যেতে হবে না।'), tags: ['#payroll', '#tips'], likes: 31, cm: [] },
+    { who: null, anon: true, dept: null, time: B('Yesterday', 'গতকাল'), cat: CAT.idea, text: B('Idea: a quiet room on the 3rd floor for focused work, with no calls allowed. Many of us struggle to concentrate in the open area.', 'ধারণা: ৩য় তলায় মনোযোগ দিয়ে কাজের জন্য একটি নীরব কক্ষ, যেখানে ফোন কল নিষিদ্ধ। খোলা জায়গায় অনেকেই মনোযোগ ধরে রাখতে পারেন না।'), tags: ['#workspace', '#wellbeing'], likes: 88, cm: [[N(2), B('Love this. Happy to help set it up.', 'দারুণ ধারণা। বানাতে সাহায্য করতে রাজি।')], [N(5), B('Seconded.', 'সমর্থন করছি।')]] },
+    { who: N(16), anon: false, dept: D(6), time: B('Yesterday', 'গতকাল'), cat: CAT.fun, text: B('Photos from the annual cricket match are up in the gallery. Mark the date for the rematch in March!', 'বার্ষিক ক্রিকেট ম্যাচের ছবি গ্যালারিতে দেওয়া হয়েছে। মার্চে পুনরায় ম্যাচের তারিখটি মনে রাখুন!'), tags: ['#cricket', '#culture'], likes: 64, cm: [] }];
+  var liked = {}, open = {};
+  function feed(host, k) {
+    var h = k.h, bn = k.lang() === 'bn';
+    posts.forEach(function (p, i) {
+      var name = p.anon ? B('Anonymous', 'বেনামী') : p.who;
+      var node = h('article', { class: 'post' }, [
+        h('div', { class: 'post-h' }, [h('span', { class: 'av', 'aria-hidden': 'true' }, p.anon ? '?' : k.t(p.who).split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('')),
+          h('div', null, [h('b', null, [k.t(name), p.anon ? h('span', { class: 'badge-anon' }, [k.icon('lock', 12), k.t(B('Anonymous', 'বেনামী'))]) : null]), h('small', null, (p.dept ? k.t(p.dept) + ' - ' : '') + k.t(p.time) + ' - ' + k.t(p.cat))])]),
+        h('p', null, k.t(p.text)), h('div', { class: 'tags' }, p.tags.map(function (g) { return h('span', { class: 'tag' }, g); })),
+        h('div', { class: 'acts' }, [
+          h('button', { type: 'button', 'aria-pressed': String(!!liked[i]), onclick: function () { liked[i] = !liked[i]; redraw(); } }, [k.icon('thumb', 16), k.num(p.likes + (liked[i] ? 1 : 0))]),
+          h('button', { type: 'button', 'aria-pressed': String(!!open[i]), onclick: function () { open[i] = !open[i]; redraw(); } }, [k.icon('message', 16), k.num(p.cm.length) + (bn ? ' মন্তব্য' : ' comments')]),
+          h('button', { type: 'button', onclick: function () { k.toast(); } }, [k.icon('flag', 16), bn ? 'রিপোর্ট' : 'Report'])]),
+        open[i] ? h('div', { style: 'margin-top:12px' }, p.cm.length ? p.cm.map(function (c) { return h('p', { class: 'sm' }, [h('b', null, k.t(c[0]) + ': '), k.t(c[1])]); }) : h('p', { class: 'sm muted' }, bn ? 'এখনো কোনো মন্তব্য নেই।' : 'No comments yet.')) : null]);
+      host.appendChild(node);
+    });
+    function redraw() { host.textContent = ''; feed(host, k); }
+  }
+
+  var draft = { title: B('Request: second prayer room', 'অনুরোধ: দ্বিতীয় নামাজের কক্ষ'), body: B('The current room is full during lunch. Could we allocate a second room on the ground floor?', 'দুপুরে বর্তমান কক্ষটি ভরে যায়। নিচতলায় আরেকটি কক্ষ বরাদ্দ করা যায় কি?'), cat: CAT.idea, tags: 'facilities, request', anon: true };
+  function create(host, k) {
+    var h = k.h, bn = k.lang() === 'bn', pv = h('div');
+    function upd() {
+      pv.textContent = '';
+      pv.appendChild(h('article', { class: 'post', style: 'margin:0' }, [
+        h('div', { class: 'post-h' }, [h('span', { class: 'av', 'aria-hidden': 'true' }, draft.anon ? '?' : 'NJ'),
+          h('div', null, [h('b', null, [draft.anon ? k.t(B('Anonymous', 'বেনামী')) : k.t(N(1)), draft.anon ? h('span', { class: 'badge-anon' }, [k.icon('lock', 12), k.t(B('Anonymous', 'বেনামী'))]) : null]), h('small', null, k.t(draft.cat) + ' - ' + (bn ? 'এইমাত্র' : 'just now'))])]),
+        h('b', null, k.t(draft.title)), h('p', null, k.t(draft.body)),
+        h('div', { class: 'tags' }, draft.tags.split(',').map(function (g) { g = g.trim(); return g ? h('span', { class: 'tag' }, '#' + g) : null; })),
+        h('p', { class: 'sm muted' }, draft.anon ? (bn ? 'আপনার নাম অন্য কর্মীদের কাছে লুকানো থাকবে। মডারেটররা নীতিমালা লঙ্ঘনের ক্ষেত্রে সীমিত তথ্য দেখতে পারেন।' : 'Your name is hidden from other employees. Moderators can see limited details only to enforce the guidelines.') : (bn ? 'আপনার নামসহ পোস্ট হবে।' : 'This will be posted under your name.'))]));
+    }
+    function fld(label, input, full) { return h('div', { class: 'fld' + (full ? ' full' : '') }, [h('label', null, label), input]); }
+    var title = h('input', { value: k.t(draft.title), oninput: function (e) { draft.title = e.target.value; upd(); } });
+    var body = h('textarea', { oninput: function (e) { draft.body = e.target.value; upd(); } }); body.value = k.t(draft.body);
+    var cat = h('select', { onchange: function (e) { draft.cat = Object.keys(CAT).map(function (x) { return CAT[x]; })[e.target.selectedIndex]; upd(); } }, Object.keys(CAT).map(function (x) { return h('option', { selected: CAT[x] === draft.cat }, k.t(CAT[x])); }));
+    var tags = h('input', { value: draft.tags, oninput: function (e) { draft.tags = e.target.value; upd(); } });
+    var sw = h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(draft.anon), 'aria-label': bn ? 'বেনামে পোস্ট করুন' : 'Post anonymously', onclick: function () { draft.anon = !draft.anon; sw.setAttribute('aria-checked', String(draft.anon)); upd(); } });
+    var form = h('div', { class: 'form', style: 'grid-template-columns:1fr' }, [fld(bn ? 'শিরোনাম' : 'Title', title), fld(bn ? 'বিস্তারিত' : 'Details', body), fld(bn ? 'বিভাগ' : 'Category', cat), fld(bn ? 'ট্যাগ (কমা দিয়ে আলাদা)' : 'Tags (comma separated)', tags),
+      h('div', { class: 'swr' }, [sw, h('div', null, [h('b', null, bn ? 'বেনামে পোস্ট করুন' : 'Post anonymously'), h('small', { class: 'muted', style: 'display:block' }, bn ? 'সবার কাছে নাম দেখাবে না' : 'Your name will not be shown to colleagues')])]),
+      h('div', { class: 'fa' }, [h('button', { type: 'button', class: 'btn p', onclick: function () { k.toast(); } }, bn ? 'পোস্ট করুন' : 'Publish'), h('button', { type: 'button', class: 'btn', onclick: function () { k.toast(); } }, bn ? 'খসড়া সংরক্ষণ' : 'Save draft')])]);
+    host.appendChild(h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px' }, [form, h('div', null, [h('h4', { style: 'margin-bottom:8px' }, bn ? 'প্রিভিউ' : 'Live preview'), pv])]));
+    upd();
+  }
+
+  var polls = [
+    { q: B('Which day should we hold the monthly town hall?', 'মাসিক টাউন হল কোন দিন হওয়া উচিত?'), o: [[B('Sunday', 'রবিবার'), 38], [B('Wednesday', 'বুধবার'), 74], [B('Thursday', 'বৃহস্পতিবার'), 52]], mine: -1 },
+    { q: B('Should we add a weekly remote-work day?', 'সপ্তাহে একদিন বাসা থেকে কাজের সুযোগ কি যোগ করা উচিত?'), o: [[B('Yes, every week', 'হ্যাঁ, প্রতি সপ্তাহে'), 121], [B('Twice a month', 'মাসে দুইবার'), 43], [B('No change', 'কোনো পরিবর্তন নয়'), 19]], mine: -1 }];
+  function pollsView(host, k) {
+    var h = k.h, bn = k.lang() === 'bn';
+    polls.forEach(function (p, pi) {
+      var tot = 0; p.o.forEach(function (o, i) { tot += o[1] + (p.mine === i ? 1 : 0); });
+      host.appendChild(h('div', { class: 'poll', style: 'margin-bottom:24px' }, [h('h4', { style: 'margin-bottom:8px' }, k.t(p.q)),
+        p.o.map(function (o, i) {
+          var v = o[1] + (p.mine === i ? 1 : 0), pct = Math.round(100 * v / tot);
+          return h('button', { type: 'button', class: 'opt' + (p.mine === i ? ' mine' : ''), onclick: function () { p.mine = i; host.textContent = ''; pollsView(host, k); } }, [h('i', { style: 'width:' + pct + '%' }), h('span', null, [h('b', null, k.t(o[0])), h('span', null, k.num(pct) + '% (' + k.num(v) + ')')])]);
+        }), h('small', { class: 'muted' }, k.num(tot) + (bn ? ' ভোট - ভোট দিতে একটি অপশনে ক্লিক করুন' : ' votes - click an option to vote'))]));
+    });
+  }
+
+  window.DEMO = {
+    brand: B('Mukto Monch', 'মুক্ত মঞ্চ'), org: B('Demo Corporation Ltd', 'ডেমো কর্পোরেশন লিমিটেড'), icon: 'message',
+    user: { name: N(1), role: B('Member', 'সদস্য') },
+    screens: [
+      { id: 'feed', icon: 'message', title: B('Feed', 'ফিড'), desc: B('Open conversations across the company.', 'কোম্পানি জুড়ে খোলামেলা আলোচনা।'),
+        blocks: [{ type: 'custom', span: 8, title: B('Latest posts', 'সর্বশেষ পোস্ট'), render: feed },
+          { type: 'list', span: 4, title: B('Trending tags', 'জনপ্রিয় ট্যাগ'), items: [
+            { icon: 'tag', title: '#workspace', sub: B('48 posts this week', 'এই সপ্তাহে ৪৮টি পোস্ট') }, { icon: 'tag', title: '#meetings', sub: B('31 posts this week', 'এই সপ্তাহে ৩১টি পোস্ট'), tone: 'info' },
+            { icon: 'tag', title: '#payroll', sub: B('22 posts this week', 'এই সপ্তাহে ২২টি পোস্ট'), tone: 'warn' }, { icon: 'tag', title: '#culture', sub: B('19 posts this week', 'এই সপ্তাহে ১৯টি পোস্ট') }] }] },
+      { id: 'create', icon: 'plus', title: B('Create post', 'পোস্ট তৈরি'), desc: B('Share an idea, question or feedback. Switch on anonymous posting if you prefer.', 'ধারণা, প্রশ্ন বা মতামত জানান। চাইলে বেনামে পোস্ট করুন।'),
+        blocks: [{ type: 'custom', title: B('New post', 'নতুন পোস্ট'), render: create }] },
+      { id: 'polls', icon: 'chart', title: B('Polls', 'জরিপ'), desc: B('Quick polls with live results.', 'সরাসরি ফলাফলসহ দ্রুত জরিপ।'),
+        blocks: [{ type: 'custom', span: 7, title: B('Open polls', 'চলমান জরিপ'), render: pollsView },
+          { type: 'table', span: 5, title: B('Closed polls', 'সমাপ্ত জরিপ'), filter: false, cols: [{ key: 'q', label: B('Poll', 'জরিপ') }, { key: 'v', label: B('Votes', 'ভোট'), num: true }, { key: 'w', label: B('Winner', 'বিজয়ী') }], rows: [
+            { q: B('Annual picnic venue', 'বার্ষিক বনভোজনের স্থান'), v: 188, w: B('Cox\'s Bazar', 'কক্সবাজার') }, { q: B('Lunch menu change', 'দুপুরের মেনু পরিবর্তন'), v: 142, w: B('More vegetables', 'আরও সবজি') }, { q: B('Office hours in Ramadan', 'রমজানে অফিস সময়'), v: 201, w: B('9 AM - 4 PM', 'সকাল ৯টা - বিকাল ৪টা') }] }] },
+      { id: 'categories', icon: 'tag', title: B('Categories & tags', 'বিভাগ ও ট্যাগ'), desc: B('How conversations are organised.', 'আলোচনা কীভাবে সাজানো হয়েছে।'),
+        blocks: [
+          { type: 'donut', span: 5, title: B('Posts by category', 'বিভাগ অনুযায়ী পোস্ট'), center: B('posts', 'পোস্ট'), data: [
+            { label: CAT.ask, value: 142 }, { label: CAT.idea, value: 96 }, { label: CAT.fb, value: 88 }, { label: CAT.fun, value: 74 }, { label: CAT.ann, value: 41 }, { label: CAT.help, value: 57 }] },
+          { type: 'table', span: 7, title: B('Categories', 'বিভাগসমূহ'), cols: [{ key: 'c', label: B('Category', 'বিভাগ') }, { key: 'p', label: B('Posts', 'পোস্ট'), num: true }, { key: 'a', label: B('Anonymous allowed', 'বেনামী অনুমোদিত') }, { key: 'm', label: B('Moderation', 'মডারেশন') }], rows: [
+            { c: CAT.ann, p: 41, a: K.OK(false), m: P('Staff only', 'শুধু কর্মকর্তা', 'info') }, { c: CAT.idea, p: 96, a: K.OK(true), m: P('After posting', 'পোস্টের পরে', 'mute') }, { c: CAT.ask, p: 142, a: K.OK(true), m: P('After posting', 'পোস্টের পরে', 'mute') },
+            { c: CAT.fun, p: 74, a: K.OK(false), m: P('Off', 'বন্ধ', 'mute') }, { c: CAT.fb, p: 88, a: K.OK(true), m: P('Before posting', 'পোস্টের আগে', 'warn') }, { c: CAT.help, p: 57, a: K.OK(false), m: P('After posting', 'পোস্টের পরে', 'mute') }] }] },
+      { id: 'leaderboard', icon: 'star', title: B('Leaderboard', 'লিডারবোর্ড'), desc: B('Top contributors this month. Anonymous posts do not earn public points.', 'এ মাসের শীর্ষ অবদানকারী। বেনামী পোস্টে প্রকাশ্য পয়েন্ট যোগ হয় না।'),
+        blocks: [
+          { type: 'bar', span: 5, title: B('Top 6 by points', 'পয়েন্টে শীর্ষ ৬'), data: [
+            { label: B('Nusrat', 'নুসরাত'), value: 1240 }, { label: B('Tanvir', 'তানভীর'), value: 1105 }, { label: B('Shirin', 'শিরিন'), value: 980 }, { label: B('Arif', 'আরিফ'), value: 870 }, { label: B('Tasnim', 'তাসনিম'), value: 760 }, { label: B('Imran', 'ইমরান'), value: 640 }] },
+          { type: 'table', span: 7, title: B('Ranking', 'র‍্যাংকিং'), cols: [{ key: 'r', label: B('Rank', 'র‍্যাংক'), num: true }, { key: 'n', label: B('Employee', 'কর্মী') }, { key: 'd', label: B('Department', 'বিভাগ') }, { key: 'p', label: B('Points', 'পয়েন্ট'), num: true }, { key: 'b', label: B('Badge', 'ব্যাজ') }], rows: [
+            { r: 1, n: NA(1), d: D(1), p: 1240, b: P('Community champion', 'কমিউনিটি চ্যাম্পিয়ন', 'ok') }, { r: 2, n: NA(2), d: D(2), p: 1105, b: P('Helpful', 'সহায়ক', 'info') },
+            { r: 3, n: NA(5), d: D(0), p: 980, b: P('Helpful', 'সহায়ক', 'info') }, { r: 4, n: NA(8), d: D(4), p: 870, b: P('Idea maker', 'ধারণাদাতা', 'warn') },
+            { r: 5, n: NA(9), d: D(6), p: 760, b: P('Idea maker', 'ধারণাদাতা', 'warn') }, { r: 6, n: NA(12), d: D(3), p: 640, b: P('Rising', 'উদীয়মান', 'mute') }] }] },
+      { id: 'guidelines', icon: 'book', title: B('Community guidelines', 'কমিউনিটি নীতিমালা'), desc: B('The rules everyone agrees to when posting.', 'পোস্ট করার সময় সবাই যে নিয়ম মেনে চলেন।'),
+        blocks: [{ type: 'list', title: B('Our ground rules', 'আমাদের মূল নিয়ম'), items: [
+          { icon: 'users', title: B('Be respectful', 'সম্মান বজায় রাখুন'), sub: B('Criticise ideas, not people. Harassment and personal attacks are removed.', 'ধারণার সমালোচনা করুন, মানুষের নয়। হয়রানি ও ব্যক্তিগত আক্রমণ মুছে ফেলা হয়।') },
+          { icon: 'lock', tone: 'info', title: B('Anonymous does not mean unaccountable', 'বেনামী মানে দায়মুক্তি নয়'), sub: B('Anonymous posts follow the same rules. Moderators may act on reports.', 'বেনামী পোস্টেও একই নিয়ম প্রযোজ্য। রিপোর্ট পেলে মডারেটররা ব্যবস্থা নিতে পারেন।') },
+          { icon: 'shield', tone: 'warn', title: B('Protect confidential data', 'গোপনীয় তথ্য সুরক্ষিত রাখুন'), sub: B('Do not share salaries, customer data or unreleased plans.', 'বেতন, গ্রাহকের তথ্য বা অপ্রকাশিত পরিকল্পনা শেয়ার করবেন না।') },
+          { icon: 'check', title: B('Be constructive', 'গঠনমূলক হোন'), sub: B('Suggest a fix with every complaint where you can.', 'যেখানে সম্ভব, প্রতিটি অভিযোগের সাথে সমাধানের পরামর্শ দিন।') },
+          { icon: 'flag', tone: 'bad', title: B('Report, do not retaliate', 'রিপোর্ট করুন, প্রতিশোধ নয়'), sub: B('Use the report button. Attempts to identify anonymous authors are a disciplinary matter.', 'রিপোর্ট বোতাম ব্যবহার করুন। বেনামী লেখককে শনাক্ত করার চেষ্টা শৃঙ্খলাভঙ্গ হিসেবে গণ্য।') }] }] },
+      { id: 'moderation', icon: 'shield', title: B('Moderation queue', 'মডারেশন কিউ'), desc: B('Reported and held posts waiting for a decision.', 'রিপোর্ট করা ও আটকে রাখা পোস্ট সিদ্ধান্তের অপেক্ষায়।'),
+        blocks: [
+          { type: 'kpis', items: [{ label: B('Waiting', 'অপেক্ষমাণ'), value: 6, icon: 'flag', tone: 'warn' }, { label: B('Resolved this week', 'এ সপ্তাহে নিষ্পত্তি'), value: 19, icon: 'check' }, { label: B('Avg. time to decide', 'সিদ্ধান্তের গড় সময়'), value: B('2.4 h', '২.৪ ঘণ্টা'), icon: 'clock', tone: 'info' }] },
+          { type: 'table', detail: true, title: B('Reported posts', 'রিপোর্ট করা পোস্ট'), cols: [
+            { key: 'p', label: B('Post', 'পোস্ট') }, { key: 'a', label: B('Author', 'লেখক') }, { key: 'r', label: B('Reason', 'কারণ') }, { key: 'n', label: B('Reports', 'রিপোর্ট'), num: true }, { key: 's', label: B('Decision', 'সিদ্ধান্ত') }], rows: [
+            { p: B('Complaint about shift allocation', 'শিফট বণ্টন নিয়ে অভিযোগ'), a: B('Anonymous', 'বেনামী'), r: B('Names a colleague', 'সহকর্মীর নাম উল্লেখ'), n: 4, s: hide, note: B('The post names an individual supervisor. Consider editing out the name.', 'পোস্টে একজন সুপারভাইজারের নাম আছে। নামটি সম্পাদনা করে বাদ দেওয়ার কথা ভাবুন।') },
+            { p: B('Reminder about lunch break rules', 'লাঞ্চ বিরতির নিয়ম স্মরণ'), a: NA(10), r: B('Off topic', 'বিষয়বহির্ভূত'), n: 1, s: hide },
+            { p: B('Rumour about restructuring', 'পুনর্গঠন নিয়ে গুজব'), a: B('Anonymous', 'বেনামী'), r: B('Unverified claim', 'যাচাইহীন দাবি'), n: 7, s: hide },
+            { p: B('Spam link in comments', 'মন্তব্যে স্প্যাম লিংক'), a: NA(18), r: B('Spam', 'স্প্যাম'), n: 3, s: P('Hidden', 'লুকানো', 'bad') },
+            { p: B('Heated debate on parking', 'পার্কিং নিয়ে উত্তপ্ত বিতর্ক'), a: NA(6), r: B('Tone', 'ভাষার ধরন'), n: 2, s: P('Approved', 'অনুমোদিত', 'ok') }] }] },
+      { id: 'analytics', icon: 'trending', title: B('Analytics', 'বিশ্লেষণ'), desc: B('Engagement by department and over time.', 'বিভাগ ও সময় অনুযায়ী অংশগ্রহণ।'),
+        blocks: [
+          { type: 'kpis', items: [{ label: B('Active members', 'সক্রিয় সদস্য'), value: 118, icon: 'users', delta: B('83% of staff', 'কর্মীর ৮৩%') }, { label: B('Posts this month', 'এ মাসে পোস্ট'), value: 498, icon: 'message', tone: 'info' },
+            { label: B('Anonymous share', 'বেনামী পোস্টের অংশ'), value: B('27%', '২৭%'), icon: 'lock', tone: 'warn' }, { label: B('Avg. replies per post', 'প্রতি পোস্টে গড় উত্তর'), value: 3.4, icon: 'trending' }] },
+          { type: 'bar', span: 7, title: B('Engagement by department', 'বিভাগ অনুযায়ী অংশগ্রহণ'), names: [B('Posts', 'পোস্ট'), B('Comments', 'মন্তব্য')], data: [
+            { label: D(3), v: [88, 214] }, { label: D(4), v: [64, 150] }, { label: D(7), v: [71, 168] }, { label: D(0), v: [32, 70] }, { label: D(2), v: [54, 131] }, { label: D(1), v: [47, 122] }, { label: D(6), v: [40, 96] }] },
+          { type: 'line', span: 5, title: B('Daily active members', 'দৈনিক সক্রিয় সদস্য'), labels: [B('Mon', 'সোম'), B('Tue', 'মঙ্গল'), B('Wed', 'বুধ'), B('Thu', 'বৃহ'), B('Fri', 'শুক্র'), B('Sat', 'শনি'), B('Sun', 'রবি')], series: [{ name: B('Members', 'সদস্য'), data: [82, 91, 96, 104, 71, 38, 77] }] }] }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

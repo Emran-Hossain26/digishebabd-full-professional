@@ -234,7 +234,7 @@ export function SettingsAdmin() {
                         draft.theme.defaultMode === m ? "border-primary bg-accent" : "border-border hover:border-primary/50",
                       )}
                     >
-                      {m === "light" ? "☀️ Light" : "🌙 Dark"}
+                      {m === "light" ? "Light" : "Dark"}
                     </button>
                   ))}
                 </div>
@@ -249,7 +249,8 @@ export function SettingsAdmin() {
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="pt-6">
               <CardContent className="space-y-4">
-                <h2 className="font-extrabold">Hero section</h2>
+                <h2 className="font-extrabold">Hero section (legacy)</h2>
+                <p className="text-xs text-muted-foreground">The homepage now uses Admin → Showcase. These fields are kept for compatibility only.</p>
                 <div className="space-y-1.5">
                   <Label>Headline</Label>
                   <Input value={draft.hero.title} onChange={(e) => set({ hero: { ...draft.hero, title: e.target.value } })} />
@@ -268,14 +269,6 @@ export function SettingsAdmin() {
                     <Input value={draft.hero.image ?? ""} onChange={(e) => set({ hero: { ...draft.hero, image: e.target.value || undefined } })} placeholder="https://…" />
                   </div>
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Hot-deals countdown ends at</Label>
-                  <Input
-                    type="datetime-local"
-                    value={draft.deals.endsAt.slice(0, 16)}
-                    onChange={(e) => set({ deals: { endsAt: new Date(e.target.value).toISOString() } })}
-                  />
-                </div>
               </CardContent>
             </Card>
 
@@ -286,9 +279,7 @@ export function SettingsAdmin() {
                   {(
                     [
                       ["categories", "Categories grid"],
-                      ["deals", "Hot deals + countdown"],
                       ["bestsellers", "Best sellers"],
-                      ["howitworks", "How it works"],
                       ["testimonials", "Testimonials"],
                       ["blog", "Blog preview"],
                       ["faq", "FAQ accordion"],
@@ -495,15 +486,10 @@ export function SettingsAdmin() {
                   ["wallet", "Wallet — deposit & pay from balance (F7)"],
                   ["notifyMe", "Notify-me on out-of-stock products (F12)"],
                   ["blogComments", "Blog comments (moderated) (F33)"],
-                  ["recent", "Recently viewed section on homepage (F28)"],
                 ] as const).map(([key, label]) => (
                   <Label key={key} className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm font-medium">
                     {label}
-                    {key === "recent" ? (
-                      <Switch checked={draft.sections.recent} onCheckedChange={(v) => set({ sections: { ...draft.sections, recent: v } })} />
-                    ) : (
-                      <Switch checked={draft[key].enabled} onCheckedChange={(v) => set({ [key]: { ...draft[key], enabled: v } } as Partial<SiteSettings>)} />
-                    )}
+                    <Switch checked={draft[key].enabled} onCheckedChange={(v) => set({ [key]: { ...draft[key], enabled: v } } as Partial<SiteSettings>)} />
                   </Label>
                 ))}
               </CardContent>
@@ -835,7 +821,7 @@ function TwoFactorSetup() {
             if (!ok) return toast.error("Wrong code — check your authenticator");
             await db.patch("users", user.id, { twoFactor: { secret, enabled: true } });
             await db.logActivity(user.email, "2FA enabled");
-            toast.success("2FA activated! 🔒");
+            toast.success("2FA activated");
           }}
         >
           Activate

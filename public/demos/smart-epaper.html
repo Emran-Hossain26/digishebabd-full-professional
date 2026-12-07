@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Epaper - Demo preview</title>
+<meta name="description" content="Clickable demo of a digital newspaper platform: reader with clickable article regions, edition archive, edition manager, page studio, analytics, subscribers and ad placement. Sample data only.">
+<link rel="stylesheet" href="./_assets/demo.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="./_assets/demo.js"></script>
+<script>
+(function () {
+  var K = DemoKit, B = K.B, P = K.P, M = K.M, N = K.N, D = K.D, NA = K.NA, ACT = K.ACT, PCT = K.PCT;
+  var DAYS = [['Sunday', 'রবিবার'], ['Monday', 'সোমবার'], ['Tuesday', 'মঙ্গলবার'], ['Wednesday', 'বুধবার'], ['Thursday', 'বৃহস্পতিবার'], ['Friday', 'শুক্রবার'], ['Saturday', 'শনিবার']];
+  var MON = [['January', 'জানুয়ারি'], ['February', 'ফেব্রুয়ারি'], ['March', 'মার্চ'], ['April', 'এপ্রিল'], ['May', 'মে'], ['June', 'জুন'], ['July', 'জুলাই'], ['August', 'আগস্ট'], ['September', 'সেপ্টেম্বর'], ['October', 'অক্টোবর'], ['November', 'নভেম্বর'], ['December', 'ডিসেম্বর']];
+  function dateLabel(off) {
+    var d = new Date(Date.UTC(2026, 11, 7 + off)), wd = DAYS[d.getUTCDay()], m = MON[d.getUTCMonth()], n = d.getUTCDate(), y = d.getUTCFullYear();
+    return B(wd[0] + ', ' + n + ' ' + m[0] + ' ' + y, wd[1] + ', ' + n + ' ' + m[1] + ' ' + y);
+  }
+  var ctx = B('Reporters say further updates will be published on the website as more information becomes available. Readers can send comments through the feedback page.', 'প্রতিবেদকরা জানান, আরও তথ্য পাওয়া গেলে ওয়েবসাইটে হালনাগাদ প্রকাশ করা হবে। পাঠকরা ফিডব্যাক পাতার মাধ্যমে মতামত পাঠাতে পারেন।');
+  var pages = [
+    { sec: B('Front page', 'প্রথম পাতা'), a: [
+      { id: 'a1', img: 'sky', hl: B('Cold wave to continue for three more days as northern districts shiver', 'আরও তিন দিন শৈত্যপ্রবাহ থাকতে পারে, কাঁপছে উত্তরাঞ্চল'), by: B('Staff Reporter', 'নিজস্ব প্রতিবেদক'), p: B('The weather office said minimum temperatures in several northern districts may stay below 9 degrees Celsius, with dense fog expected in the early morning hours. Residents are advised to keep children and the elderly warm.', 'আবহাওয়া অফিস জানায়, উত্তরের কয়েকটি জেলায় সর্বনিম্ন তাপমাত্রা ৯ ডিগ্রি সেলসিয়াসের নিচে থাকতে পারে এবং ভোরে ঘন কুয়াশা পড়বে। শিশু ও বয়স্কদের গরম রাখার পরামর্শ দেওয়া হয়েছে।') },
+      { id: 'a2', img: 'chart', hl: B('Exports edge up in November, central bank data shows', 'নভেম্বরে রপ্তানি আয়ে সামান্য প্রবৃদ্ধি, কেন্দ্রীয় ব্যাংকের তথ্য'), by: B('Business Desk', 'অর্থনীতি ডেস্ক'), p: B('Export earnings rose modestly last month, led by garments and processed food, while imports of capital machinery stayed flat.', 'গত মাসে পোশাক ও প্রক্রিয়াজাত খাদ্যের নেতৃত্বে রপ্তানি আয় সামান্য বেড়েছে, তবে মূলধনী যন্ত্রপাতির আমদানি প্রায় অপরিবর্তিত ছিল।') },
+      { id: 'a3', hl: B('City corporation to begin drain cleaning before the dry season ends', 'শুষ্ক মৌসুম শেষ হওয়ার আগেই ড্রেন পরিষ্কার শুরু করবে সিটি করপোরেশন'), by: B('City Desk', 'নগর ডেস্ক'), p: B('Officials say crews will work in two shifts across 20 wards, with weekly progress reports posted online.', 'কর্মকর্তারা জানান, ২০টি ওয়ার্ডে দুই শিফটে কাজ হবে এবং প্রতি সপ্তাহের অগ্রগতি অনলাইনে প্রকাশ করা হবে।') },
+      { id: 'a4', hl: B('Rice and flour prices steady at city markets', 'নগরের বাজারে চাল ও আটার দাম স্থিতিশীল'), by: B('Market Correspondent', 'বাজার প্রতিবেদক'), p: B('Traders said supply is normal and prices have not moved for two weeks, though vegetable prices dipped slightly.', 'ব্যবসায়ীরা জানান, সরবরাহ স্বাভাবিক এবং দুই সপ্তাহ ধরে দাম অপরিবর্তিত, তবে সবজির দাম কিছুটা কমেছে।') },
+      { id: 'a5', img: 'trees', hl: B('Weekend weather: clear skies, chilly mornings', 'সপ্তাহান্তের আবহাওয়া: পরিষ্কার আকাশ, শীতল সকাল'), by: B('Weather Desk', 'আবহাওয়া ডেস্ক'), p: B('Dhaka is likely to see a high of 25 and a low of 13 degrees on Friday.', 'শুক্রবার ঢাকায় সর্বোচ্চ ২৫ এবং সর্বনিম্ন ১৩ ডিগ্রি তাপমাত্রা থাকতে পারে।') }] },
+    { sec: B('Economy', 'অর্থনীতি'), a: [
+      { id: 'b1', img: 'chart', hl: B('Small businesses seek easier loan terms ahead of the new year', 'নতুন বছরের আগে সহজ শর্তে ঋণ চায় ক্ষুদ্র ব্যবসায়ীরা'), by: B('Business Desk', 'অর্থনীতি ডেস্ক'), p: B('Trade body representatives asked banks to simplify collateral rules and shorten approval times for working-capital loans.', 'ব্যবসায়ী সংগঠনের প্রতিনিধিরা কার্যকরী মূলধন ঋণে জামানতের নিয়ম সহজ ও অনুমোদনের সময় কমানোর অনুরোধ জানান।') },
+      { id: 'b2', hl: B('Packaging sector invests in recycled materials', 'প্যাকেজিং খাতে পুনর্ব্যবহৃত উপকরণে বিনিয়োগ'), by: B('Staff Reporter', 'নিজস্ব প্রতিবেদক'), p: B('Several manufacturers have announced plants that turn used paper into packaging boards.', 'কয়েকটি প্রতিষ্ঠান ব্যবহৃত কাগজ থেকে প্যাকেজিং বোর্ড তৈরির কারখানা স্থাপনের ঘোষণা দিয়েছে।') },
+      { id: 'b3', hl: B('Share index closes the week slightly higher', 'সপ্তাহ শেষে শেয়ার সূচক সামান্য ঊর্ধ্বে'), by: B('Market Desk', 'বাজার ডেস্ক'), p: B('Banking and pharmaceutical shares led the gains while trading volume remained moderate.', 'ব্যাংক ও ওষুধ খাতের শেয়ারে বেশি লেনদেন হলেও মোট লেনদেনের পরিমাণ মাঝারি ছিল।') },
+      { id: 'b4', hl: B('Mobile payments grow among village shopkeepers', 'গ্রামের দোকানদারদের মধ্যে মোবাইল পেমেন্ট বাড়ছে'), by: B('Rural Correspondent', 'গ্রামীণ প্রতিবেদক'), p: B('A survey in six districts found that more than half of small shops now accept digital payments.', 'ছয় জেলার জরিপে দেখা গেছে, অর্ধেকের বেশি ছোট দোকান এখন ডিজিটাল পেমেন্ট নেয়।') }] },
+    { sec: B('Sports', 'খেলা'), a: [
+      { id: 'c1', img: 'field', hl: B('Local league title race tightens after midweek draw', 'মধ্যসপ্তাহের ড্রয়ের পর লিগের শিরোপা লড়াই জমে উঠেছে'), by: B('Sports Desk', 'ক্রীড়া ডেস্ক'), p: B('The top two sides shared the points on Wednesday, leaving just one point between them with three rounds to play.', 'বুধবার শীর্ষ দুই দল পয়েন্ট ভাগ করে নেওয়ায় তিন রাউন্ড বাকি থাকতে ব্যবধান মাত্র এক পয়েন্ট।') },
+      { id: 'c2', hl: B('Young sprinter sets new junior record', 'তরুণ স্প্রিন্টারের নতুন জুনিয়র রেকর্ড'), by: B('Sports Desk', 'ক্রীড়া ডেস্ক'), p: B('The 17-year-old clocked a personal best at the national junior meet.', 'জাতীয় জুনিয়র প্রতিযোগিতায় ১৭ বছর বয়সী ক্রীড়াবিদ ব্যক্তিগত সেরা সময় করেছেন।') },
+      { id: 'c3', hl: B('Women\'s cricket squad begins training camp', 'নারী ক্রিকেট দলের প্রশিক্ষণ ক্যাম্প শুরু'), by: B('Sports Desk', 'ক্রীড়া ডেস্ক'), p: B('The 20-member squad will train for two weeks ahead of the home series.', 'ঘরের মাঠের সিরিজের আগে ২০ সদস্যের দল দুই সপ্তাহ অনুশীলন করবে।') },
+      { id: 'c4', hl: B('School football festival draws record entries', 'স্কুল ফুটবল উৎসবে রেকর্ড অংশগ্রহণ'), by: B('Staff Reporter', 'নিজস্ব প্রতিবেদক'), p: B('More than 300 teams registered for this year\'s inter-school tournament.', 'এ বছরের আন্তঃস্কুল টুর্নামেন্টে ৩০০টির বেশি দল নিবন্ধন করেছে।') }] },
+    { sec: B('Opinion & life', 'মতামত ও জীবন'), a: [
+      { id: 'd1', img: 'trees', hl: B('Why our cities need more tree cover', 'কেন আমাদের শহরে আরও গাছ দরকার'), by: B('Opinion', 'মতামত'), p: B('Shade trees cool streets, absorb noise and make neighbourhoods more pleasant to walk. Small, steady planting programmes can change a ward within five years.', 'ছায়াদার গাছ রাস্তা ঠান্ডা রাখে, শব্দ কমায় এবং হাঁটার পরিবেশ ভালো করে। ছোট কিন্তু ধারাবাহিক বৃক্ষরোপণ কর্মসূচি পাঁচ বছরে একটি ওয়ার্ড বদলে দিতে পারে।') },
+      { id: 'd2', hl: B('A beginner\'s guide to winter vegetables', 'শীতের সবজির সহজ পরিচিতি'), by: B('Lifestyle', 'জীবনযাপন'), p: B('Cauliflower, spinach and carrots are at their cheapest now. Simple recipes make the most of them.', 'ফুলকপি, পালংশাক ও গাজর এখন সবচেয়ে সস্তা। সহজ রান্নায় এগুলোর স্বাদ পুরোপুরি পাওয়া যায়।') },
+      { id: 'd3', hl: B('Letters to the editor', 'সম্পাদক সমীপে'), by: B('Readers', 'পাঠক'), p: B('Readers write about footpath repairs, library hours and a request for better street lighting.', 'পাঠকরা ফুটপাত মেরামত, গ্রন্থাগারের সময় ও ভালো সড়কবাতির দাবি নিয়ে লিখেছেন।') }] }
+  ];
+  function art(type) {
+    var s = { sky: '<rect width="200" height="110" fill="#bcd6e8"/><circle cx="150" cy="30" r="14" fill="#f5e6a3"/><path d="M0 85 Q50 60 100 80 T200 70 V110 H0Z" fill="#7fa6b8"/><rect x="0" y="95" width="200" height="15" fill="#5d7f8d"/>',
+      chart: '<rect width="200" height="110" fill="#e4e0d2"/><rect x="25" y="60" width="22" height="40" fill="#8a8470"/><rect x="62" y="45" width="22" height="55" fill="#6b6654"/><rect x="99" y="30" width="22" height="70" fill="#8a8470"/><rect x="136" y="18" width="22" height="82" fill="#4d4a3c"/>',
+      field: '<rect width="200" height="110" fill="#8fbf8a"/><rect x="15" y="12" width="170" height="86" fill="none" stroke="#fff" stroke-width="2"/><line x1="100" y1="12" x2="100" y2="98" stroke="#fff" stroke-width="2"/><circle cx="100" cy="55" r="16" fill="none" stroke="#fff" stroke-width="2"/>',
+      trees: '<rect width="200" height="110" fill="#d7e4cc"/><rect x="40" y="62" width="6" height="34" fill="#6d5a41"/><circle cx="43" cy="50" r="22" fill="#5f8f5a"/><rect x="110" y="55" width="6" height="42" fill="#6d5a41"/><circle cx="113" cy="42" r="26" fill="#4d7d4a"/><rect x="160" y="70" width="5" height="28" fill="#6d5a41"/><circle cx="162" cy="62" r="16" fill="#6a9a63"/>' }[type];
+    return '<svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration" focusable="false">' + s + '</svg>';
+  }
+
+  var pageNo = 0, dayOff = 0, zoom = null, fs = 1, escBound = false, curHost = null, curDraw = null;
+  function reader(host, k) {
+    var h = k.h, bn = k.lang() === 'bn';
+    curHost = host; curDraw = function () { draw(); };
+    if (!escBound) { escBound = true; document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && zoom && curHost && curHost.isConnected) { zoom = null; curDraw(); } }); }
+    function ic(n) { return k.icon(n, 18); }
+    function draw() {
+      host.textContent = '';
+      var pg = pages[pageNo];
+      host.appendChild(h('div', { class: 'rd-bar' }, [
+        h('button', { type: 'button', class: 'btn', 'aria-label': bn ? 'আগের দিন' : 'Previous day', onclick: function () { dayOff--; draw(); } }, ic('left')),
+        h('b', null, k.t(dateLabel(dayOff))),
+        h('button', { type: 'button', class: 'btn', 'aria-label': bn ? 'পরের দিন' : 'Next day', disabled: dayOff >= 0, onclick: function () { dayOff++; draw(); } }, ic('right')),
+        h('span', { class: 'sp' }),
+        h('button', { type: 'button', class: 'btn', disabled: pageNo === 0, 'aria-label': bn ? 'আগের পাতা' : 'Previous page', onclick: function () { pageNo--; zoom = null; draw(); } }, [ic('left'), ' ', bn ? 'আগের' : 'Prev']),
+        h('span', null, (bn ? 'পাতা ' : 'Page ') + k.num(pageNo + 1) + (bn ? ' / ' : ' of ') + k.num(pages.length)),
+        h('button', { type: 'button', class: 'btn', disabled: pageNo === pages.length - 1, 'aria-label': bn ? 'পরের পাতা' : 'Next page', onclick: function () { pageNo++; zoom = null; draw(); } }, [bn ? 'পরের' : 'Next', ' ', ic('right')])]));
+      var thumbs = h('div', { class: 'thumbs', role: 'group', 'aria-label': bn ? 'পাতার থাম্বনেইল' : 'Page thumbnails' }, pages.map(function (p, i) {
+        var mini = h('div', { class: 'mini' }, p.a.map(function () { return h('i'); }));
+        return h('button', { type: 'button', class: 'th', 'aria-current': String(i === pageNo), 'aria-label': (bn ? 'পাতা ' : 'Page ') + (i + 1), onclick: function () { pageNo = i; zoom = null; draw(); } }, [mini, k.num(i + 1)]);
+      }));
+      var cols = h('div', { class: 'cols' });
+      pg.a.forEach(function (a, i) {
+        cols.appendChild(h('button', { type: 'button', class: 'art' + (i === 0 ? ' lead' : ''), 'aria-label': (bn ? 'পড়ুন: ' : 'Open article: ') + k.t(a.hl), onclick: function () { zoom = a; draw(); } }, [
+          h('span', { class: 'hint' }, k.icon('zoom', 12)), a.img ? h('span', { html: art(a.img) }) : null,
+          h('div', { class: 'by' }, k.t(a.by)), h('h3', null, k.t(a.hl)), h('p', null, k.t(a.p))]));
+      });
+      var head = pageNo === 0
+        ? h('div', { class: 'mast' }, [h('h2', null, bn ? 'ঢাকা ডেইলি' : 'Dhaka Daily'), h('div', { class: 'dl' }, [h('span', null, k.t(dateLabel(dayOff))), h('span', null, bn ? 'নমুনা সংস্করণ' : 'Sample edition'), h('span', null, bn ? 'মূল্য: ৳১২' : 'Price: BDT 12')])])
+        : h('div', { class: 'sec' }, (bn ? 'ঢাকা ডেইলি' : 'Dhaka Daily') + ' - ' + k.t(pg.sec) + ' - ' + k.t(dateLabel(dayOff)));
+      host.appendChild(h('div', { class: 'rd-wrap' }, [thumbs, h('div', { class: 'paper', style: 'font-size:' + 100 + '%' }, [head, pageNo === 0 ? h('div', { class: 'sec' }, k.t(pg.sec)) : null, cols])]));
+      if (zoom) {
+        var close = h('button', { type: 'button', class: 'btn', 'aria-label': bn ? 'বন্ধ করুন' : 'Close article', onclick: function () { zoom = null; draw(); } }, k.icon('x', 18));
+        host.appendChild(h('aside', { class: 'zpanel', role: 'dialog', 'aria-label': k.t(zoom.hl) }, [
+          h('div', { class: 'zh' }, [h('span'), h('button', { type: 'button', class: 'btn', 'aria-label': 'A-', onclick: function () { fs = Math.max(0.8, fs - 0.15); draw(); } }, 'A-'), h('button', { type: 'button', class: 'btn', 'aria-label': 'A+', onclick: function () { fs = Math.min(1.8, fs + 0.15); draw(); } }, 'A+'), close]),
+          h('div', { style: 'font-size:' + Math.round(fs * 16) + 'px' }, [zoom.img ? h('span', { html: art(zoom.img) }) : null, h('div', { class: 'by' }, k.t(zoom.by) + ' - ' + k.t(pg.sec)), h('h3', null, k.t(zoom.hl)), h('p', null, k.t(zoom.p)), h('p', null, k.t(ctx))])]));
+        close.focus();
+      }
+    }
+    draw();
+  }
+
+  var regs = [{ x: 4, y: 24, w: 56, h: 32, a: 0 }, { x: 4, y: 58, w: 28, h: 20, a: 1 }, { x: 34, y: 58, w: 26, h: 20, a: 2 }];
+  function studio(host, k) {
+    var h = k.h, bn = k.lang() === 'bn', cv = h('div', { class: 'canvas', role: 'img', 'aria-label': bn ? 'পাতার ক্যানভাস - টেনে অঞ্চল আঁকুন' : 'Page canvas - drag to draw a region' }), list = h('div');
+    var arts = pages[0].a;
+    function boxes() {
+      cv.textContent = '';
+      cv.appendChild(h('div', { style: 'position:absolute;left:4%;right:4%;top:3%;height:14%;background:#cfcabb;display:grid;place-items:center;font:700 22px Georgia,serif;color:#1b1b1b' }, bn ? 'ঢাকা ডেইলি' : 'Dhaka Daily'));
+      regs.forEach(function (r, i) { cv.appendChild(h('div', { class: 'region', style: 'left:' + r.x + '%;top:' + r.y + '%;width:' + r.w + '%;height:' + r.h + '%' }, h('span', null, k.num(i + 1)))); });
+    }
+    function rows() {
+      list.textContent = '';
+      if (!regs.length) list.appendChild(h('p', { class: 'muted' }, bn ? 'পাতায় টেনে একটি অঞ্চল আঁকুন।' : 'Drag on the page to draw a region.'));
+      regs.forEach(function (r, i) {
+        var sel = h('select', { 'aria-label': (bn ? 'অঞ্চল ' : 'Region ') + (i + 1), class: 'flt', style: 'flex:1;min-width:0;width:auto', onchange: function (e) { r.a = e.target.selectedIndex - 1; } },
+          [h('option', { selected: r.a < 0 }, bn ? 'অনির্ধারিত' : 'Unassigned')].concat(arts.map(function (a, j) { return h('option', { selected: r.a === j }, k.t(a.hl)); })));
+        list.appendChild(h('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' }, [h('b', { style: 'min-width:24px' }, k.num(i + 1)), sel,
+          h('button', { type: 'button', class: 'btn sm', 'aria-label': bn ? 'অঞ্চল মুছুন' : 'Delete region', onclick: function () { regs.splice(i, 1); boxes(); rows(); } }, k.icon('x', 14))]));
+      });
+    }
+    var start = null, tmp = null;
+    function pt(e) { var b = cv.getBoundingClientRect(); return { x: Math.max(0, Math.min(100, (e.clientX - b.left) / b.width * 100)), y: Math.max(0, Math.min(100, (e.clientY - b.top) / b.height * 100)) }; }
+    cv.addEventListener('pointerdown', function (e) { start = pt(e); tmp = h('div', { class: 'region' }); cv.appendChild(tmp); cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', function (e) { if (!start) return; var p = pt(e); tmp.style.left = Math.min(start.x, p.x) + '%'; tmp.style.top = Math.min(start.y, p.y) + '%'; tmp.style.width = Math.abs(p.x - start.x) + '%'; tmp.style.height = Math.abs(p.y - start.y) + '%'; });
+    function end(e) {
+      if (!start) return; var p = pt(e), r = { x: Math.min(start.x, p.x), y: Math.min(start.y, p.y), w: Math.abs(p.x - start.x), h: Math.abs(p.y - start.y), a: -1 };
+      start = null; if (r.w > 4 && r.h > 3) regs.push(r); boxes(); rows();
+    }
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', function () { start = null; boxes(); });
+    boxes(); rows();
+    host.appendChild(h('div', { class: 'studio' }, [cv, h('div', null, [h('p', { class: 'muted sm', style: 'margin-bottom:12px' }, bn ? 'পাতার ওপর টেনে ক্লিকযোগ্য অঞ্চল আঁকুন, তারপর প্রতিটির জন্য একটি সংবাদ নির্ধারণ করুন। পাঠকরা অঞ্চলে ক্লিক করলে সংবাদটি বড় আকারে খুলবে।' : 'Drag over the page to draw a clickable region, then assign an article to each one. Readers who click the region see the article enlarged.'),
+          list, h('div', { class: 'fa' }, [h('button', { type: 'button', class: 'btn p', onclick: function () { k.toast(); } }, bn ? 'অঞ্চল সংরক্ষণ' : 'Save regions'), h('button', { type: 'button', class: 'btn', onclick: function () { regs = []; boxes(); rows(); } }, bn ? 'সব মুছুন' : 'Clear all')])])]));
+  }
+  function adLayout(host, k) {
+    var h = k.h, bn = k.lang() === 'bn';
+    var slots = [[4, 18, 92, 9, B('Top banner', 'টপ ব্যানার')], [70, 30, 26, 22, B('Box ad', 'বক্স বিজ্ঞাপন')], [4, 84, 92, 12, B('Footer strip', 'ফুটার স্ট্রিপ')]];
+    var cv = h('div', { class: 'canvas static', role: 'img', 'aria-label': bn ? 'বিজ্ঞাপনের অবস্থান' : 'Ad placement on page 1' }, [h('div', { style: 'position:absolute;left:4%;right:4%;top:3%;height:13%;background:#cfcabb;display:grid;place-items:center;font:700 20px Georgia,serif;color:#1b1b1b' }, bn ? 'ঢাকা ডেইলি' : 'Dhaka Daily')]);
+    slots.forEach(function (s) { cv.appendChild(h('div', { class: 'adslot', style: 'left:' + s[0] + '%;top:' + s[1] + '%;width:' + s[2] + '%;height:' + s[3] + '%' }, k.t(s[4]))); });
+    host.appendChild(cv);
+  }
+
+  var pub = P('Published', 'প্রকাশিত', 'ok'), rev = P('In review', 'পর্যালোচনায়', 'warn'), drf = P('Draft', 'খসড়া', 'mute');
+  var ev = {}; for (var d = 1; d <= 7; d++) ev[d] = [{ t: B('4 pages', '৪ পৃষ্ঠা') }];
+  ev[8] = [{ t: B('Scheduled', 'নির্ধারিত'), tone: 'info' }];
+
+  window.DEMO = {
+    brand: B('Smart Epaper', 'স্মার্ট ই-পেপার'), org: B('Dhaka Daily (sample)', 'ঢাকা ডেইলি (নমুনা)'), icon: 'newspaper',
+    user: { name: N(7), role: B('Chief Sub-editor', 'প্রধান সহ-সম্পাদক') },
+    screens: [
+      { id: 'reader', icon: 'newspaper', title: B('Reader view', 'রিডার ভিউ'), desc: B('Click any story on the page to open it enlarged. Use the thumbnails to jump between pages.', 'পাতার যেকোনো সংবাদে ক্লিক করলে বড় আকারে খুলবে। থাম্বনেইল দিয়ে পাতা বদলান।'),
+        blocks: [{ type: 'custom', render: reader }] },
+      { id: 'archive', icon: 'calendar', title: B('Archive', 'আর্কাইভ'), desc: B('Browse every published edition by date.', 'তারিখ অনুযায়ী প্রকাশিত সব সংস্করণ দেখুন।'),
+        blocks: [
+          { type: 'calendar', span: 7, month: B('December 2026', 'ডিসেম্বর ২০২৬'), start: 2, days: 31, today: 7, events: ev },
+          { type: 'table', span: 5, detail: true, title: B('Recent editions', 'সাম্প্রতিক সংস্করণ'), cols: [{ key: 'd', label: B('Date', 'তারিখ') }, { key: 'p', label: B('Pages', 'পাতা'), num: true }, { key: 'r', label: B('Reads', 'পাঠ'), num: true }], rows: [
+            { d: B('7 Dec', '৭ ডিসেম্বর'), p: 4, r: 18240 }, { d: B('6 Dec', '৬ ডিসেম্বর'), p: 4, r: 21390 }, { d: B('5 Dec', '৫ ডিসেম্বর'), p: 4, r: 19720 }, { d: B('4 Dec', '৪ ডিসেম্বর'), p: 4, r: 20110 }, { d: B('3 Dec', '৩ ডিসেম্বর'), p: 4, r: 17980 }, { d: B('2 Dec', '২ ডিসেম্বর'), p: 4, r: 18860 }] }] },
+      { id: 'editions', icon: 'layers', title: B('Edition manager', 'সংস্করণ ম্যানেজার'), desc: B('Prepare and publish tomorrow\'s edition.', 'আগামীকালের সংস্করণ প্রস্তুত ও প্রকাশ করুন।'),
+        actions: [{ label: B('Publish edition', 'সংস্করণ প্রকাশ') }],
+        blocks: [
+          { type: 'kpis', items: [{ label: B('Pages ready', 'প্রস্তুত পাতা'), value: B('2 of 4', '৪টির ২টি'), icon: 'check' }, { label: B('Regions drawn', 'আঁকা অঞ্চল'), value: 14, icon: 'crop', tone: 'info' }, { label: B('Scheduled for', 'প্রকাশের সময়'), value: B('Tue 05:00', 'মঙ্গল ০৫:০০'), icon: 'clock', tone: 'warn' }] },
+          { type: 'custom', span: 4, title: B('Upload pages', 'পাতা আপলোড'), render: function (host, k) { var bn = k.lang() === 'bn'; host.appendChild(k.h('div', { class: 'dz' }, [k.icon('upload', 32), k.h('p', { style: 'margin:8px 0' }, bn ? 'পিডিএফ পাতা এখানে টেনে আনুন' : 'Drag PDF pages here'), k.h('button', { type: 'button', class: 'btn', onclick: function () { k.toast(); } }, bn ? 'ফাইল বাছাই' : 'Choose files')])); } },
+          { type: 'table', span: 8, detail: true, title: B('Pages - Tuesday edition', 'পাতা - মঙ্গলবারের সংস্করণ'), cols: [
+            { key: 'n', label: B('Page', 'পাতা'), num: true }, { key: 's', label: B('Section', 'বিভাগ') }, { key: 'r', label: B('Regions', 'অঞ্চল'), num: true }, { key: 'e', label: B('Last edited', 'শেষ সম্পাদনা') }, { key: 'st', label: B('Status', 'অবস্থা') }], rows: [
+            { n: 1, s: B('Front page', 'প্রথম পাতা'), r: 5, e: B('Today 18:20', 'আজ ১৮:২০'), st: pub }, { n: 2, s: B('Economy', 'অর্থনীতি'), r: 4, e: B('Today 18:05', 'আজ ১৮:০৫'), st: pub },
+            { n: 3, s: B('Sports', 'খেলা'), r: 3, e: B('Today 17:40', 'আজ ১৭:৪০'), st: rev }, { n: 4, s: B('Opinion & life', 'মতামত ও জীবন'), r: 0, e: B('Today 16:10', 'আজ ১৬:১০'), st: drf }] }] },
+      { id: 'studio', icon: 'crop', title: B('Page studio', 'পেজ স্টুডিও'), desc: B('Draw clickable regions over a page and link each to an article.', 'পাতার ওপর ক্লিকযোগ্য অঞ্চল এঁকে প্রতিটিকে সংবাদের সাথে যুক্ত করুন।'),
+        blocks: [{ type: 'custom', title: B('Page 1 - regions', 'পাতা ১ - অঞ্চল'), render: studio }] },
+      { id: 'analytics', icon: 'chart', title: B('Analytics', 'বিশ্লেষণ'), desc: B('How readers use today\'s edition.', 'পাঠকরা আজকের সংস্করণ কীভাবে পড়ছেন।'),
+        blocks: [
+          { type: 'kpis', items: [{ label: B('Reads today', 'আজকের পাঠ'), value: 18240, icon: 'eye', delta: B('+6% vs yesterday', 'গতকালের চেয়ে ৬% বেশি'), trend: 'up' }, { label: B('Avg. time on page', 'পাতায় গড় সময়'), value: B('2m 40s', '২ মি ৪০ সে'), icon: 'clock', tone: 'info' }, { label: B('Articles opened', 'খোলা সংবাদ'), value: 41230, icon: 'file' }, { label: B('Returning readers', 'ফিরে আসা পাঠক'), value: B('58%', '৫৮%'), icon: 'users', tone: 'warn' }] },
+          { type: 'bar', span: 6, title: B('Reads per page', 'প্রতি পাতায় পাঠ'), data: [{ label: B('Page 1', 'পাতা ১'), value: 9800 }, { label: B('Page 2', 'পাতা ২'), value: 4300 }, { label: B('Page 3', 'পাতা ৩'), value: 6100 }, { label: B('Page 4', 'পাতা ৪'), value: 2900 }] },
+          { type: 'progress', span: 6, title: B('Top articles', 'শীর্ষ সংবাদ'), items: [
+            { label: B('Cold wave to continue', 'শৈত্যপ্রবাহ চলবে'), value: 5200, max: 5200, right: B('5,200', '৫,২০০') }, { label: B('Title race tightens', 'শিরোপা লড়াই জমে উঠেছে'), value: 3900, max: 5200, right: B('3,900', '৩,৯০০'), tone: 'info' },
+            { label: B('Exports edge up', 'রপ্তানি আয়ে প্রবৃদ্ধি'), value: 2800, max: 5200, right: B('2,800', '২,৮০০') }, { label: B('More tree cover', 'আরও গাছ দরকার'), value: 1700, max: 5200, right: B('1,700', '১,৭০০'), tone: 'warn' }] },
+          { type: 'donut', span: 5, title: B('Readers by device', 'ডিভাইস অনুযায়ী পাঠক'), center: B('readers', 'পাঠক'), data: [{ label: B('Mobile', 'মোবাইল'), value: 11200 }, { label: B('Desktop', 'ডেস্কটপ'), value: 5200 }, { label: B('Tablet', 'ট্যাবলেট'), value: 1840 }] },
+          { type: 'line', span: 7, title: B('Daily reads - last 14 days', 'দৈনিক পাঠ - গত ১৪ দিন'), labels: ['24', '25', '26', '27', '28', '29', '30', '1', '2', '3', '4', '5', '6', '7'], series: [{ name: B('Reads', 'পাঠ'), data: [16900, 17400, 17100, 18200, 18800, 19400, 18100, 17600, 18860, 17980, 20110, 19720, 21390, 18240] }] }] },
+      { id: 'subscribers', icon: 'users', title: B('Subscribers', 'গ্রাহক'), desc: B('Digital subscription plans and renewals.', 'ডিজিটাল সাবস্ক্রিপশন প্ল্যান ও নবায়ন।'),
+        blocks: [
+          { type: 'donut', span: 4, title: B('Plans', 'প্ল্যান'), center: B('subscribers', 'গ্রাহক'), data: [{ label: B('Monthly', 'মাসিক'), value: 1420 }, { label: B('Yearly', 'বার্ষিক'), value: 860 }, { label: B('Institutional', 'প্রাতিষ্ঠানিক'), value: 74 }] },
+          { type: 'table', span: 8, detail: true, title: B('Recent subscribers', 'সাম্প্রতিক গ্রাহক'), cols: [{ key: 'n', label: B('Name', 'নাম') }, { key: 'p', label: B('Plan', 'প্ল্যান') }, { key: 'a', label: B('Paid', 'পরিশোধ'), num: true }, { key: 'e', label: B('Renews', 'নবায়ন') }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+            { n: NA(3), p: B('Yearly', 'বার্ষিক'), a: M(1800), e: B('3 Dec 2027', '৩ ডিসেম্বর ২০২৭'), s: P('Active', 'সক্রিয়', 'ok') }, { n: NA(5), p: B('Monthly', 'মাসিক'), a: M(180), e: B('5 Jan 2027', '৫ জানুয়ারি ২০২৭'), s: P('Active', 'সক্রিয়', 'ok') },
+            { n: NA(8), p: B('Monthly', 'মাসিক'), a: M(180), e: B('9 Dec 2026', '৯ ডিসেম্বর ২০২৬'), s: P('Expiring', 'মেয়াদ শেষ হচ্ছে', 'warn') }, { n: NA(12), p: B('Yearly', 'বার্ষিক'), a: M(1800), e: B('12 Mar 2027', '১২ মার্চ ২০২৭'), s: P('Active', 'সক্রিয়', 'ok') },
+            { n: B('City Library (sample)', 'নগর গ্রন্থাগার (নমুনা)'), p: B('Institutional', 'প্রাতিষ্ঠানিক'), a: M(24000), e: B('1 Jul 2027', '১ জুলাই ২০২৭'), s: P('Active', 'সক্রিয়', 'ok') }, { n: NA(17), p: B('Monthly', 'মাসিক'), a: M(180), e: B('-', '-'), s: P('Lapsed', 'মেয়াদোত্তীর্ণ', 'bad') }] }] },
+      { id: 'ads', icon: 'image', title: B('Ads placement', 'বিজ্ঞাপনের অবস্থান'), desc: B('Reserve slots on each page.', 'প্রতিটি পাতায় জায়গা সংরক্ষণ করুন।'),
+        blocks: [
+          { type: 'custom', span: 4, title: B('Page 1 layout', 'পাতা ১ বিন্যাস'), render: adLayout },
+          { type: 'table', span: 8, title: B('Booked slots', 'বুকিং করা জায়গা'), cols: [{ key: 'sl', label: B('Slot', 'জায়গা') }, { key: 'ad', label: B('Advertiser', 'বিজ্ঞাপনদাতা') }, { key: 'sz', label: B('Size', 'আকার') }, { key: 'rt', label: B('Rate', 'দর'), num: true }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+            { sl: B('Page 1 - top banner', 'পাতা ১ - টপ ব্যানার'), ad: B('Sunrise Homes (sample)', 'সানরাইজ হোমস (নমুনা)'), sz: '728x90', rt: M(45000), s: P('Booked', 'বুক করা', 'ok') },
+            { sl: B('Page 1 - box ad', 'পাতা ১ - বক্স বিজ্ঞাপন'), ad: B('Green Valley Foods (sample)', 'গ্রিন ভ্যালি ফুডস (নমুনা)'), sz: '300x250', rt: M(28000), s: P('Booked', 'বুক করা', 'ok') },
+            { sl: B('Page 1 - footer strip', 'পাতা ১ - ফুটার স্ট্রিপ'), ad: B('-', '-'), sz: '728x90', rt: M(22000), s: P('Available', 'খালি', 'info') },
+            { sl: B('Page 3 - sports banner', 'পাতা ৩ - খেলা ব্যানার'), ad: B('Fit Life Gym (sample)', 'ফিট লাইফ জিম (নমুনা)'), sz: '728x90', rt: M(18000), s: P('Booked', 'বুক করা', 'ok') },
+            { sl: B('Page 4 - classifieds', 'পাতা ৪ - শ্রেণিবদ্ধ'), ad: B('Various', 'বিভিন্ন'), sz: '300x600', rt: M(12000), s: P('Held', 'অপেক্ষমাণ', 'warn') }] }] },
+      { id: 'settings', icon: 'settings', title: B('Settings', 'সেটিংস'), desc: B('Publication and reader options.', 'প্রকাশনা ও পাঠকের বিকল্প।'),
+        blocks: [
+          { type: 'form', span: 7, title: B('Publication', 'প্রকাশনা'), submit: B('Save settings', 'সেটিংস সংরক্ষণ'), fields: [
+            { label: B('Publication name', 'প্রকাশনার নাম'), value: B('Dhaka Daily (sample)', 'ঢাকা ডেইলি (নমুনা)') }, { label: B('Default language', 'ডিফল্ট ভাষা'), type: 'select', value: B('Bangla', 'বাংলা'), options: [B('Bangla', 'বাংলা'), B('English', 'ইংরেজি')] },
+            { label: B('Publish time', 'প্রকাশের সময়'), type: 'text', value: '05:00' }, { label: B('Free pages per day', 'প্রতিদিন বিনামূল্যে পাতা'), type: 'number', value: 1 },
+            { label: B('Allow PDF download for subscribers', 'গ্রাহকদের জন্য পিডিএফ ডাউনলোড চালু'), type: 'toggle', value: true }, { label: B('Show watermark on shared clippings', 'শেয়ার করা ক্লিপিংয়ে ওয়াটারমার্ক'), type: 'toggle', value: true }, { label: B('Email edition alerts', 'ইমেইলে সংস্করণ বিজ্ঞপ্তি'), type: 'toggle', value: false }] },
+          { type: 'table', span: 5, title: B('Team access', 'টিমের অ্যাক্সেস'), filter: false, cols: [{ key: 'n', label: B('Member', 'সদস্য') }, { key: 'r', label: B('Role', 'ভূমিকা') }], rows: [
+            { n: NA(7), r: P('Editor', 'সম্পাদক', 'info') }, { n: NA(0), r: P('Page designer', 'পেজ ডিজাইনার', 'ok') }, { n: NA(14), r: P('Ad manager', 'বিজ্ঞাপন ব্যবস্থাপক', 'warn') }, { n: NA(9), r: P('Analyst', 'বিশ্লেষক', 'mute') }] }] }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

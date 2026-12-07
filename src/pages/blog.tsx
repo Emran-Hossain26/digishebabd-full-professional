@@ -9,14 +9,14 @@ import { formatDate } from "@/lib/format";
 
 export function BlogPage() {
   const posts = useData("posts");
-  usePageMeta("Blog", "Guides, payment tips and product knowledge from DigiSheba BD.");
+  usePageMeta("Blog", "Guides and practical notes on business software, payments and digital licences from Digital Sheba BD.");
   const published = posts.filter((p) => p.published).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
       <div className="text-center">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">DigiSheba Blog</h1>
-        <p className="mt-2 text-muted-foreground">Guides, payment tips and ways to get the most from your software.</p>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Blog</h1>
+        <p className="mt-2 text-muted-foreground">Guides and practical notes on business software, payments and digital licences.</p>
       </div>
 
       {published.length === 0 ? (

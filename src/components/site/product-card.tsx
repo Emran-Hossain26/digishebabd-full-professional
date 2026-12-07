@@ -52,10 +52,6 @@ export function ProductCard({ product, className }: { product: Product; classNam
 
       <Link to={`/product/${product.id}`} className="relative block">
         <ProductArt product={product} className="aspect-[4/3] w-full transition-transform duration-300 group-hover:scale-[1.03]" iconSize="text-5xl" />
-        <div className="absolute left-2.5 top-2.5 z-10 flex flex-col gap-1.5">
-          {discount > 0 && <Badge className="bg-sale text-white hover:bg-sale">-{discount}%</Badge>}
-          {product.deal && <Badge className="bg-star text-deep hover:bg-star">🔥 Deal</Badge>}
-        </div>
         {!product.inStock && (
           <div className="absolute inset-0 z-10 grid place-items-center bg-background/60 backdrop-blur-[2px]">
             <Badge variant="secondary" className="text-sm font-bold">Out of stock</Badge>
@@ -78,6 +74,7 @@ export function ProductCard({ product, className }: { product: Product; classNam
         <div className="mt-auto pt-1.5">
           <PriceTag price={from} old={old} />
           {product.plans.length > 1 && <span className="ml-1 text-[11px] text-muted-foreground">onwards</span>}
+          {discount > 0 && <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-bold text-primary">Save {discount}%</span>}
         </div>
       </CardContent>
 

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Office Management Controller - Demo preview</title>
+<meta name="description" content="Clickable demo of an office intranet and employee portal: notices, directory, help desk, leave, requisitions, pay slips, assets and forms. Sample data only.">
+<link rel="stylesheet" href="./_assets/demo.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="./_assets/demo.js"></script>
+<script>
+(function () {
+  var K = DemoKit, B = K.B, P = K.P, M = K.M, N = K.N, D = K.D, NA = K.NA, ACT = K.ACT, PCT = K.PCT;
+  var S = {
+    appr: P('Approved', 'অনুমোদিত', 'ok'), pend: P('Pending', 'অপেক্ষমাণ', 'warn'), rej: P('Rejected', 'প্রত্যাখ্যাত', 'bad'),
+    open: P('Open', 'খোলা', 'info'), prog: P('In progress', 'চলমান', 'warn'), done: P('Resolved', 'সমাধান', 'ok'),
+    hi: P('High', 'জরুরি', 'bad'), md: P('Medium', 'মাঝারি', 'warn'), lo: P('Low', 'সাধারণ', 'mute')
+  };
+  var approve = ACT([{ label: B('Approve', 'অনুমোদন'), tone: 'ok', result: B('Approved', 'অনুমোদিত'), rtone: 'ok' }, { label: B('Reject', 'বাতিল'), tone: 'bad', result: B('Rejected', 'প্রত্যাখ্যাত'), rtone: 'bad' }]);
+
+  window.DEMO = {
+    brand: B('Office Controller', 'অফিস কন্ট্রোলার'), org: B('Demo Corporation Ltd', 'ডেমো কর্পোরেশন লিমিটেড'), icon: 'layers',
+    user: { name: N(1), role: B('HR Executive', 'এইচআর এক্সিকিউটিভ') },
+    screens: [
+      { id: 'dashboard', icon: 'dashboard', title: B('Dashboard', 'ড্যাশবোর্ড'), desc: B('Your day at a glance: notices, tasks and team availability.', 'আজকের নোটিশ, কাজ ও সহকর্মীদের উপস্থিতি এক নজরে।'),
+        blocks: [
+          { type: 'kpis', items: [
+            { label: B('Pending approvals', 'অপেক্ষমাণ অনুমোদন'), value: 7, icon: 'check', tone: 'warn', delta: B('3 need action today', 'আজ ৩টি জরুরি') },
+            { label: B('Open tickets', 'খোলা টিকেট'), value: 12, icon: 'ticket', tone: 'info', delta: B('-2 since yesterday', 'গতকালের চেয়ে ২টি কম'), trend: 'up' },
+            { label: B('On leave today', 'আজ ছুটিতে'), value: 5, icon: 'calendar', delta: B('of 142 employees', '১৪২ জনের মধ্যে') },
+            { label: B('New notices', 'নতুন নোটিশ'), value: 4, icon: 'bell', delta: B('this week', 'এই সপ্তাহে') }] },
+          { type: 'list', span: 5, title: B('Latest notices', 'সর্বশেষ নোটিশ'), items: [
+            { icon: 'bell', title: B('Office closed for Victory Day', 'বিজয় দিবস উপলক্ষে অফিস বন্ধ'), sub: B('Admin - 14 Dec', 'প্রশাসন - ১৪ ডিসেম্বর') },
+            { icon: 'shield', title: B('Updated information security policy', 'হালনাগাদ তথ্য নিরাপত্তা নীতিমালা'), sub: B('IT - 12 Dec', 'আইটি - ১২ ডিসেম্বর'), tone: 'info' },
+            { icon: 'wallet', title: B('December salary disbursement schedule', 'ডিসেম্বরের বেতন প্রদানের সময়সূচি'), sub: B('Accounts - 10 Dec', 'হিসাব - ১০ ডিসেম্বর') },
+            { icon: 'users', title: B('Annual picnic registration open', 'বার্ষিক বনভোজনে নিবন্ধন চলছে'), sub: B('HR - 8 Dec', 'এইচআর - ৮ ডিসেম্বর'), tone: 'warn' }] },
+          { type: 'table', span: 7, title: B('My tasks', 'আমার কাজ'), filter: false, cols: [
+            { key: 'task', label: B('Task', 'কাজ') }, { key: 'due', label: B('Due', 'শেষ তারিখ') }, { key: 'pr', label: B('Priority', 'অগ্রাধিকার') }, { key: 'pg', label: B('Progress', 'অগ্রগতি') }], rows: [
+            { task: B('Verify new joiner documents', 'নতুন কর্মীদের কাগজপত্র যাচাই'), due: B('Today', 'আজ'), pr: S.hi, pg: PCT(60) },
+            { task: B('Prepare leave summary for Accounts', 'হিসাব বিভাগের জন্য ছুটির সারাংশ'), due: B('9 Dec', '৯ ডিসেম্বর'), pr: S.md, pg: PCT(30, 'warn') },
+            { task: B('Update employee directory', 'কর্মী ডিরেক্টরি হালনাগাদ'), due: B('11 Dec', '১১ ডিসেম্বর'), pr: S.lo, pg: PCT(85) },
+            { task: B('Book training hall for January', 'জানুয়ারির প্রশিক্ষণ হল বুক'), due: B('15 Dec', '১৫ ডিসেম্বর'), pr: S.lo, pg: PCT(10, 'warn') }] },
+          { type: 'table', span: 12, title: B('Who is on leave', 'কারা ছুটিতে আছেন'), filter: false, cols: [
+            { key: 'n', label: B('Employee', 'কর্মী') }, { key: 'd', label: B('Department', 'বিভাগ') }, { key: 't', label: B('Type', 'ধরন') }, { key: 'r', label: B('Returns', 'ফিরবেন') }], rows: [
+            { n: NA(4), d: D(3), t: B('Annual leave', 'বার্ষিক ছুটি'), r: B('10 Dec', '১০ ডিসেম্বর') },
+            { n: NA(7), d: D(0), t: B('Sick leave', 'অসুস্থতাজনিত ছুটি'), r: B('8 Dec', '৮ ডিসেম্বর') },
+            { n: NA(10), d: D(4), t: B('Casual leave', 'নৈমিত্তিক ছুটি'), r: B('8 Dec', '৮ ডিসেম্বর') },
+            { n: NA(13), d: D(6), t: B('Maternity leave', 'মাতৃত্বকালীন ছুটি'), r: B('2 Mar', '২ মার্চ') }] }] },
+      { id: 'notices', icon: 'bell', title: B('Notice board', 'নোটিশ বোর্ড'), desc: B('Company-wide and department announcements.', 'কোম্পানি ও বিভাগভিত্তিক ঘোষণা।'),
+        actions: [{ label: B('Post notice', 'নোটিশ দিন') }],
+        blocks: [{ type: 'table', detail: true, title: B('All notices', 'সকল নোটিশ'), cols: [
+          { key: 'title', label: B('Title', 'শিরোনাম') }, { key: 'dept', label: B('From', 'প্রেরক') }, { key: 'date', label: B('Date', 'তারিখ') }, { key: 'cat', label: B('Category', 'ধরন') }, { key: 'rd', label: B('Read by', 'পড়েছেন') }], rows: [
+          { title: B('Office closed for Victory Day', 'বিজয় দিবস উপলক্ষে অফিস বন্ধ'), dept: D(5), date: B('14 Dec 2026', '১৪ ডিসেম্বর ২০২৬'), cat: P('Holiday', 'ছুটি', 'info'), rd: PCT(78), note: B('All offices remain closed on 16 December. Duty rosters for security staff are on the Forms page.', '১৬ ডিসেম্বর সকল অফিস বন্ধ থাকবে। নিরাপত্তা কর্মীদের ডিউটি রোস্টার ফর্ম পাতায় আছে।') },
+          { title: B('Updated information security policy', 'হালনাগাদ তথ্য নিরাপত্তা নীতিমালা'), dept: D(2), date: B('12 Dec 2026', '১২ ডিসেম্বর ২০২৬'), cat: P('Policy', 'নীতিমালা', 'warn'), rd: PCT(52, 'warn') },
+          { title: B('December salary disbursement schedule', 'ডিসেম্বরের বেতন প্রদানের সময়সূচি'), dept: D(0), date: B('10 Dec 2026', '১০ ডিসেম্বর ২০২৬'), cat: P('Finance', 'অর্থ', 'ok'), rd: PCT(91) },
+          { title: B('Annual picnic registration open', 'বার্ষিক বনভোজনে নিবন্ধন চলছে'), dept: D(1), date: B('8 Dec 2026', '৮ ডিসেম্বর ২০২৬'), cat: P('Event', 'অনুষ্ঠান', 'mute'), rd: PCT(64) },
+          { title: B('New parking rules for the head office', 'প্রধান কার্যালয়ে নতুন পার্কিং নিয়ম'), dept: D(5), date: B('5 Dec 2026', '৫ ডিসেম্বর ২০২৬'), cat: P('Policy', 'নীতিমালা', 'warn'), rd: PCT(88) },
+          { title: B('Fire drill on Thursday at 11 AM', 'বৃহস্পতিবার সকাল ১১টায় অগ্নি মহড়া'), dept: D(5), date: B('3 Dec 2026', '৩ ডিসেম্বর ২০২৬'), cat: P('Safety', 'নিরাপত্তা', 'bad'), rd: PCT(97) },
+          { title: B('Welcome our new colleagues', 'আমাদের নতুন সহকর্মীদের স্বাগতম'), dept: D(1), date: B('1 Dec 2026', '১ ডিসেম্বর ২০২৬'), cat: P('People', 'মানুষ', 'info'), rd: PCT(70) }] }] },
+      { id: 'directory', icon: 'users', title: B('Employee directory', 'কর্মী ডিরেক্টরি'), desc: B('Search by name, department or extension.', 'নাম, বিভাগ বা এক্সটেনশন দিয়ে খুঁজুন।'),
+        blocks: [
+          { type: 'donut', span: 4, title: B('Headcount by department', 'বিভাগ অনুযায়ী জনবল'), center: B('employees', 'কর্মী'), data: [
+            { label: D(3), value: 34 }, { label: D(4), value: 28 }, { label: D(7), value: 31 }, { label: D(0), value: 16 }, { label: D(2), value: 12 }, { label: D(1), value: 9 }, { label: D(6), value: 12 }] },
+          { type: 'table', span: 8, detail: true, title: B('People', 'কর্মীবৃন্দ'), cols: [
+            { key: 'n', label: B('Name', 'নাম') }, { key: 'd', label: B('Department', 'বিভাগ') }, { key: 'r', label: B('Designation', 'পদবি') }, { key: 'x', label: B('Ext.', 'এক্সটে.') }, { key: 'l', label: B('Location', 'অবস্থান') }], rows: [
+            { n: NA(0), d: D(0), r: B('Senior Accountant', 'সিনিয়র হিসাবরক্ষক'), x: 'x201', l: B('Head office', 'প্রধান কার্যালয়') },
+            { n: NA(1), d: D(1), r: B('HR Executive', 'এইচআর এক্সিকিউটিভ'), x: 'x118', l: B('Head office', 'প্রধান কার্যালয়') },
+            { n: NA(2), d: D(2), r: B('Network Engineer', 'নেটওয়ার্ক ইঞ্জিনিয়ার'), x: 'x305', l: B('Head office', 'প্রধান কার্যালয়') },
+            { n: NA(4), d: D(3), r: B('Regional Sales Manager', 'আঞ্চলিক বিক্রয় ব্যবস্থাপক'), x: 'x412', l: B('Chattogram', 'চট্টগ্রাম') },
+            { n: NA(8), d: D(4), r: B('Operations Lead', 'অপারেশনস লিড'), x: 'x230', l: B('Gazipur plant', 'গাজীপুর কারখানা') },
+            { n: NA(9), d: D(6), r: B('Brand Officer', 'ব্র্যান্ড অফিসার'), x: 'x522', l: B('Head office', 'প্রধান কার্যালয়') },
+            { n: NA(14), d: D(7), r: B('Production Supervisor', 'উৎপাদন সুপারভাইজার'), x: 'x260', l: B('Gazipur plant', 'গাজীপুর কারখানা') },
+            { n: NA(15), d: D(5), r: B('Admin Officer', 'প্রশাসন কর্মকর্তা'), x: 'x140', l: B('Head office', 'প্রধান কার্যালয়') }] }] },
+      { id: 'helpdesk', icon: 'ticket', title: B('Help desk', 'হেল্প ডেস্ক'), desc: B('Raise and track internal requests for IT, admin and facilities.', 'আইটি, প্রশাসন ও সুবিধা বিষয়ক অনুরোধ জমা ও অনুসরণ করুন।'),
+        actions: [{ label: B('New ticket', 'নতুন টিকেট') }],
+        blocks: [
+          { type: 'kpis', items: [
+            { label: B('Open', 'খোলা'), value: 12, icon: 'ticket', tone: 'info' }, { label: B('In progress', 'চলমান'), value: 8, icon: 'clock', tone: 'warn' },
+            { label: B('Resolved this week', 'এই সপ্তাহে সমাধান'), value: 31, icon: 'check' }, { label: B('Avg. response', 'গড় সাড়া'), value: B('1.8 h', '১.৮ ঘণ্টা'), icon: 'trending' }] },
+          { type: 'table', detail: true, title: B('Tickets', 'টিকেট'), cols: [
+            { key: 'id', label: B('Ticket', 'টিকেট') }, { key: 'sub', label: B('Subject', 'বিষয়') }, { key: 'by', label: B('Raised by', 'যিনি জমা দিয়েছেন') }, { key: 'cat', label: B('Category', 'বিভাগ') }, { key: 'pr', label: B('Priority', 'অগ্রাধিকার') }, { key: 'st', label: B('Status', 'অবস্থা') }], rows: [
+            { id: { mono: 'HD-2041' }, sub: B('Printer on 3rd floor offline', '৩য় তলার প্রিন্টার বন্ধ'), by: N(3), cat: B('IT', 'আইটি'), pr: S.md, st: S.prog },
+            { id: { mono: 'HD-2040' }, sub: B('Request for ergonomic chair', 'আরামদায়ক চেয়ারের অনুরোধ'), by: N(5), cat: B('Facilities', 'সুবিধা'), pr: S.lo, st: S.open },
+            { id: { mono: 'HD-2038' }, sub: B('Email not syncing on phone', 'ফোনে ইমেইল সিঙ্ক হচ্ছে না'), by: N(8), cat: B('IT', 'আইটি'), pr: S.hi, st: S.prog },
+            { id: { mono: 'HD-2036' }, sub: B('Air-conditioner leaking in meeting room', 'মিটিং রুমের এসি থেকে পানি পড়ছে'), by: N(10), cat: B('Facilities', 'সুবিধা'), pr: S.hi, st: S.open },
+            { id: { mono: 'HD-2033' }, sub: B('Access card replacement', 'অ্যাক্সেস কার্ড পরিবর্তন'), by: N(12), cat: B('Admin', 'প্রশাসন'), pr: S.lo, st: S.done },
+            { id: { mono: 'HD-2031' }, sub: B('VPN password reset', 'ভিপিএন পাসওয়ার্ড রিসেট'), by: N(14), cat: B('IT', 'আইটি'), pr: S.md, st: S.done },
+            { id: { mono: 'HD-2029' }, sub: B('Visitor parking pass for vendor', 'ভেন্ডরের জন্য অতিথি পার্কিং পাস'), by: N(16), cat: B('Admin', 'প্রশাসন'), pr: S.lo, st: S.done }] }] },
+      { id: 'leave', icon: 'calendar', title: B('Leave requests', 'ছুটির আবেদন'), desc: B('Apply for leave and approve your team\'s requests.', 'ছুটির আবেদন করুন এবং টিমের আবেদন অনুমোদন দিন।'),
+        blocks: [
+          { type: 'form', span: 5, title: B('Apply for leave', 'ছুটির আবেদন'), submit: B('Submit request', 'আবেদন জমা দিন'), fields: [
+            { label: B('Leave type', 'ছুটির ধরন'), type: 'select', value: B('Annual leave', 'বার্ষিক ছুটি'), options: [B('Annual leave', 'বার্ষিক ছুটি'), B('Casual leave', 'নৈমিত্তিক ছুটি'), B('Sick leave', 'অসুস্থতাজনিত ছুটি')] },
+            { label: B('Approver', 'অনুমোদনকারী'), type: 'select', value: N(4), options: [N(4), N(0)] },
+            { label: B('From', 'শুরু'), type: 'date', value: '2026-12-20' }, { label: B('To', 'শেষ'), type: 'date', value: '2026-12-22' },
+            { label: B('Reason', 'কারণ'), type: 'textarea', value: B('Family visit to hometown.', 'গ্রামের বাড়িতে পারিবারিক সফর।') }] },
+          { type: 'progress', span: 7, title: B('My leave balance', 'আমার ছুটির জমা'), items: [
+            { label: B('Annual', 'বার্ষিক'), value: 11, max: 20, right: B('11 of 20 days', '২০ দিনের ১১ দিন বাকি') },
+            { label: B('Casual', 'নৈমিত্তিক'), value: 6, max: 10, right: B('6 of 10 days', '১০ দিনের ৬ দিন বাকি'), tone: 'info' },
+            { label: B('Sick', 'অসুস্থতা'), value: 12, max: 14, right: B('12 of 14 days', '১৪ দিনের ১২ দিন বাকি'), tone: 'warn' }] },
+          { type: 'table', span: 12, title: B('Team requests awaiting approval', 'অনুমোদনের অপেক্ষায় টিমের আবেদন'), cols: [
+            { key: 'n', label: B('Employee', 'কর্মী') }, { key: 't', label: B('Type', 'ধরন') }, { key: 'f', label: B('Dates', 'তারিখ') }, { key: 'd', label: B('Days', 'দিন'), num: true }, { key: 's', label: B('Status', 'অবস্থা') }], rows: [
+            { n: NA(2), t: B('Casual leave', 'নৈমিত্তিক ছুটি'), f: B('10-11 Dec', '১০-১১ ডিসেম্বর'), d: 2, s: approve },
+            { n: NA(6), t: B('Annual leave', 'বার্ষিক ছুটি'), f: B('21-28 Dec', '২১-২৮ ডিসেম্বর'), d: 8, s: approve },
+            { n: NA(11), t: B('Sick leave', 'অসুস্থতাজনিত ছুটি'), f: B('9 Dec', '৯ ডিসেম্বর'), d: 1, s: S.appr },
+            { n: NA(16), t: B('Annual leave', 'বার্ষিক ছুটি'), f: B('4-6 Jan', '৪-৬ জানুয়ারি'), d: 3, s: approve },
+            { n: NA(18), t: B('Casual leave', 'নৈমিত্তিক ছুটি'), f: B('7 Dec', '৭ ডিসেম্বর'), d: 1, s: S.rej }] }] },
+      { id: 'requisitions', icon: 'clipboard', title: B('Requisitions', 'রিকুইজিশন'), desc: B('Purchase and stationery requests with a multi-level approval chain.', 'বহুধাপ অনুমোদনসহ ক্রয় ও স্টেশনারি অনুরোধ।'),
+        blocks: [
+          { type: 'table', span: 8, detail: true, title: B('My requisitions', 'আমার রিকুইজিশন'), cols: [
+            { key: 'id', label: B('No.', 'নং') }, { key: 'it', label: B('Item', 'পণ্য') }, { key: 'q', label: B('Qty', 'পরিমাণ'), num: true }, { key: 'a', label: B('Amount', 'টাকা'), num: true }, { key: 's', label: B('Stage', 'ধাপ') }], rows: [
+            { id: { mono: 'REQ-0518' }, it: B('A4 paper reams', 'এ৪ কাগজের রিম'), q: 40, a: M(18400), s: P('Manager approved', 'ব্যবস্থাপক অনুমোদিত', 'info') },
+            { id: { mono: 'REQ-0517' }, it: B('Whiteboard markers', 'হোয়াইটবোর্ড মার্কার'), q: 60, a: M(4200), s: S.appr },
+            { id: { mono: 'REQ-0514' }, it: B('Ergonomic chairs', 'আরামদায়ক চেয়ার'), q: 6, a: M(72000), s: P('Awaiting finance', 'হিসাবের অপেক্ষায়', 'warn') },
+            { id: { mono: 'REQ-0510' }, it: B('Extension cords', 'এক্সটেনশন কর্ড'), q: 15, a: M(9750), s: S.appr },
+            { id: { mono: 'REQ-0507' }, it: B('Pantry supplies', 'প্যান্ট্রি সামগ্রী'), q: 1, a: M(12600), s: S.rej },
+            { id: { mono: 'REQ-0503' }, it: B('Laptop bags', 'ল্যাপটপ ব্যাগ'), q: 10, a: M(23000), s: S.pend }] },
+          { type: 'timeline', span: 4, title: B('Approval chain - REQ-0514', 'অনুমোদন ধাপ - REQ-0514'), items: [
+            { title: B('Submitted by Sadia Islam', 'জমা দিয়েছেন সাদিয়া ইসলাম'), sub: B('3 Dec, 10:20', '৩ ডিসেম্বর, ১০:২০'), state: 'done' },
+            { title: B('Line manager - Kamal Hossain', 'লাইন ম্যানেজার - কামাল হোসেন'), sub: B('Approved 4 Dec', 'অনুমোদিত ৪ ডিসেম্বর'), state: 'done' },
+            { title: B('Admin head', 'প্রশাসন প্রধান'), sub: B('Approved 5 Dec', 'অনুমোদিত ৫ ডিসেম্বর'), state: 'done' },
+            { title: B('Finance - Mizanur Rahman', 'হিসাব - মিজানুর রহমান'), sub: B('Waiting since 5 Dec', '৫ ডিসেম্বর থেকে অপেক্ষমাণ'), state: 'active' },
+            { title: B('Purchase order issued', 'ক্রয় আদেশ ইস্যু'), sub: B('Not started', 'শুরু হয়নি'), state: 'todo' }] }] },
+      { id: 'payslip', icon: 'wallet', title: B('Pay slips', 'পে স্লিপ'), desc: B('View and download your monthly pay slips.', 'মাসিক পে স্লিপ দেখুন ও ডাউনলোড করুন।'),
+        actions: [{ label: B('Download PDF', 'পিডিএফ ডাউনলোড') }],
+        blocks: [
+          { type: 'table', span: 7, title: B('Pay slip - November 2026', 'পে স্লিপ - নভেম্বর ২০২৬'), filter: false, cols: [
+            { key: 'i', label: B('Component', 'খাত') }, { key: 'e', label: B('Earnings', 'প্রাপ্য'), num: true }, { key: 'd', label: B('Deductions', 'কর্তন'), num: true }], rows: [
+            { i: B('Basic salary', 'মূল বেতন'), e: M(42000), d: null }, { i: B('House rent', 'বাড়ি ভাড়া'), e: M(21000), d: null },
+            { i: B('Medical allowance', 'চিকিৎসা ভাতা'), e: M(5000), d: null }, { i: B('Conveyance', 'যাতায়াত ভাতা'), e: M(4000), d: null },
+            { i: B('Provident fund', 'ভবিষ্যৎ তহবিল'), e: null, d: M(4200) }, { i: B('Income tax', 'আয়কর'), e: null, d: M(2800) },
+            { i: B('Net pay', 'নিট বেতন'), e: M(65000), d: M(7000) }] },
+          { type: 'bar', span: 5, title: B('Net pay - last 6 months', 'নিট বেতন - গত ৬ মাস'), money: true, data: [
+            { label: B('Jun', 'জুন'), value: 62000 }, { label: B('Jul', 'জুলাই'), value: 62000 }, { label: B('Aug', 'আগস্ট'), value: 63500 }, { label: B('Sep', 'সেপ্টে'), value: 63500 }, { label: B('Oct', 'অক্টো'), value: 65000 }, { label: B('Nov', 'নভে'), value: 65000 }] }] },
+      { id: 'assets', icon: 'laptop', title: B('My assets', 'আমার সম্পদ'), desc: B('Company items assigned to you.', 'আপনার নামে বরাদ্দকৃত কোম্পানির সামগ্রী।'),
+        blocks: [{ type: 'table', detail: true, title: B('Assigned items', 'বরাদ্দকৃত সামগ্রী'), cols: [
+          { key: 'tag', label: B('Asset tag', 'অ্যাসেট ট্যাগ') }, { key: 'it', label: B('Item', 'সামগ্রী') }, { key: 'sn', label: B('Serial', 'সিরিয়াল') }, { key: 'dt', label: B('Issued', 'প্রদান') }, { key: 'c', label: B('Condition', 'অবস্থা') }], rows: [
+          { tag: { mono: 'DC-LT-0142' }, it: B('Laptop - 14 inch', 'ল্যাপটপ - ১৪ ইঞ্চি'), sn: 'SN48210955', dt: B('12 Feb 2025', '১২ ফেব্রুয়ারি ২০২৫'), c: P('Good', 'ভালো', 'ok') },
+          { tag: { mono: 'DC-MN-0377' }, it: B('Monitor - 24 inch', 'মনিটর - ২৪ ইঞ্চি'), sn: 'SN77193020', dt: B('12 Feb 2025', '১২ ফেব্রুয়ারি ২০২৫'), c: P('Good', 'ভালো', 'ok') },
+          { tag: { mono: 'DC-PH-0089' }, it: B('Desk phone', 'ডেস্ক ফোন'), sn: 'SN30045511', dt: B('3 Mar 2024', '৩ মার্চ ২০২৪'), c: P('Fair', 'মোটামুটি', 'warn') },
+          { tag: { mono: 'DC-AC-0620' }, it: B('Access card', 'অ্যাক্সেস কার্ড'), sn: 'SN-AC-5521', dt: B('1 Jan 2026', '১ জানুয়ারি ২০২৬'), c: P('Good', 'ভালো', 'ok') },
+          { tag: { mono: 'DC-SM-0045' }, it: B('Mobile SIM (corporate)', 'মোবাইল সিম (কর্পোরেট)'), sn: '017-XXXXXX45', dt: B('9 Jun 2025', '৯ জুন ২০২৫'), c: P('Active', 'সক্রিয়', 'ok') }] }] },
+      { id: 'forms', icon: 'download', title: B('Forms & downloads', 'ফর্ম ও ডাউনলোড'), desc: B('Policies, templates and standard forms.', 'নীতিমালা, টেমপ্লেট ও আদর্শ ফর্ম।'),
+        blocks: [
+          { type: 'list', span: 6, title: B('HR forms', 'এইচআর ফর্ম'), items: [
+            { icon: 'file', title: B('Leave application form', 'ছুটির আবেদন ফর্ম'), sub: B('PDF - 120 KB', 'পিডিএফ - ১২০ কেবি'), right: B('Updated Nov 2026', 'হালনাগাদ নভেম্বর ২০২৬') },
+            { icon: 'file', title: B('Employee information update', 'কর্মীর তথ্য হালনাগাদ'), sub: B('DOCX - 64 KB', 'ডক্স - ৬৪ কেবি'), right: B('Updated Aug 2026', 'হালনাগাদ আগস্ট ২০২৬') },
+            { icon: 'file', title: B('Resignation clearance form', 'পদত্যাগ ছাড়পত্র ফর্ম'), sub: B('PDF - 98 KB', 'পিডিএফ - ৯৮ কেবি'), right: B('Updated Jan 2026', 'হালনাগাদ জানুয়ারি ২০২৬') }] },
+          { type: 'list', span: 6, title: B('Finance and admin', 'অর্থ ও প্রশাসন'), items: [
+            { icon: 'file', tone: 'info', title: B('Expense reimbursement claim', 'খরচ ফেরত দাবি ফর্ম'), sub: B('XLSX - 48 KB', 'এক্সেল - ৪৮ কেবি'), right: B('Updated Oct 2026', 'হালনাগাদ অক্টোবর ২০২৬') },
+            { icon: 'file', tone: 'info', title: B('Vehicle request form', 'যানবাহন অনুরোধ ফর্ম'), sub: B('PDF - 80 KB', 'পিডিএফ - ৮০ কেবি'), right: B('Updated Jul 2026', 'হালনাগাদ জুলাই ২০২৬') },
+            { icon: 'book', tone: 'warn', title: B('Employee handbook 2026', 'কর্মী নির্দেশিকা ২০২৬'), sub: B('PDF - 2.4 MB', 'পিডিএফ - ২.৪ এমবি'), right: B('Updated Jan 2026', 'হালনাগাদ জানুয়ারি ২০২৬') }] }] }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

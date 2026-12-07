@@ -17,6 +17,7 @@ import {
   UserRound,
   Zap,
   DollarSign,
+  Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,10 +39,13 @@ import { useFmt } from "@/context/currency";
 import { useSettings } from "@/data/store";
 import { ROLE_LABEL } from "@/context/auth";
 import { cn } from "@/lib/utils";
+import { stripEmoji } from "@/lib/text";
+import { useBi } from "@/lib/bi";
 
 const NAV = [
   { to: "/", label: "Home" },
-  { to: "/shop", label: "Shop" },
+  { to: "/software", label: "Software" },
+  { to: "/shop", label: "Digital Shop" },
   { to: "/track-order", label: "Track Order" },
   { to: "/blog", label: "Blog" },
   { to: "/contact", label: "Contact" },
@@ -57,6 +61,7 @@ export function Header() {
   const { lang, setLang, t } = useT();
   const { inUsd, toggle: toggleUsd } = useFmt();
   const navigate = useNavigate();
+  const { tr } = useBi();
   const [q, setQ] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [installEvt, setInstallEvt] = useState<InstallPromptEvent | null>(null);
@@ -80,7 +85,7 @@ export function Header() {
     <>
       {settings.announcement.enabled && settings.announcement.text && (
         <div className="bg-deep px-4 py-2 text-center text-xs font-medium text-deep-foreground">
-          {settings.announcement.text}
+          {stripEmoji(settings.announcement.text)}
         </div>
       )}
 
@@ -106,7 +111,7 @@ export function Header() {
                 end={n.to === "/"}
                 className={({ isActive }) =>
                   cn(
-                    "rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground",
+                    "whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground xl:px-3",
                     isActive && "bg-accent text-accent-foreground",
                   )
                 }
@@ -117,7 +122,7 @@ export function Header() {
           </nav>
 
           {/* Search */}
-          <form onSubmit={submitSearch} className="relative ml-auto hidden w-52 md:block lg:w-64">
+          <form onSubmit={submitSearch} className="relative ml-auto hidden w-40 2xl:block 2xl:w-56">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={q}
@@ -128,7 +133,7 @@ export function Header() {
             />
           </form>
 
-          <div className="ml-auto flex items-center gap-1 md:ml-2">
+          <div className="ml-auto flex items-center gap-1 2xl:ml-2">
             {installEvt && (
               <Button
                 variant="ghost"
@@ -139,7 +144,7 @@ export function Header() {
                   setInstallEvt(null);
                 }}
               >
-                ⬇ {t("Install")}
+                <Download className="h-4 w-4" /> {t("Install")}
               </Button>
             )}
 
@@ -193,6 +198,10 @@ export function Header() {
               )}
             </Button>
 
+            <Button asChild size="sm" className="ml-1 hidden rounded-full px-4 md:inline-flex">
+              <Link to="/demo">{tr("Book a Demo", "ডেমো বুক করুন")}</Link>
+            </Button>
+
             {/* Account */}
             {user ? (
               <DropdownMenu>
@@ -212,7 +221,7 @@ export function Header() {
                       <p className="mt-1 text-xs font-bold text-primary">Wallet: ৳{user.balance.toLocaleString("en-US")}</p>
                     )}
                     {settings.loyalty.enabled && user.points !== undefined && user.points > 0 && (
-                      <p className="text-xs font-semibold text-star">★ {user.points.toLocaleString("en-US")} {t("Points")}</p>
+                      <p className="text-xs font-semibold text-primary">{t("Points")}: {user.points.toLocaleString("en-US")}</p>
                     )}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
@@ -273,6 +282,7 @@ export function Header() {
                   ))}
                 </nav>
                 <div className="mt-auto flex flex-col gap-2 border-t pt-4">
+                  <Button asChild><Link to="/demo" onClick={() => setMobileOpen(false)}>{tr("Book a Demo", "ডেমো বুক করুন")}</Link></Button>
                   {user ? (
                     <>
                       <Button asChild variant="outline"><Link to="/account" onClick={() => setMobileOpen(false)}>{t("My Account")}</Link></Button>

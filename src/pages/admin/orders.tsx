@@ -120,7 +120,7 @@ export function OrdersAdmin() {
       updatedAt: new Date().toISOString(),
     });
     await db.logActivity(user?.email ?? "system", `Payment confirmed for ${updated.code}`);
-    toast.success(`Payment confirmed for ${updated.code}${updated.items.some((i) => i.deliveryKey) ? " — keys auto-delivered from pool 🎉" : ""}`);
+    toast.success(`Payment confirmed for ${updated.code}${updated.items.some((i) => i.deliveryKey) ? " — keys auto-delivered from pool" : ""}`);
   };
 
   const markDelivered = async (o: Order) => {

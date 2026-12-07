@@ -6,6 +6,8 @@ export type Lang = "en" | "bn";
 export const BN: Record<string, string> = {
   // Header / chrome
   Home: "হোম",
+  Software: "সফটওয়্যার",
+  "Digital Shop": "ডিজিটাল শপ",
   Shop: "শপ",
   "Track Order": "অর্ডার ট্র্যাক",
   Blog: "ব্লগ",
@@ -136,6 +138,7 @@ export const BN: Record<string, string> = {
   Back: "পেছনে",
   Summary: "সামারি",
   Discount: "ছাড়",
+  Save: "সাশ্রয়",
   "Apply coupon": "কুপন প্রয়োগ",
   "Coupon code": "কুপন কোড",
   Apply: "প্রয়োগ",
@@ -160,7 +163,7 @@ export const BN: Record<string, string> = {
   Invoice: "ইনভয়েস",
   Method: "মাধ্যম",
   "Payment status": "পেমেন্ট স্ট্যাটাস",
-  "Paid ✓": "পরিশোধিত ✓",
+  "Paid": "পরিশোধিত",
   "Awaiting verification": "ভেরিফিকেশন অপেক্ষায়",
   "Enter your full order code": "আপনার অর্ডার কোড লিখুন",
   Track: "ট্র্যাক",

@@ -1,4 +1,4 @@
-// ProductArt — image when available, otherwise branded gradient art.
+// ProductArt — image when available, otherwise a restrained brand tile.
 // Reused by product cards, mini-cart thumbs, admin tables and the gallery.
 
 import { cn } from "@/lib/utils";
@@ -15,7 +15,6 @@ export function ProductArt({
   iconSize?: string;
   showName?: boolean;
 }) {
-  const gradient = product.gradient ?? "from-primary to-deep";
   if (product.images && product.images.length > 0) {
     return (
       <div className={cn("relative overflow-hidden", className)}>
@@ -32,14 +31,20 @@ export function ProductArt({
     );
   }
   return (
-    <div className={cn("relative flex items-center justify-center overflow-hidden bg-gradient-to-br", gradient, className)}>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(255,255,255,0.25),transparent_55%)]" />
-      <div className="relative z-10 flex flex-col items-center gap-1 p-3 text-center">
-        <span className={cn("font-extrabold leading-none text-white drop-shadow-sm", iconSize)}>
+    <div
+      className={cn("relative flex items-center justify-center overflow-hidden bg-deep", className)}
+      style={{
+        backgroundImage:
+          "radial-gradient(circle at 80% 15%, color-mix(in oklab, var(--primary) 28%, transparent), transparent 55%), radial-gradient(color-mix(in oklab, white 7%, transparent) 1px, transparent 1px)",
+        backgroundSize: "auto, 14px 14px",
+      }}
+    >
+      <div className="relative z-10 flex flex-col items-center gap-2 p-3 text-center">
+        <span className={cn("grid place-items-center rounded-2xl border border-white/15 bg-white/10 px-5 py-3 font-extrabold leading-none text-white backdrop-blur-sm", iconSize)}>
           {product.brand.slice(0, 1).toUpperCase()}
         </span>
         {showName && (
-          <span className="line-clamp-2 max-w-full text-[11px] font-semibold text-white/90">{product.brand} · {product.name}</span>
+          <span className="line-clamp-1 max-w-full text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">{product.brand}</span>
         )}
       </div>
     </div>
