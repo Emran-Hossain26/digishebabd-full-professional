@@ -104,7 +104,13 @@ export function Footer() {
 
       <div className="border-t border-deep-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-deep-muted">
-          <p>© {new Date().getFullYear()} {s.siteName}. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {s.siteName}. All rights reserved.
+            {" "}
+            <a href="https://emranhossain-it.vercel.app/" target="_blank" rel="noopener noreferrer" className="font-semibold underline-offset-4 hover:underline">
+              {tr("Founder: Md. Emran Hossain", "প্রতিষ্ঠাতা: মো. ইমরান হোসেন")}
+            </a>
+          </p>
           <p>{tr("Dhaka, Bangladesh", "ঢাকা, বাংলাদেশ")}</p>
         </div>
       </div>

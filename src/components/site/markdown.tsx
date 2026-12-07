@@ -4,9 +4,19 @@
 import { cn } from "@/lib/utils";
 
 function inline(text: string, keyBase: string): React.ReactNode[] {
-  // **bold** segments
-  const parts = text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
+  // [label](https://link) and **bold** segments. Only http(s) links are turned into anchors.
+  const parts = text.split(/(\[[^\]]+\]\(https?:\/\/[^)\s]+\)|\*\*[^*]+\*\*)/g).filter(Boolean);
   return parts.map((part, i) => {
+    const link = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/.exec(part);
+    if (link) {
+      const raw = link[1] ?? "";
+      const label = raw.startsWith("**") && raw.endsWith("**") ? raw.slice(2, -2) : raw;
+      return (
+        <a key={`${keyBase}-${i}`} href={link[2] ?? "#"} target="_blank" rel="noopener noreferrer" className="font-bold text-primary underline-offset-4 hover:underline">
+          {label}
+        </a>
+      );
+    }
     if (part.startsWith("**") && part.endsWith("**"))
       return <strong key={`${keyBase}-${i}`} className="font-bold text-foreground">{part.slice(2, -2)}</strong>;
     return <span key={`${keyBase}-${i}`}>{part}</span>;
