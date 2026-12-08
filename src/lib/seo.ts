@@ -15,6 +15,9 @@ export function absoluteUrl(path: string): string {
   return `${origin}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/** File name of a page's generated share image (built by scripts/prerender.mjs). */
+export const ogName = (p: string) => (p === "/" ? "home" : p.replace(/^\/+|\/+$/g, "").replace(/[^a-z0-9]+/gi, "-").toLowerCase());
+
 function setMeta(attr: "name" | "property", key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
   if (!el) {
@@ -59,7 +62,7 @@ export function usePageMeta(title?: string, description?: string, image?: string
     setMeta("property", "og:title", full);
     if (desc) setMeta("property", "og:description", desc);
     setMeta("property", "og:url", url);
-    const ogImg = image ?? (settings.seo.ogImage || "/og-image.png");
+    const ogImg = image ?? (options.noindex ? settings.seo.ogImage || "/og-image.png" : `/og/${ogName(path)}.png`);
     if (ogImg) {
       setMeta("property", "og:image", ogImg.startsWith("http") ? ogImg : absoluteUrl(ogImg));
       setMeta("name", "twitter:card", "summary_large_image");

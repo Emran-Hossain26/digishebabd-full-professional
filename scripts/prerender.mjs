@@ -15,6 +15,7 @@
 // Set VITE_SITE_URL (for example https://digitalsheba.com) before building.
 
 import { build } from "esbuild";
+import { Resvg } from "@resvg/resvg-js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -470,6 +471,41 @@ ${(x.faqs || []).map((f) => `<h3>${esc(f.q.en)}</h3><p>${esc(f.a.en)}</p>`).join
   return pages.filter((pg) => (seen.has(pg.path) ? false : (seen.add(pg.path), true)));
 }
 
+// ── Open Graph images ──────────────────────────────────────────────────────
+// One 1200x630 PNG per page, written to dist/og/. Keep ogName in sync with src/lib/seo.ts.
+const ogName = (p) => (p === "/" ? "home" : p.replace(/^\/+|\/+$/g, "").replace(/[^a-z0-9]+/gi, "-").toLowerCase());
+const FONT = path.join(root, "scripts", "fonts", "PlusJakartaSans.ttf");
+function wrap(text, max, lines) {
+  const words = String(text).split(/\s+/);
+  const out = [];
+  let cur = "";
+  for (const w of words) {
+    if ((cur + " " + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + " " + w).trim();
+  }
+  if (cur) out.push(cur);
+  if (out.length > lines) { out.length = lines; out[lines - 1] = out[lines - 1].replace(/\s*\S*$/, "") + "…"; }
+  return out;
+}
+const kickerOf = (p) =>
+  p.startsWith("/services") ? "IT SERVICES" : p.startsWith("/software") ? "BUSINESS SOFTWARE" : p.startsWith("/shop") || p.startsWith("/product") ? "DIGITAL SHOP" : p.startsWith("/blog") ? "BLOG" : "DIGITAL SHEBA BD";
+function ogPng(title, kicker, siteName) {
+  const size = title.length > 52 ? 54 : title.length > 34 ? 62 : 72;
+  const lines = wrap(title, size > 60 ? 24 : 30, 3);
+  const y0 = 300 - ((lines.length - 1) * size * 1.2) / 2;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><radialGradient id="g" cx="80%" cy="50%" r="70%"><stop offset="0" stop-color="#1B9E4F" stop-opacity="0.55"/><stop offset="1" stop-color="#0b1f15" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="630" fill="#0b1f15"/><rect width="1200" height="630" fill="url(#g)"/>
+<rect x="70" y="70" width="64" height="64" rx="16" fill="#1B9E4F"/>
+<path d="M107 84 L90 108 H104 L98 124 L118 98 H104 Z" fill="#fff"/>
+<text x="152" y="115" font-family="Plus Jakarta Sans" font-size="34" font-weight="800" fill="#fff" stroke="#fff" stroke-width="1">${esc(siteName)}</text>
+<text x="70" y="${y0 - size - 10}" font-family="Plus Jakarta Sans" font-size="26" font-weight="700" letter-spacing="4" fill="#4ade80" stroke="#4ade80" stroke-width="0.8">${esc(kicker)}</text>
+${lines.map((l, i) => `<text x="70" y="${y0 + i * size * 1.2}" font-family="Plus Jakarta Sans" font-size="${size}" font-weight="800" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round">${esc(l)}</text>`).join("")}
+<text x="70" y="570" font-family="Plus Jakarta Sans" font-size="28" font-weight="600" fill="#a7c4b3">${esc(new URL(SITE).host)}</text>
+<rect x="0" y="618" width="1200" height="12" fill="#1B9E4F"/>
+</svg>`;
+  return new Resvg(svg, { font: { fontFiles: [FONT], loadSystemFonts: false, defaultFontFamily: "Plus Jakarta Sans" } }).render().asPng();
+}
+
 // ── run ────────────────────────────────────────────────────────────────────
 async function main() {
   if (!fs.existsSync(path.join(dist, "index.html"))) throw new Error("dist/index.html not found. Run `vite build` first.");
@@ -479,8 +515,11 @@ async function main() {
   const ogImage = cat.settings.seo?.ogImage || "/og-image.png";
   const pages = buildPages(cat);
 
+  fs.mkdirSync(path.join(dist, "og"), { recursive: true });
   for (const pg of pages) {
-    let html = applyHead(template, pg, siteName, ogImage);
+    const name = ogName(pg.path);
+    fs.writeFileSync(path.join(dist, "og", `${name}.png`), ogPng(pg.title || cat.settings.tagline || "Business software and digital products", kickerOf(pg.path), siteName));
+    let html = applyHead(template, pg, siteName, pg.image || `/og/${name}.png`);
     html = html.replace(/<div id="root">[\s\S]*?<\/div><\/div>/, `<div id="root">${shell(pg.main, cat)}</div>`);
     const dir = pg.path === "/" ? dist : path.join(dist, ...pg.path.split("/").filter(Boolean));
     fs.mkdirSync(dir, { recursive: true });
