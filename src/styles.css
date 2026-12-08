@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -91,11 +91,36 @@
 
 @layer base {
   * { border-color: var(--color-border); }
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: 4.5rem; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    overflow-x: hidden;
   }
+  /* Bangla needs a little more line height to avoid clipped matras. */
+  :lang(bn) { line-height: 1.7; }
+  img, svg, video { max-width: 100%; }
+  /* 16px fields stop iOS from zooming the page when a field is focused. */
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 16px; }
+  }
+  /* Comfortable touch targets on phones. */
+  @media (pointer: coarse) {
+    button, [role="button"], a[class*="inline-flex"], select { min-height: 40px; }
+  }
+}
+
+/* Horizontal chip rows scroll like an app, without a visible scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Room for the bottom tab bar on phones. */
+@utility app-pad {
+  padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  @media (min-width: 1024px) { padding-bottom: 0; }
 }
 
 /* ── Admin-selectable accent palettes (Site Settings → Appearance) ── */

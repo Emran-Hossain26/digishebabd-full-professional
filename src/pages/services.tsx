@@ -11,6 +11,7 @@ import { useData } from "@/data/store";
 import { useBi } from "@/lib/bi";
 import { absoluteUrl, breadcrumbLd, useJsonLd, usePageMeta } from "@/lib/seo";
 import { groupServices, serviceUrl, sortServices } from "@/lib/services";
+import { serviceCategoryUrl } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 
 export function ServicesPage() {
@@ -82,13 +83,13 @@ export function ServicesPage() {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-10">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="relative w-full sm:w-72">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <label htmlFor="svc-search" className="sr-only">{tr("Search services", "সেবা খুঁজুন")}</label>
             <Input id="svc-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search services", "সেবা খুঁজুন")} className="pl-9" />
           </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr("Filter by area", "বিভাগ অনুযায়ী ফিল্টার")}>
+          <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={tr("Filter by area", "বিভাগ অনুযায়ী ফিল্টার")}>
             {[{ en: "", bn: "" }, ...groups].map((c) => (
               <button
                 key={c.en || "all"}
@@ -96,7 +97,7 @@ export function ServicesPage() {
                 aria-pressed={grp === c.en}
                 onClick={() => setGroup(c.en)}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-xs font-bold transition",
+                  "shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold transition",
                   grp === c.en ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:border-primary/50",
                 )}
               >
@@ -117,7 +118,10 @@ export function ServicesPage() {
         ) : (
           grouped.map((g) => (
             <section key={g.group.en} className="mt-10" aria-labelledby={`g-${g.group.en.replace(/\W+/g, "-")}`}>
-              <h2 id={`g-${g.group.en.replace(/\W+/g, "-")}`} className="mb-4 text-xl font-extrabold tracking-tight">{pick(g.group)}</h2>
+              <div className="mb-4 flex items-baseline justify-between gap-3">
+                <h2 id={`g-${g.group.en.replace(/\W+/g, "-")}`} className="text-xl font-extrabold tracking-tight">{pick(g.group)}</h2>
+                <Link to={serviceCategoryUrl(g.group.en)} className="shrink-0 text-xs font-semibold text-primary hover:underline">{tr("View all", "সব দেখুন")}</Link>
+              </div>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {g.items.map((s) => <ServiceCard key={s.id} service={s} />)}
               </div>

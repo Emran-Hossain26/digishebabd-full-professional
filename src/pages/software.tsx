@@ -11,6 +11,7 @@ import { useData } from "@/data/store";
 import { useBi } from "@/lib/bi";
 import { absoluteUrl, breadcrumbLd, useJsonLd, usePageMeta } from "@/lib/seo";
 import { softwareUrl, sortSoftware } from "@/lib/software";
+import { softwareCategoryUrl } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 
 export function SoftwarePage() {
@@ -89,13 +90,13 @@ export function SoftwarePage() {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-10">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="relative w-full sm:w-72">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <label htmlFor="sw-search" className="sr-only">{tr("Search software", "সফটওয়্যার খুঁজুন")}</label>
             <Input id="sw-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search software or module", "সফটওয়্যার বা মডিউল খুঁজুন")} className="pl-9" />
           </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr("Filter by category", "ক্যাটাগরি অনুযায়ী ফিল্টার")}>
+          <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={tr("Filter by category", "ক্যাটাগরি অনুযায়ী ফিল্টার")}>
             {[{ en: "", bn: "" }, ...categories].map((c) => (
               <button
                 key={c.en || "all"}
@@ -103,7 +104,7 @@ export function SoftwarePage() {
                 aria-pressed={cat === c.en}
                 onClick={() => setCat(c.en)}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-xs font-bold transition",
+                  "shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold transition",
                   cat === c.en ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:border-primary/50",
                 )}
               >
@@ -112,6 +113,12 @@ export function SoftwarePage() {
             ))}
           </div>
         </div>
+
+        {cat && (
+          <p className="mt-4 text-sm">
+            <Link to={softwareCategoryUrl(cat)} className="font-semibold text-primary hover:underline">{tr("Open the full category page", "পুরো ক্যাটাগরি পেজ দেখুন")}</Link>
+          </p>
+        )}
 
         {list.length === 0 ? (
           <EmptyState

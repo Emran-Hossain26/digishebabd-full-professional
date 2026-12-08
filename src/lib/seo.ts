@@ -59,7 +59,7 @@ export function usePageMeta(title?: string, description?: string, image?: string
     setMeta("property", "og:title", full);
     if (desc) setMeta("property", "og:description", desc);
     setMeta("property", "og:url", url);
-    const ogImg = image ?? settings.seo.ogImage;
+    const ogImg = image ?? (settings.seo.ogImage || "/og-image.png");
     if (ogImg) {
       setMeta("property", "og:image", ogImg.startsWith("http") ? ogImg : absoluteUrl(ogImg));
       setMeta("name", "twitter:card", "summary_large_image");

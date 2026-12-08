@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { LayoutGrid, List, PackageSearch, Search } from "lucide-react";
+import { LayoutGrid, List, PackageSearch, Search, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
@@ -23,6 +23,7 @@ import { ProductCard, ProductRow } from "@/components/site/product-card";
 import { EmptyState } from "@/components/site/bits";
 import { useData } from "@/data/store";
 import { usePageMeta } from "@/lib/seo";
+import { shopCategoryUrl } from "@/lib/slug";
 import { minPrice, tk } from "@/lib/format";
 import type { SortKey } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
@@ -50,6 +51,7 @@ export function Shop() {
   const [inStockOnly, setInStockOnly] = useState(false);
   const [view, setView] = useState<"grid" | "list">("grid");
   const [page, setPage] = useState(1);
+  const [showFilters, setShowFilters] = useState(false);
 
   const priceCeiling = useMemo(
     () => Math.max(1000, ...products.map((p) => minPrice(p.plans))),
@@ -57,7 +59,12 @@ export function Shop() {
   );
   const [maxPrice, setMaxPrice] = useState<number>(priceCeiling);
 
-  usePageMeta(initialCat ? `${initialCat}` : "Shop", "Browse genuine software licenses and subscriptions.");
+  usePageMeta(
+    "Digital shop: genuine licences and subscriptions",
+    "Windows, Office, Adobe, Canva, Netflix, ChatGPT Plus and more. Pay with bKash, Nagad, Rocket or card.",
+    undefined,
+    { path: initialCat ? shopCategoryUrl(initialCat) : "/shop" },
+  );
 
   const filtered = useMemo(() => {
     const needle = q.toLowerCase().trim();
@@ -91,8 +98,8 @@ export function Shop() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <div className="mb-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
+      <div className="mb-4 sm:mb-6">
         <h1 className="text-3xl font-extrabold tracking-tight">{initialCat || "Shop"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {filtered.length} product{filtered.length === 1 ? "" : "s"} found{q ? ` for “${q}”` : ""}
@@ -101,7 +108,7 @@ export function Shop() {
 
       <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
         {/* ── Filters ── */}
-        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:space-y-6 lg:self-start">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -112,7 +119,34 @@ export function Shop() {
             />
           </div>
 
-          <div>
+          {/* Phones: swipeable category chips plus a Filters toggle */}
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-xs font-bold"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" /> Filters
+            </button>
+            {[...categories].sort((a, b) => a.order - b.order).map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={cats.includes(c.name)}
+                onClick={() => toggleCat(c.name)}
+                className={cn(
+                  "shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold transition",
+                  cats.includes(c.name) ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground",
+                )}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+
+          <div className={cn("space-y-6 rounded-xl border border-border bg-card p-4 lg:block lg:border-0 lg:bg-transparent lg:p-0", showFilters ? "block" : "hidden")}>
+          <div className="hidden lg:block">
             <h3 className="mb-3 text-sm font-bold uppercase tracking-wide">Categories</h3>
             <div className="space-y-2.5">
               {[...categories].sort((a, b) => a.order - b.order).map((c) => (
@@ -144,10 +178,11 @@ export function Shop() {
             <Label htmlFor="instock" className="text-sm font-medium">In stock only</Label>
             <Switch id="instock" checked={inStockOnly} onCheckedChange={(v) => { setInStockOnly(v); setPage(1); }} />
           </div>
+          </div>
         </aside>
 
         {/* ── Results ── */}
-        <div>
+        <div className="min-w-0">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <Select value={sort} onValueChange={(v) => { setSort(v as SortKey); setPage(1); }}>
               <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
@@ -170,7 +205,7 @@ export function Shop() {
               onAction={() => { setQ(""); setCats([]); setMaxPrice(priceCeiling); setInStockOnly(false); setParams({}, { replace: true }); }}
             />
           ) : view === "grid" ? (
-            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
               {visible.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
           ) : (

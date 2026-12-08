@@ -8,12 +8,16 @@ import { PayBadges } from "@/lib/payment";
 import { useBi } from "@/lib/bi";
 import { softwareUrl, sortSoftware } from "@/lib/software";
 import { serviceUrl, sortServices } from "@/lib/services";
+import { serviceCategoryUrl, shopCategoryUrl } from "@/lib/slug";
 
 export function Footer() {
   const s = useSettings();
   const software = sortSoftware(useData("software").filter((x) => x.published));
   const services = sortServices(useData("services").filter((x) => x.published && x.featured)).slice(0, 6);
   const { pick, tr } = useBi();
+  const allServices = sortServices(useData("services").filter((x) => x.published));
+  const serviceGroups = [...new Map(allServices.map((x) => [x.group.en, x.group])).values()];
+  const shopCats = [...useData("categories")].sort((a, b) => a.order - b.order);
 
   const payMethods = [
     ...(s.payments.bkash.enabled ? (["bkash"] as const) : []),
@@ -24,9 +28,9 @@ export function Footer() {
   ];
 
   return (
-    <footer className="mt-20 border-t border-border bg-deep text-deep-foreground">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-6">
-        <div>
+    <footer className="mt-12 border-t border-border sm:mt-20 bg-deep text-deep-foreground">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:gap-10 sm:py-12 lg:grid-cols-6">
+        <div className="col-span-2 lg:col-span-1">
           <div className="flex items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground">
               <Zap className="h-5 w-5" />
@@ -74,6 +78,9 @@ export function Footer() {
             {services.map((x) => (
               <li key={x.id}><Link className="transition hover:text-deep-foreground" to={serviceUrl(x)}>{pick(x.name)}</Link></li>
             ))}
+            {serviceGroups.map((g) => (
+              <li key={g.en}><Link className="transition hover:text-deep-foreground" to={serviceCategoryUrl(g.en)}>{pick(g)}</Link></li>
+            ))}
             <li><Link className="transition hover:text-deep-foreground" to="/services">{tr("All services", "সব সেবা")}</Link></li>
           </ul>
         </div>
@@ -82,6 +89,9 @@ export function Footer() {
           <h3 className="mb-3 text-sm font-bold uppercase tracking-wider">{tr("Quick Links", "দ্রুত লিংক")}</h3>
           <ul className="space-y-2 text-sm text-deep-muted">
             <li><Link className="transition hover:text-deep-foreground" to="/shop">Digital Shop</Link></li>
+            {shopCats.map((c) => (
+              <li key={c.id}><Link className="transition hover:text-deep-foreground" to={shopCategoryUrl(c.name)}>{c.name}</Link></li>
+            ))}
             <li><Link className="transition hover:text-deep-foreground" to="/cart">Cart</Link></li>
             <li><Link className="transition hover:text-deep-foreground" to="/track-order">Track Your Order</Link></li>
             <li><Link className="transition hover:text-deep-foreground" to="/blog">Blog</Link></li>
@@ -102,7 +112,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <div>
+        <div className="col-span-2 lg:col-span-1">
           <h3 className="mb-3 text-sm font-bold uppercase tracking-wider">Get in Touch</h3>
           <ul className="space-y-2.5 text-sm text-deep-muted">
             <li className="flex items-start gap-2"><Phone className="mt-0.5 h-4 w-4 shrink-0" /> {s.contactPhone}</li>

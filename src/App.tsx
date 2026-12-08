@@ -2,6 +2,8 @@ import { Suspense, lazy, useEffect } from "react";
 import { Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
+import { MobileTabBar } from "@/components/site/mobile-nav";
+import { CategoryPage } from "@/pages/category";
 import { Toaster } from "@/components/ui/sonner";
 
 import { Home } from "@/pages/home";
@@ -47,7 +49,7 @@ function PageFallback() {
 
 function SiteLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="app-pad flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">
         Skip to content
       </a>
@@ -59,6 +61,7 @@ function SiteLayout() {
         </Suspense>
       </main>
       <Footer />
+      <MobileTabBar />
       <LiveChat />
     </div>
   );
@@ -71,11 +74,14 @@ export function App() {
       <Route element={<SiteLayout />}>
         <Route index element={<Home />} />
         <Route path="/software" element={<SoftwarePage />} />
+        <Route path="/software/category/:slug" element={<CategoryPage kind="software" />} />
         <Route path="/software/:slug" element={<SoftwareDetailPage />} />
         <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services/category/:slug" element={<CategoryPage kind="services" />} />
         <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/demo" element={<DemoRequestPage />} />
         <Route path="/shop" element={<Shop />} />
+        <Route path="/shop/category/:slug" element={<CategoryPage kind="shop" />} />
         <Route path="/product/:id" element={<ProductPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />

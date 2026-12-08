@@ -122,6 +122,7 @@ const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").
 const plain = (md) => String(md ?? "").replace(/[#*_`>]/g, "").replace(/\[(.*?)\]\(.*?\)/g, "$1").replace(/\s+/g, " ").trim();
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 const abs = (p) => `${SITE}${p}`;
+const slugify = (n) => String(n).toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const money = (n) => `BDT ${Math.round(n).toLocaleString("en-US")}`;
 const paras = (md) => String(md ?? "").split(/\n{2,}/).map((p) => `<p>${esc(plain(p))}</p>`).join("\n");
 
@@ -166,7 +167,8 @@ function shell(main, cat) {
   const sv = (cat.services || []).filter((s) => s.published !== false);
   return `<div id="splash" aria-label="Loading"><i></i></div><div data-prerender><header><nav aria-label="Main">${nav.map(([h, l]) => `<a href="${h}">${l}</a>`).join(" ")}</nav></header>
 <main>${main}</main>
-<footer><nav aria-label="Services">${sv.map((s) => `<a href="/services/${esc(s.slug)}">${esc(s.name.en)}</a>`).join(" ")}</nav>
+<footer><nav aria-label="Categories">${[...new Set(sv.map((s) => s.group.en))].map((g) => `<a href="/services/category/${slugify(g)}">${esc(g)}</a>`).join(" ")} ${cat.categories.map((c) => `<a href="/shop/category/${slugify(c.name)}">${esc(c.name)}</a>`).join(" ")}</nav>
+<nav aria-label="Services">${sv.map((s) => `<a href="/services/${esc(s.slug)}">${esc(s.name.en)}</a>`).join(" ")}</nav>
 <nav aria-label="Software">${sw.map((s) => `<a href="/software/${esc(s.slug)}">${esc(s.name.en)}</a>`).join(" ")}</nav>
 <p>${esc(cat.settings.siteName)} - ${esc(cat.settings.contactAddress || "Dhaka, Bangladesh")}</p></footer></div>`;
 }
@@ -308,6 +310,51 @@ ${(x.faqs || []).map((f) => `<h3>${esc(f.q.en)}</h3><p>${esc(f.a.en)}</p>`).join
     }
   }
 
+  // Category landing pages (one per service group, software category, shop category)
+  const catPage = ({ path: p, title, description, parentName, parentPath, items, intro }) => ({
+    path: p,
+    title,
+    description: clip(description, 158),
+    ld: [
+      crumbs([["Home", "/"], [parentName, parentPath], [title, p]]),
+      { "@context": "https://schema.org", "@type": "CollectionPage", name: title, description, url: abs(p) },
+      { "@context": "https://schema.org", "@type": "ItemList", itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: abs(it.url) })) },
+    ],
+    main: `<h1>${esc(title)}</h1><p>${esc(intro || description)}</p><ul>${items.map((it) => `<li><a href="${esc(it.url)}">${esc(it.name)}</a>${it.text ? `: ${esc(it.text)}` : ""}</li>`).join("")}</ul>`,
+  });
+  const groupsOf = (arr, key) => [...new Map(arr.map((x) => [x[key].en, x[key]])).values()];
+  for (const g of groupsOf(sv, "group")) {
+    const list = sv.filter((x) => x.group.en === g.en);
+    pages.push(catPage({
+      path: `/services/category/${slugify(g.en)}`,
+      title: `${g.en} services in Bangladesh`,
+      description: `${g.en} for Bangladeshi businesses: ${list.map((x) => x.name.en).join(", ")}. Clear written quote, local support. Request a free quote.`,
+      parentName: "Services", parentPath: "/services",
+      items: list.map((x) => ({ name: x.name.en, url: `/services/${x.slug}`, text: x.tagline.en })),
+    }));
+  }
+  for (const c of groupsOf(sw, "category")) {
+    const list = sw.filter((x) => x.category.en === c.en);
+    pages.push(catPage({
+      path: `/software/category/${slugify(c.en)}`,
+      title: `${c.en} software for Bangladeshi organisations`,
+      description: `${c.en} software in Bangla and English: ${list.map((x) => x.name.en).join(", ")}. Live demo, installed or hosted. Request a quote.`,
+      parentName: "Software", parentPath: "/software",
+      items: list.map((x) => ({ name: x.name.en, url: `/software/${x.slug}`, text: x.tagline.en })),
+    }));
+  }
+  for (const c of [...cat.categories].sort((a, b) => a.order - b.order)) {
+    const list = cat.products.filter((x) => x.category === c.name);
+    if (!list.length) continue;
+    pages.push(catPage({
+      path: `/shop/category/${slugify(c.name)}`,
+      title: `${c.name}: genuine licences and subscriptions`,
+      description: `${c.description || c.name}. ${list.map((x) => x.name).join(", ")}. Pay with bKash, Nagad, Rocket or card.`,
+      parentName: "Digital Shop", parentPath: "/shop",
+      items: list.map((x) => ({ name: x.name, url: `/product/${x.id}`, text: x.short })),
+    }));
+  }
+
   // Demo request
   pages.push({
     path: "/demo",
@@ -429,7 +476,7 @@ async function main() {
   const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
   const cat = await loadCatalogue();
   const siteName = cat.settings.siteName || "Digital Sheba BD";
-  const ogImage = cat.settings.seo?.ogImage || "";
+  const ogImage = cat.settings.seo?.ogImage || "/og-image.png";
   const pages = buildPages(cat);
 
   for (const pg of pages) {
@@ -441,7 +488,7 @@ async function main() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const prio = (p) => (p === "/" ? "1.0" : p === "/software" || p === "/services" ? "0.9" : p.startsWith("/services/") ? "0.8" : p.startsWith("/software/") ? "0.9" : p === "/shop" || p === "/demo" ? "0.8" : p.startsWith("/product/") ? "0.7" : "0.6");
+  const prio = (p) => (p === "/" ? "1.0" : p === "/software" || p === "/services" ? "0.9" : p.includes("/category/") ? "0.8" : p.startsWith("/services/") ? "0.8" : p.startsWith("/software/") ? "0.9" : p === "/shop" || p === "/demo" ? "0.8" : p.startsWith("/product/") ? "0.7" : "0.6");
   fs.writeFileSync(
     path.join(dist, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages

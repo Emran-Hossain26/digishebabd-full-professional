@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronRight, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, CalendarCheck, ChevronRight, LayoutGrid, MessageCircle, PackageSearch, Phone, Store, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -52,7 +52,7 @@ function NewsletterForm() {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="you@email.com"
-        className="h-11 flex-1 rounded-xl border border-deep-card bg-deep-card px-4 text-sm text-deep-foreground placeholder:text-deep-muted focus:outline-none focus:ring-2 focus:ring-primary"
+        className="h-11 min-w-0 flex-1 rounded-xl border border-deep-card bg-deep-card px-4 text-base sm:text-sm text-deep-foreground placeholder:text-deep-muted focus:outline-none focus:ring-2 focus:ring-primary"
       />
       <Button type="submit" size="lg" className="shrink-0">{tr("Subscribe", "সাবস্ক্রাইব")}</Button>
     </form>
@@ -104,12 +104,12 @@ export function Home() {
     <div>
       {/* Hero */}
       <section className="hero-glow relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:py-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-10 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:py-24">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-deep-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" /> {pick(sc.heroEyebrow)}
             </p>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.12] tracking-tight text-deep-foreground sm:text-5xl">{pick(sc.heroTitle)}</h1>
+            <h1 className="mt-5 text-3xl font-extrabold leading-[1.15] tracking-tight text-deep-foreground sm:text-5xl">{pick(sc.heroTitle)}</h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-deep-muted">{pick(sc.heroSubtitle)}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-full px-7">
@@ -136,6 +136,27 @@ export function Home() {
         </div>
       </section>
 
+      {/* App-style quick actions (phones) */}
+      <section className="border-b border-border bg-card lg:hidden" aria-label={tr("Quick actions", "দ্রুত অ্যাকশন")}>
+        <ul className="mx-auto grid max-w-xl grid-cols-3 gap-2 px-4 py-4">
+          {[
+            { to: "/services", icon: Wrench, en: "Services", bn: "সেবা" },
+            { to: "/software", icon: LayoutGrid, en: "Software", bn: "সফটওয়্যার" },
+            { to: "/shop", icon: Store, en: "Digital shop", bn: "ডিজিটাল শপ" },
+            { to: "/demo", icon: CalendarCheck, en: "Book a demo", bn: "ডেমো বুক" },
+            { to: "/track-order", icon: PackageSearch, en: "Track order", bn: "অর্ডার ট্র্যাক" },
+            { to: "/contact", icon: Phone, en: "Contact", bn: "যোগাযোগ" },
+          ].map((a) => (
+            <li key={a.to}>
+              <Link to={a.to} className="flex h-full flex-col items-center gap-1.5 rounded-2xl border border-border bg-background px-2 py-3 text-center text-xs font-bold active:scale-95 active:bg-accent">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><a.icon className="h-5 w-5" aria-hidden="true" /></span>
+                {tr(a.en, a.bn)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {/* Industries */}
       {sc.sections.industries && sc.industries.length > 0 && (
         <section className="border-b border-border bg-card" aria-label={tr("Industries we serve", "যেসব খাতে কাজ করি")}>
@@ -152,7 +173,7 @@ export function Home() {
 
       {/* Services */}
       {featuredServices.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-16" aria-labelledby="services-heading">
+        <section className="mx-auto max-w-7xl px-4 pt-10 sm:pt-16" aria-labelledby="services-heading">
           <SectionHeading
             eyebrow={tr("IT services", "আইটি সেবা")}
             title={tr("IT support, networks, web and marketing", "আইটি সাপোর্ট, নেটওয়ার্ক, ওয়েব ও মার্কেটিং")}
@@ -160,9 +181,9 @@ export function Home() {
             linkTo="/services"
             linkLabel={tr("All services", "সব সেবা")}
           />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
             {featuredServices.map((s) => (
-              <ServiceCard key={s.id} service={s} />
+              <div key={s.id} className="relative w-[80%] shrink-0 snap-start sm:w-auto"><ServiceCard service={s} /></div>
             ))}
           </div>
         </section>
@@ -170,7 +191,7 @@ export function Home() {
 
       {/* Software */}
       {sc.sections.software && published.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-16" aria-labelledby="software-heading">
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:py-16" aria-labelledby="software-heading">
           <SectionHeading
             eyebrow={tr("Business software", "বিজনেস সফটওয়্যার")}
             title={pick(sc.softwareTitle)}
@@ -178,9 +199,9 @@ export function Home() {
             linkTo="/software"
             linkLabel={tr("All software", "সব সফটওয়্যার")}
           />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
             {published.slice(0, 6).map((s) => (
-              <SoftwareCard key={s.id} software={s} />
+              <div key={s.id} className="relative w-[80%] shrink-0 snap-start sm:w-auto"><SoftwareCard software={s} /></div>
             ))}
           </div>
         </section>
