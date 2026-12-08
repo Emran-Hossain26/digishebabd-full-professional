@@ -164,11 +164,11 @@ function shell(main, cat) {
   const nav = [["/", "Home"], ["/software", "Software"], ["/services", "Services"], ["/shop", "Digital Shop"], ["/demo", "Book a demo"], ["/blog", "Blog"], ["/contact", "Contact"]];
   const sw = cat.software.filter((s) => s.published !== false);
   const sv = (cat.services || []).filter((s) => s.published !== false);
-  return `<header><nav aria-label="Main">${nav.map(([h, l]) => `<a href="${h}">${l}</a>`).join(" ")}</nav></header>
+  return `<div id="splash" aria-label="Loading"><i></i></div><div data-prerender><header><nav aria-label="Main">${nav.map(([h, l]) => `<a href="${h}">${l}</a>`).join(" ")}</nav></header>
 <main>${main}</main>
 <footer><nav aria-label="Services">${sv.map((s) => `<a href="/services/${esc(s.slug)}">${esc(s.name.en)}</a>`).join(" ")}</nav>
 <nav aria-label="Software">${sw.map((s) => `<a href="/software/${esc(s.slug)}">${esc(s.name.en)}</a>`).join(" ")}</nav>
-<p>${esc(cat.settings.siteName)} - ${esc(cat.settings.contactAddress || "Dhaka, Bangladesh")}</p></footer>`;
+<p>${esc(cat.settings.siteName)} - ${esc(cat.settings.contactAddress || "Dhaka, Bangladesh")}</p></footer></div>`;
 }
 
 // ── page builders ──────────────────────────────────────────────────────────
@@ -434,7 +434,7 @@ async function main() {
 
   for (const pg of pages) {
     let html = applyHead(template, pg, siteName, ogImage);
-    html = html.replace('<div id="root"></div>', `<div id="root">${shell(pg.main, cat)}</div>`);
+    html = html.replace(/<div id="root">[\s\S]*?<\/div><\/div>/, `<div id="root">${shell(pg.main, cat)}</div>`);
     const dir = pg.path === "/" ? dist : path.join(dist, ...pg.path.split("/").filter(Boolean));
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "index.html"), html);
