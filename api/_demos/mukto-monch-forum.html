@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DigiShebaBD Mukto Monch - Live demo</title>
+<meta name="description" content="Clickable demo of Mukto Monch, the internal office forum: posts, polls, reactions, anonymous posting with moderator unmask, leaderboard. Sample data only.">
+<style>
+:root{--page:#f1f5f4;--card:#fff;--soft:#f8fafa;--bd:#e2e8e6;--tx:#0f1f1a;--tx2:#4b5f58;--mu:#8aa097;--ac:#16a34a;--ach:#15803d;--acs:#dcfce7;--act:#15803d;--top:#0b1f15;--warn:#b45309;--warns:#fef3c7;--bad:#dc2626;--info:#2563eb}
+html.dark{--page:#08120d;--card:#0f1d16;--soft:#13261c;--bd:#1f3a2c;--tx:#e6f2ec;--tx2:#9db8ac;--mu:#628274;--ac:#22c55e;--ach:#16a34a;--acs:rgba(34,197,94,.15);--act:#86efac;--top:#050d09;--warns:rgba(245,158,11,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--tx);font:14px/1.55 "Plus Jakarta Sans","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.demo-bar{background:var(--top);color:#bbf7d0;text-align:center;font-size:12px;padding:6px 12px}.demo-bar b{color:#4ade80}
+.top{background:var(--top);color:#fff;position:sticky;top:0;z-index:30}
+.top .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800}.brand i{width:32px;height:32px;border-radius:9px;background:var(--ac);display:grid;place-items:center}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700;background:var(--ac);color:#fff}
+.sp{flex:1}.top select,.top .tb{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.top select option{color:#000}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.head{background:var(--card);border:1px solid var(--ac);border-radius:16px;padding:16px 18px 0}
+.head .r1{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:14px;background:var(--ac);color:#fff;display:grid;place-items:center}.logo svg.i{width:24px;height:24px}
+.head h1{font-size:20px;margin:0;display:flex;gap:8px;align-items:center}.head p{margin:0;color:var(--tx2);font-size:12.5px}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:12px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;font-weight:600;color:var(--tx2);cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--act);border-color:var(--ac)}.tabs .n{background:var(--soft);border-radius:99px;padding:0 7px;font-size:11px;margin-left:4px}
+.btn{border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;background:var(--ac);color:#fff;display:inline-flex;align-items:center;gap:6px}.btn:hover{background:var(--ach)}
+.btn.sec{background:var(--card);color:var(--tx);border:1px solid var(--bd)}.btn.sm{padding:5px 10px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
+.cols{display:grid;grid-template-columns:290px 1fr;gap:16px;margin-top:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mu)}
+.cat{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-radius:9px;padding:8px 10px;cursor:pointer;text-align:left;font-weight:600;color:var(--tx2)}
+.cat:hover{background:var(--soft)}.cat.on{background:var(--acs);color:var(--act)}.cat .n{background:var(--soft);border-radius:99px;padding:0 8px;font-size:11px}
+.tag{display:inline-block;background:var(--acs);color:var(--act);border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700;margin:0 4px 4px 0;border:0;cursor:pointer}
+.av{width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:800;font-size:12px;flex:none}.av.s{width:26px;height:26px;font-size:10px}
+.stats{background:var(--top);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px}.stats .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.stats .g div{background:rgba(255,255,255,.07);border-radius:10px;padding:10px}.stats b{font-size:22px;color:#4ade80;display:block}.stats small{color:#9db8ac}
+.bar{display:flex;gap:8px;margin-bottom:14px}.bar input{flex:1}
+input,select,textarea{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;width:100%}input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.compose{display:flex;gap:10px;align-items:center}.compose .fake{flex:1;background:var(--soft);border-radius:99px;padding:10px 16px;color:var(--mu);cursor:pointer;border:0;text-align:left}
+.post{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}.post.pin{border-color:#f59e0b}
+.ph{display:flex;gap:10px;align-items:flex-start}.ph .who{flex:1;min-width:0}.ph b{font-size:14px}.meta{color:var(--mu);font-size:12px}
+.bd{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:700;background:var(--soft);color:var(--tx2);margin-left:6px}
+.bd.warn{background:var(--warns);color:var(--warn)}.bd.ok{background:var(--acs);color:var(--act)}.bd.info{background:rgba(37,99,235,.12);color:var(--info)}
+.post h2{font-size:17px;margin:10px 0 4px}.post .body{color:var(--tx2);margin:0 0 10px;white-space:pre-line}
+.actions{display:flex;gap:4px;flex-wrap:wrap;border-top:1px solid var(--bd);padding-top:8px;margin-top:10px;align-items:center}
+.actions button{background:none;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--tx2);font-weight:600;font-size:13px;display:inline-flex;gap:5px;align-items:center}.actions button:hover{background:var(--soft)}.actions button.on{color:var(--act);background:var(--acs)}.actions .push{margin-left:auto}
+.poll{background:var(--soft);border-radius:12px;padding:12px;margin:8px 0}.poll button{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:8px 10px;margin-top:6px;cursor:pointer;position:relative;overflow:hidden}
+.poll button i{position:absolute;inset:0 auto 0 0;background:var(--acs);z-index:0}.poll button span{position:relative;z-index:1;display:flex;justify-content:space-between}
+.cm{display:flex;gap:8px;margin-top:10px}.cm .bub{background:var(--soft);border-radius:12px;padding:8px 12px;flex:1}.cm b{font-size:13px}
+.noti{background:var(--warns);border:1px solid #f59e0b55;border-radius:12px;padding:10px 14px;color:var(--warn);font-size:13px;margin-bottom:14px;display:flex;gap:8px;align-items:center}
+.lb{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}.lb:last-child{border:0}.lb .rk{width:24px;font-weight:800;color:var(--mu)}.lb .pt{margin-left:auto;font-weight:800;color:var(--act)}
+.modal{position:fixed;inset:0;background:rgba(2,10,6,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:60}.modal.on{display:flex}
+.mbox{background:var(--card);border-radius:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px}.mbox h2{margin:0 0 12px;font-size:17px}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--tx2);margin:10px 0 4px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.anon{background:var(--warns);border:1px solid #f59e0b66;border-radius:12px;padding:10px 12px;margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}.anon small{color:var(--warn)}
+.sw{position:relative;width:42px;height:24px;flex:none}.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}.sw i{position:absolute;inset:0;background:#cbd5d1;border-radius:99px;transition:.15s}.sw i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.15s}.sw input:checked+i{background:var(--ac)}.sw input:checked+i:after{left:21px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--top);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:70;display:none}
+.empty{text-align:center;color:var(--mu);padding:30px 10px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.side{order:2}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="demo-bar"><b>Live demo</b> of the DigiShebaBD Mukto Monch internal forum. All people, posts and numbers are sample data. Nothing is saved.</div>
+<header class="top"><div class="in">
+  <div class="brand"><i><svg class="i" viewBox="0 0 24 24" style="stroke:none;fill:#fff;width:18px;height:18px"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></i>DigiShebaBD <span class="pill" id="modl"></span></div>
+  <div class="sp"></div>
+  <select id="role" aria-label="Role"></select>
+  <button class="tb" id="lang" type="button">বাংলা</button>
+  <button class="tb" id="dark" type="button" aria-label="Dark mode"></button>
+</div></header>
+<div class="wrap" id="app"></div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var lang = 'en', role = 'user', tab = 'all', cat = '', tag = '', q = '';
+  var T = function (a, b) { return lang === 'bn' ? b : a; };
+  var bnd = function (s) { return lang === 'bn' ? String(s).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : String(s); };
+  var IC = {
+    thumb: '<path d="M7 11v9H3v-9zM7 11l4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2l-1 6a2 2 0 0 1-2 2H7"/>',
+    heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+    clap: '<path d="M12 3l1.8 4.5L18 8l-3.3 3 1 4.6L12 13.2 8.3 15.600l1-4.600L6 8l4.200-.5z"/>',
+    comment: '<path d="M4 5h16v11H9l-5 4z"/>',
+    save: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+    share: '<path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    pin: '<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/>',
+    mega: '<path d="M3 10v4h4l8 5V5L7 10zM18 9a4 4 0 0 1 0 6"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 21h8M10 17h4"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-8M2 20h20"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>',
+    pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    bolt: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>'
+  };
+  function ic(k, s) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"' + (s ? ' style="width:' + s + 'px;height:' + s + 'px"' : '') + '>' + IC[k] + '</svg>'; }
+  var COL = ['#16a34a', '#2563eb', '#d97706', '#9333ea', '#e11d48', '#0891b2', '#4d7c0f', '#c2410c'];
+  var USERS = {
+    1: ['Nusrat Jahan', 'নুসরাত জাহান', 'Engineering', 'ইঞ্জিনিয়ারিং'], 2: ['Tanvir Ahmed', 'তানভীর আহমেদ', 'Engineering', 'ইঞ্জিনিয়ারিং'],
+    3: ['Farhana Akter', 'ফারহানা আক্তার', 'Support', 'সাপোর্ট'], 4: ['Imran Hossain', 'ইমরান হোসেন', 'Sales', 'সেলস'],
+    5: ['Sadia Rahman', 'সাদিয়া রহমান', 'Finance', 'ফাইন্যান্স'], 6: ['Mahmud Karim', 'মাহমুদ করিম', 'Design', 'ডিজাইন'],
+    7: ['Rima Sultana', 'রিমা সুলতানা', 'People & HR', 'পিপল ও এইচআর'], 8: ['Arif Chowdhury', 'আরিফ চৌধুরী', 'Engineering', 'ইঞ্জিনিয়ারিং']
+  };
+  var ME = { user: 1, admin: 7 };
+  var CATS = [['ideas', 'Ideas', 'আইডিয়া'], ['problems', 'Problems', 'সমস্যা'], ['solutions', 'Solutions', 'সমাধান'], ['news', 'Announcements', 'ঘোষণা'], ['events', 'Events', 'ইভেন্ট'], ['general', 'General', 'সাধারণ']];
+  var P = [
+    { id: 1, u: 7, c: 'news', t: ['Official notice: monthly all-hands', 'অফিসিয়াল নোটিশ: মাসিক অল-হ্যান্ডস'], b: ['The monthly all-hands is on the last Thursday at 4 pm in the main hall. Each team shares one win and one blocker. Slides are optional.', 'মাসিক অল-হ্যান্ডস প্রতি মাসের শেষ বৃহস্পতিবার বিকেল ৪টায় মূল হলে। প্রতিটি টিম একটি অর্জন ও একটি বাধা জানাবে। স্লাইড ঐচ্ছিক।'], tags: ['allhands', 'official'], pin: 1, off: 1, ago: [2, 'days'], views: 212, r: { thumb: 41, heart: 12, clap: 9 }, cm: [[3, 'Will it be streamed for remote colleagues?', 'দূরের সহকর্মীদের জন্য কি স্ট্রিম হবে?'], [7, 'Yes, a meeting link will be shared that morning.', 'হ্যাঁ, সকালে মিটিং লিংক দেওয়া হবে।']] },
+    { id: 2, u: 0, a: 4, c: 'problems', t: ['The lunch queue is too long on Sundays', 'রবিবার দুপুরের লাইন খুব লম্বা'], b: ['Between 1:00 and 1:20 pm the queue goes out of the door. Could we open the second counter or stagger by floor?', 'দুপুর ১টা থেকে ১টা ২০ মিনিটে লাইন দরজার বাইরে চলে যায়। দ্বিতীয় কাউন্টার খোলা বা ফ্লোর অনুযায়ী সময় ভাগ করা যায় কি?'], tags: ['canteen', 'queue'], ago: [5, 'hours'], views: 88, r: { thumb: 27, heart: 3, clap: 1 }, cm: [[2, 'Staggering by floor is easy. I will raise it with the canteen team.', 'ফ্লোর ধরে সময় ভাগ করা সহজ। আমি ক্যান্টিন টিমকে জানাব।']] },
+    { id: 3, u: 1, c: 'ideas', t: ['Friday learning hour', 'শুক্রবারের লার্নিং আওয়ার'], b: ['What if the last hour on Thursday is protected for learning? Anyone can demo a tool, a trick or a short talk.', 'বৃহস্পতিবারের শেষ ঘণ্টা শেখার জন্য সংরক্ষিত থাকলে কেমন হয়? যে কেউ একটি টুল, কৌশল বা ছোট আলোচনা দেখাতে পারবে।'], tags: ['learning', 'culture'], ago: [1, 'days'], views: 143, r: { thumb: 34, heart: 18, clap: 7 }, cm: [[8, 'Count me in for the first session.', 'প্রথম সেশনে আমি আছি।'], [6, 'I can show our new design tokens.', 'আমি নতুন ডিজাইন টোকেন দেখাতে পারি।']] },
+    { id: 4, u: 6, c: 'general', t: ['Which new feature should we ship first?', 'কোন নতুন ফিচারটি আগে ছাড়ব?'], b: ['Quick vote so the roadmap follows what colleagues actually need.', 'দ্রুত একটি ভোট, যাতে রোডম্যাপ সহকর্মীদের আসল প্রয়োজন মেনে চলে।'], tags: ['poll', 'roadmap'], ago: [3, 'days'], views: 175, r: { thumb: 12, heart: 4, clap: 2 }, poll: { opts: [['Mobile app', 'মোবাইল অ্যাপ', 34], ['Shift swap requests', 'শিফট বদলের আবেদন', 21], ['Meeting room booking', 'মিটিং রুম বুকিং', 27]], voted: -1 }, cm: [] },
+    { id: 5, u: 8, c: 'solutions', t: ['Fix: VPN drops after laptop sleep', 'সমাধান: ল্যাপটপ স্লিপের পর ভিপিএন কেটে যায়'], b: ['Turn off "allow the computer to turn off this device" for the network adapter, then reconnect once. It stays stable for weeks.', 'নেটওয়ার্ক অ্যাডাপ্টারে "allow the computer to turn off this device" বন্ধ করে একবার আবার কানেক্ট করুন। কয়েক সপ্তাহ ঠিক থাকে।'], tags: ['vpn', 'tips'], ago: [6, 'days'], views: 301, r: { thumb: 58, heart: 21, clap: 14 }, cm: [[3, 'This fixed it for my whole team. Thank you.', 'এতে আমার পুরো টিমের সমস্যা মিটেছে। ধন্যবাদ।']] },
+    { id: 6, u: 0, a: 5, c: 'ideas', t: ['A quiet room for focused work', 'মনোযোগের কাজের জন্য একটি শান্ত রুম'], b: ['Open offices are great for teamwork, but we also need one phone-free quiet room for deep work.', 'ওপেন অফিস টিমওয়ার্কের জন্য ভালো, তবে গভীর কাজের জন্য ফোন-মুক্ত একটি শান্ত রুমও দরকার।'], tags: ['workspace'], ago: [8, 'days'], views: 96, r: { thumb: 22, heart: 9, clap: 3 }, cm: [] },
+    { id: 7, u: 3, c: 'events', t: ['Team lunch after the quarter close', 'কোয়ার্টার শেষে টিম লাঞ্চ'], b: ['Support and Sales are planning a joint lunch next Wednesday. Add your name if you are joining.', 'সাপোর্ট ও সেলস আগামী বুধবার যৌথ লাঞ্চ করছে। যোগ দিলে নাম জানান।'], tags: ['team', 'lunch'], ago: [9, 'days'], views: 64, r: { thumb: 16, heart: 11, clap: 4 }, cm: [[4, 'I am in.', 'আমি আছি।']] }
+  ];
+  var S = { saved: { 5: 1 }, follow: { 3: 1, 8: 1 }, rx: {}, hidden: {}, cmUsers: {}, seq: 20 };
+  var POINTS = { 1: 142, 8: 118, 3: 96, 7: 88, 6: 61, 2: 44, 5: 30, 4: 27 };
+  var me = function () { return ME[role]; };
+  var uname = function (id) { return USERS[id][lang === 'bn' ? 1 : 0]; };
+  var udept = function (id) { return USERS[id][lang === 'bn' ? 3 : 2]; };
+  var av = function (id, s) { return '<span class="av' + (s ? ' s' : '') + '" style="background:' + COL[id % COL.length] + '">' + USERS[id][0].split(' ').map(function (x) { return x[0]; }).join('') + '</span>'; };
+  var ago = function (a) { return bnd(a[0]) + ' ' + (lang === 'bn' ? { hours: 'ঘণ্টা', days: 'দিন', now: 'মিনিট' }[a[1]] + ' আগে' : a[1] + ' ago'); };
+  var catName = function (k) { var c = CATS.filter(function (x) { return x[0] === k; })[0]; return lang === 'bn' ? c[2] : c[1]; };
+  var ttl = function (p) { return typeof p.t === 'string' ? p.t : p.t[lang === 'bn' ? 1 : 0]; };
+  var body = function (p) { return typeof p.b === 'string' ? p.b : p.b[lang === 'bn' ? 1 : 0]; };
+  var rxTotal = function (p) { return p.r.thumb + p.r.heart + p.r.clap; };
+  var toast = function (m) { var t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, 2200); };
+
+  function visible() {
+    var l = P.filter(function (p) { return !S.hidden[p.id]; });
+    if (tab === 'popular') l = l.slice().sort(function (a, b) { return rxTotal(b) - rxTotal(a); });
+    else if (tab === 'following') l = l.filter(function (p) { return S.follow[p.u] && !p.a; });
+    else if (tab === 'saved') l = l.filter(function (p) { return S.saved[p.id]; });
+    else if (tab === 'mine') l = l.filter(function (p) { return p.u === me(); });
+    else l = l.slice().sort(function (a, b) { return (b.pin || 0) - (a.pin || 0) || a.ago[0] * (a.ago[1] === 'days' ? 24 : 1) - b.ago[0] * (b.ago[1] === 'days' ? 24 : 1); });
+    if (cat) l = l.filter(function (p) { return p.c === cat; });
+    if (tag) l = l.filter(function (p) { return p.tags.indexOf(tag) > -1; });
+    if (q) l = l.filter(function (p) { return (ttl(p) + body(p)).toLowerCase().indexOf(q.toLowerCase()) > -1; });
+    return l;
+  }
+  function authorOf(p) {
+    if (p.a) return { name: T('Anonymous', 'বেনামী'), id: 0 };
+    return { name: uname(p.u), id: p.u };
+  }
+  function postHtml(p) {
+    var a = authorOf(p), open = S.open === p.id, rx = S.rx[p.id] || {};
+    var h = '<article class="post' + (p.pin ? ' pin' : '') + '"><div class="ph">' +
+      (a.id ? av(a.id) : '<span class="av" style="background:#475569">' + ic('user', 18) + '</span>') + '<div class="who"><b>' + a.name + '</b>' +
+      (p.a ? '<span class="bd warn">' + T('Anonymous', 'বেনামী') + '</span>' : '<span class="bd">' + udept(a.id) + '</span>') +
+      (p.off ? '<span class="bd info">' + ic('mega', 12) + ' ' + T('Official', 'অফিসিয়াল') + '</span>' : '') + (p.pin ? '<span class="bd warn">' + ic('pin', 12) + ' ' + T('Pinned', 'পিন করা') + '</span>' : '') +
+      (p.a && role === 'admin' ? '<div style="margin-top:4px"><span class="bd warn" style="margin:0">' + ic('lock', 12) + ' ' + T('Real author: ', 'আসল লেখক: ') + uname(p.a) + '</span></div>' : '') +
+      '<div class="meta">' + ago(p.ago) + ' &nbsp;·&nbsp; ' + ic('eye', 13) + ' ' + bnd(p.views) + ' ' + T('views', 'দেখা') + ' &nbsp;·&nbsp; <span style="color:var(--act);font-weight:700">' + catName(p.c) + '</span></div></div>' +
+      (p.poll ? '<span class="bd info">' + ic('chart', 12) + ' ' + T('Poll', 'পোল') + '</span>' : '') +
+      '<button class="btn sec sm" data-hide="' + p.id + '">' + T('Hide', 'লুকান') + '</button></div>' +
+      '<h2>' + ttl(p) + '</h2><p class="body">' + body(p) + '</p>';
+    if (p.poll) {
+      var tot = p.poll.opts.reduce(function (s, o) { return s + o[2]; }, 0) + (p.poll.voted > -1 ? 0 : 0);
+      h += '<div class="poll">' + p.poll.opts.map(function (o, i) { var pc = Math.round(o[2] / tot * 100); return '<button data-vote="' + p.id + ':' + i + '"><i style="width:' + (p.poll.voted > -1 ? pc : 0) + '%"></i><span><b>' + o[lang === 'bn' ? 1 : 0] + (p.poll.voted === i ? ' · ' + T('your vote', 'আপনার ভোট') : '') + '</b><span>' + (p.poll.voted > -1 ? bnd(pc) + '%' : '') + '</span></span></button>'; }).join('') + '<div class="meta" style="margin-top:8px">' + bnd(tot) + ' ' + T('votes', 'ভোট') + '</div></div>';
+    }
+    h += '<div>' + p.tags.map(function (x) { return '<button class="tag" data-tag="' + x + '">#' + x + '</button>'; }).join('') + '</div>';
+    h += '<div class="actions">' + ['thumb', 'heart', 'clap'].map(function (k) { return '<button class="' + (rx[k] ? 'on' : '') + '" data-rx="' + p.id + ':' + k + '" aria-label="' + k + '">' + ic(k) + bnd(p.r[k] + (rx[k] ? 1 : 0)) + '</button>'; }).join('') +
+      '<button class="' + (S.saved[p.id] ? 'on' : '') + '" data-save="' + p.id + '">' + ic('save') + (S.saved[p.id] ? T('Saved', 'সংরক্ষিত') : T('Save', 'সংরক্ষণ')) + '</button>' +
+      '<button data-share="' + p.id + '">' + ic('share') + T('Share', 'শেয়ার') + '</button>' +
+      '<button class="push" data-report="' + p.id + '" style="color:var(--bad)">' + ic('flag') + T('Report', 'রিপোর্ট') + '</button>' +
+      '<button data-open="' + p.id + '" class="' + (open ? 'on' : '') + '">' + ic('comment') + bnd(p.cm.length) + ' ' + T('comments', 'মন্তব্য') + '</button></div>';
+    if (open) {
+      h += p.cm.map(function (c) { return '<div class="cm">' + av(c[0], 1) + '<div class="bub"><b>' + uname(c[0]) + '</b><div>' + (lang === 'bn' ? c[2] : c[1]) + '</div></div></div>'; }).join('') +
+        '<form class="cm" data-cmform="' + p.id + '">' + av(me(), 1) + '<input placeholder="' + T('Write a comment', 'মন্তব্য লিখুন') + '" required><button class="btn sm" type="submit">' + T('Send', 'পাঠান') + '</button></form>';
+    }
+    return h + '</article>';
+  }
+
+  function render() {
+    var counts = {}; P.forEach(function (p) { counts[p.c] = (counts[p.c] || 0) + 1; });
+    var tags = {}; P.forEach(function (p) { p.tags.forEach(function (x) { tags[x] = (tags[x] || 0) + 1; }); });
+    var tabs = [['all', 'All', 'সব', P.length], ['popular', 'Popular', 'জনপ্রিয়'], ['following', 'Following', 'ফলো করছি'], ['saved', 'Saved', 'সংরক্ষিত'], ['mine', 'My posts', 'আমার পোস্ট'], ['board', 'Leaderboard', 'লিডারবোর্ড'], ['cats', 'Categories', 'ক্যাটাগরি']];
+    $('#modl').textContent = T('Module', 'মডিউল');
+    var h = '';
+    if (role === 'admin') h += '<div class="noti">' + ic('shield', 18) + '<span><b>' + T('Super Admin mode: ', 'সুপার অ্যাডমিন মোড: ') + '</b>' + T('Anonymous authors are unmasked for you only.', 'বেনামী লেখকের পরিচয় শুধু আপনি দেখতে পান।') + '</span></div>';
+    h += '<div class="head"><div class="r1"><div class="logo">' + ic('comment', 24) + '</div><div style="flex:1;min-width:200px"><h1>' + T('Mukto Monch', 'মুক্ত মঞ্চ') + '</h1><p>' + T('Open forum for the office: thoughts, ideas, problems and solutions.', 'অফিসের খোলা মঞ্চ: ভাবনা, আইডিয়া, সমস্যা ও সমাধান।') + '</p></div><button class="btn" data-compose="1">' + ic('pen') + T('Write a post', 'পোস্ট লিখুন') + '</button></div>' +
+      '<div class="tabs">' + tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + T(t[1], t[2]) + (t[3] ? '<span class="n">' + bnd(t[3]) + '</span>' : '') + '</button>'; }).join('') + '</div></div>';
+    h += '<div class="cols"><aside class="side"><div class="card"><h3>' + T('Filter by category', 'ক্যাটাগরি অনুযায়ী') + '</h3><button class="cat ' + (!cat ? 'on' : '') + '" data-cat="">' + T('All categories', 'সব ক্যাটাগরি') + '<span class="n">' + bnd(P.length) + '</span></button>' +
+      CATS.map(function (c) { return '<button class="cat ' + (cat === c[0] ? 'on' : '') + '" data-cat="' + c[0] + '">' + (lang === 'bn' ? c[2] : c[1]) + '<span class="n">' + bnd(counts[c[0]] || 0) + '</span></button>'; }).join('') + '</div>' +
+      '<div class="card"><h3>' + T('Tags', 'ট্যাগ') + '</h3>' + '<button class="tag" data-tag="" style="' + (!tag ? 'outline:2px solid var(--ac)' : '') + '">' + T('Any tag', 'যেকোনো ট্যাগ') + '</button>' + Object.keys(tags).slice(0, 10).map(function (x) { return '<button class="tag" data-tag="' + x + '">#' + x + '</button>'; }).join('') + '</div>' +
+      '<div class="card"><h3>' + ic('trophy', 14) + ' ' + T('Top contributors', 'শীর্ষ অবদানকারী') + '</h3>' + Object.keys(POINTS).sort(function (a, b) { return POINTS[b] - POINTS[a]; }).slice(0, 4).map(function (id, i) { return '<div class="lb"><span class="rk">' + bnd(i + 1) + '</span>' + av(+id, 1) + '<span>' + uname(+id) + '</span><span class="pt">' + bnd(POINTS[id]) + '</span></div>'; }).join('') + '</div>' +
+      '<div class="stats"><div>' + T('Platform stats', 'প্ল্যাটফর্ম পরিসংখ্যান') + '</div><div class="g"><div><b>' + bnd(P.length) + '</b><small>' + T('Total posts', 'মোট পোস্ট') + '</small></div><div><b>' + bnd(P.filter(function (p) { return p.a; }).length) + '</b><small>' + T('Anonymous', 'বেনামী') + '</small></div></div></div>' +
+      '<div class="card" style="display:flex;gap:10px;align-items:center"><span class="logo" style="width:38px;height:38px;border-radius:10px;background:var(--acs);color:var(--act)">' + ic('book', 20) + '</span><div><b>' + T('Community guidelines', 'কমিউনিটি নির্দেশিকা') + '</b><div class="meta">' + T('Be kind, be specific, no personal attacks.', 'ভদ্র ও নির্দিষ্ট থাকুন, ব্যক্তিগত আক্রমণ নয়।') + '</div></div></div></aside><section>';
+    if (tab === 'board') {
+      h += '<div class="card"><h3>' + T('Leaderboard', 'লিডারবোর্ড') + '</h3>' + Object.keys(POINTS).sort(function (a, b) { return POINTS[b] - POINTS[a]; }).map(function (id, i) { return '<div class="lb"><span class="rk">' + bnd(i + 1) + '</span>' + av(+id) + '<div><b>' + uname(+id) + '</b><div class="meta">' + udept(+id) + '</div></div>' + (+id !== me() ? '<button class="btn sec sm" data-follow="' + id + '" style="margin-left:auto">' + (S.follow[id] ? T('Following', 'ফলো করছেন') : T('Follow', 'ফলো')) + '</button>' : '') + '<span class="pt" style="margin-left:' + (+id !== me() ? '10px' : 'auto') + '">' + bnd(POINTS[id]) + ' ' + T('pts', 'পয়েন্ট') + '</span></div>'; }).join('') + '</div>';
+    } else if (tab === 'cats') {
+      h += '<div class="card"><h3>' + T('Categories', 'ক্যাটাগরি') + '</h3>' + CATS.map(function (c) { return '<button class="cat" data-cat="' + c[0] + '" data-go="all"><span><b>' + (lang === 'bn' ? c[2] : c[1]) + '</b></span><span class="n">' + bnd(counts[c[0]] || 0) + ' ' + T('posts', 'পোস্ট') + '</span></button>'; }).join('') + '</div>';
+    } else {
+      h += '<div class="bar"><div style="position:relative;flex:1"><span style="position:absolute;left:12px;top:10px;color:var(--mu)">' + ic('search') + '</span><input id="q" value="' + q + '" placeholder="' + T('Search posts', 'পোস্ট খুঁজুন') + '" style="padding-left:36px"></div></div>';
+      h += '<div class="card compose">' + av(me()) + '<button class="fake" data-compose="1">' + T('What is on your mind today?', 'আজ আপনার মনে কী?') + '</button><button class="btn" data-compose="1">' + ic('plus') + T('Post', 'পোস্ট') + '</button></div>';
+      var l = visible();
+      h += l.length ? l.map(postHtml).join('') : '<div class="card empty">' + T('No posts here yet.', 'এখানে এখনো কোনো পোস্ট নেই।') + '</div>';
+    }
+    $('#app').innerHTML = h + '</section></div>';
+    var r = $('#role'); r.innerHTML = [['user', 'Employee view', 'কর্মী ভিউ'], ['admin', 'Super Admin view', 'সুপার অ্যাডমিন ভিউ']].map(function (o) { return '<option value="' + o[0] + '"' + (role === o[0] ? ' selected' : '') + '>' + T(o[1], o[2]) + '</option>'; }).join('');
+    $('#lang').textContent = lang === 'bn' ? 'EN' : 'বাংলা'; document.documentElement.lang = lang;
+  }
+
+  function composer() {
+    $('#mbox').innerHTML = '<h2>' + ic('pen') + ' ' + T('Create a post', 'পোস্ট তৈরি') + '</h2><form id="cf"><label class="f">' + T('Headline', 'শিরোনাম') + ' *</label><input id="c-t" required placeholder="' + T('Write a catchy headline', 'একটি আকর্ষণীয় শিরোনাম লিখুন') + '">' +
+      '<div class="row2"><div><label class="f">' + T('Category', 'ক্যাটাগরি') + '</label><select id="c-c">' + CATS.map(function (c) { return '<option value="' + c[0] + '">' + (lang === 'bn' ? c[2] : c[1]) + '</option>'; }).join('') + '</select></div><div><label class="f">' + T('Tags (max 5)', 'ট্যাগ (সর্বোচ্চ ৫)') + '</label><input id="c-g" placeholder="idea, tips"></div></div>' +
+      '<label class="f">' + T('Content', 'বিষয়বস্তু') + ' *</label><textarea id="c-b" rows="5" required placeholder="' + T('Share your thoughts, ideas, problems or solutions', 'আপনার ভাবনা, আইডিয়া, সমস্যা বা সমাধান জানান') + '"></textarea>' +
+      '<div class="anon"><div><b>' + ic('user', 15) + ' ' + T('Post as anonymous', 'বেনামে পোস্ট করুন') + '</b><br><small>' + T('Your name stays hidden from everyone except the Super Admin.', 'সুপার অ্যাডমিন ছাড়া আর কেউ আপনার নাম দেখবে না।') + '</small></div><label class="sw"><input type="checkbox" id="c-a"><i></i></label></div>' +
+      '<label style="display:flex;gap:8px;margin-top:12px;align-items:center"><input type="checkbox" id="c-ok" style="width:auto" required> ' + T('I have read and agree to the community guidelines.', 'আমি কমিউনিটি নির্দেশিকা পড়েছি ও মেনে চলব।') + '</label>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button type="button" class="btn sec" data-close="1">' + T('Cancel', 'বাতিল') + '</button><button type="button" class="btn sec" data-draft="1">' + T('Save draft', 'ড্রাফট সংরক্ষণ') + '</button><button class="btn" type="submit">' + T('Publish', 'প্রকাশ করুন') + '</button></div></form>';
+    $('#modal').classList.add('on');
+    $('#cf').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var an = $('#c-a').checked;
+      P.unshift({ id: ++S.seq, u: an ? 0 : me(), a: an ? me() : 0, c: $('#c-c').value, t: $('#c-t').value, b: $('#c-b').value, tags: ($('#c-g').value || 'new').split(',').map(function (x) { return x.trim().replace(/^#/, ''); }).filter(Boolean).slice(0, 5), ago: [1, 'now'], views: 0, r: { thumb: 0, heart: 0, clap: 0 }, cm: [] });
+      POINTS[me()] += 5; $('#modal').classList.remove('on'); tab = 'all'; cat = ''; tag = ''; render(); toast(T('Post published.', 'পোস্ট প্রকাশিত হয়েছে।'));
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-tab],[data-cat],[data-tag],[data-compose],[data-close],[data-draft],[data-rx],[data-save],[data-share],[data-report],[data-open],[data-hide],[data-vote],[data-follow]');
+    if (!t) { if (e.target.id === 'modal') $('#modal').classList.remove('on'); return; }
+    var d = t.dataset;
+    if (d.tab) { tab = d.tab; return render(); }
+    if (d.cat !== undefined) { cat = d.cat; if (d.go) tab = d.go; return render(); }
+    if (d.tag !== undefined) { tag = d.tag; if (tab === 'board' || tab === 'cats') tab = 'all'; return render(); }
+    if (d.compose) return composer();
+    if (d.close) return $('#modal').classList.remove('on');
+    if (d.draft) { $('#modal').classList.remove('on'); return toast(T('Draft saved.', 'ড্রাফট সংরক্ষিত।')); }
+    if (d.rx) { var a = d.rx.split(':'); S.rx[a[0]] = S.rx[a[0]] || {}; S.rx[a[0]][a[1]] = !S.rx[a[0]][a[1]]; return render(); }
+    if (d.save) { S.saved[d.save] = !S.saved[d.save]; toast(S.saved[d.save] ? T('Saved to your list.', 'তালিকায় সংরক্ষিত।') : T('Removed from saved.', 'সংরক্ষণ থেকে সরানো হয়েছে।')); return render(); }
+    if (d.share) return toast(T('Link copied (demo).', 'লিংক কপি হয়েছে (ডেমো)।'));
+    if (d.report) return toast(T('Reported to moderators. Thank you.', 'মডারেটরদের জানানো হয়েছে। ধন্যবাদ।'));
+    if (d.open) { S.open = S.open === +d.open ? 0 : +d.open; return render(); }
+    if (d.hide) { S.hidden[d.hide] = 1; toast(T('Post hidden for you.', 'পোস্টটি আপনার জন্য লুকানো হয়েছে।')); return render(); }
+    if (d.vote) { var v = d.vote.split(':'), p = P.filter(function (x) { return x.id === +v[0]; })[0]; if (p.poll.voted === -1) { p.poll.voted = +v[1]; p.poll.opts[+v[1]][2]++; } return render(); }
+    if (d.follow) { S.follow[d.follow] = !S.follow[d.follow]; return render(); }
+  });
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest('[data-cmform]'); if (!f) return; e.preventDefault();
+    var p = P.filter(function (x) { return x.id === +f.dataset.cmform; })[0], v = f.querySelector('input').value.trim();
+    if (v) { p.cm.push([me(), v, v]); POINTS[me()] += 1; render(); }
+  });
+  document.addEventListener('input', function (e) { if (e.target.id === 'q') { q = e.target.value; var pos = e.target.selectionStart; render(); var n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); } });
+  document.addEventListener('change', function (e) { if (e.target.id === 'role') { role = e.target.value; render(); toast(role === 'admin' ? T('Super Admin view: anonymous authors are unmasked.', 'সুপার অ্যাডমিন ভিউ: বেনামী লেখকের পরিচয় দেখা যাচ্ছে।') : T('Employee view', 'কর্মী ভিউ')); } });
+  $('#lang').addEventListener('click', function () { lang = lang === 'en' ? 'bn' : 'en'; render(); });
+  $('#dark').addEventListener('click', function () { document.documentElement.classList.toggle('dark'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('#modal').classList.remove('on'); });
+  $('#dark').innerHTML = ic('moon', 15);
+  render();
+})();
+</script>
+</body>
+</html>

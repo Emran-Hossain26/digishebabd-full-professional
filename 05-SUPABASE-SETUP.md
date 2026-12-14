@@ -45,6 +45,10 @@ A signed-in customer opens Account > Chat and starts a conversation. Moderators 
 
 Admin > Software > edit > Links: upload one self-contained `mockup.html` (up to 3 MB). Visitors open it from the "Live demo" button at `/software/<slug>/demo`. It runs in an isolated frame, so it cannot read the site, and `localStorage` is unavailable inside it. With no upload, the built-in demo in `public/demos/` is shown.
 
+### Demos are sign-in only
+
+Visitors must be signed in to open any demo. Built-in demo files live in `api/_demos/` (not in `public/`, so they have no public URL) and are served by `api/demo.js`, which checks the visitor's Supabase session and stamps their email as a faint watermark. To add a built-in demo, put `name.html` in `api/_demos/` and set the software's Demo URL to `/demos/name.html` in Admin > Software. Uploaded demos (`dsb_demo_files`) are also readable only by signed-in users (run `supabase/setup.sql` again, or the one-line policy change in it).
+
 ## Cloud-mode behaviour to know
 
 - Wallet, loyalty points and referral commission are switched off: they are numbers kept in the browser and cannot be trusted. Re-enable them only after moving checkout into a server function.

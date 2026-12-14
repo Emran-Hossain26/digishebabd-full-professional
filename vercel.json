@@ -3,7 +3,7 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/((?!assets/|demos/).*)",
+      "source": "/((?!assets/|api/).*)",
       "destination": "/"
     }
   ],
@@ -16,15 +16,11 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
-    },
-    {
-      "source": "/demos/(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex"
-        }
-      ]
     }
-  ]
+  ],
+  "functions": {
+    "api/demo.js": {
+      "includeFiles": "api/_demos/**"
+    }
+  }
 }

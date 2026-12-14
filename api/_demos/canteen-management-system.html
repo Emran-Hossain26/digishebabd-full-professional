@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DigiShebaBD Canteen - Live demo</title>
+<!-- DigiShebaBD Canteen: clickable demo with sample data only. Nothing is saved. Layout: 1024px and wider shows the sidebar, narrower shows the bottom tab bar. -->
+<style>
+:root{
+  color-scheme:light;
+  --leaf:#1E5B3F;--leaf-ink:#fff;--leaf-soft:#E3EFE7;
+  --turmeric:#E3A21A;--turmeric-ink:#2B1E00;--turmeric-soft:#FCF1D8;--turmeric-text:#7A5200;
+  --chili:#C23A2B;--chili-soft:#FBE4E1;
+  --bg:#F5F7F4;--surface:#fff;--sunken:#EEF2EE;--line:#DCE3DD;--ink:#18211D;--muted:#5F6E66;
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Nirmala UI","Noto Sans Bengali","Hind Siliguri",Vrinda,sans-serif;
+}
+html.dark{
+  color-scheme:dark;
+  --leaf:#4FB386;--leaf-ink:#08140E;--leaf-soft:#173328;
+  --turmeric:#F0B93E;--turmeric-ink:#2B1E00;--turmeric-soft:#3A2E12;--turmeric-text:#F0B93E;
+  --chili:#EE6A5A;--chili-soft:#3B1A16;
+  --bg:#0E1512;--surface:#16201B;--sunken:#111A16;--line:#26332C;--ink:#E6EDE8;--muted:#93A39A;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+html[lang="bn"] body{font-size:16px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px;border-radius:6px}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.4rem;line-height:1.25}
+h2{font-size:1.05rem}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+svg.i{width:20px;height:20px;flex:none}
+
+/* ---------- shared kit ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--line);background:var(--surface);padding:.55rem .9rem;border-radius:10px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--sunken)}
+.btn-primary{background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink)}
+.btn-primary:hover{background:var(--leaf);filter:brightness(1.08)}
+.btn-accent{background:var(--turmeric);border-color:var(--turmeric);color:var(--turmeric-ink)}
+.btn-accent:hover{background:var(--turmeric);filter:brightness(1.05)}
+.btn-danger{color:var(--chili);border-color:var(--chili-soft)}
+.btn-sm{padding:.35rem .65rem;font-size:.87em;border-radius:8px}
+.btn-lg{padding:.8rem 1.1rem;font-size:1.05em;border-radius:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem}
+label.f{display:block;font-weight:600;font-size:.9em;margin-bottom:.3rem}
+.badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.78em;font-weight:600;padding:.12rem .5rem;border-radius:999px;background:var(--sunken);color:var(--muted);white-space:nowrap}
+.badge-success{background:var(--leaf-soft);color:var(--leaf)}
+.badge-warning{background:var(--turmeric-soft);color:var(--turmeric-text)}
+.badge-danger{background:var(--chili-soft);color:var(--chili)}
+.seg{display:inline-flex;background:var(--sunken);border-radius:11px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:.38rem .75rem;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:inline-grid;place-items:center;cursor:pointer;position:relative}
+.dot{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--chili)}
+.switch{width:46px;height:26px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked="true"]{background:var(--leaf)}
+.switch[aria-checked="true"]::after{left:23px}
+.bar{height:8px;background:var(--sunken);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:99px}
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1rem}
+.toolbar h1{margin-right:auto}
+.empty{padding:1.2rem;text-align:center;color:var(--muted)}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.login-art{background:var(--leaf);color:var(--leaf-ink);padding:3rem;display:flex;flex-direction:column;justify-content:space-between}
+.login-art .big{font-size:clamp(2rem,4vw,3.2rem);font-weight:800;line-height:1.1;max-width:12ch}
+.login-art .slotline{display:flex;gap:.6rem;flex-wrap:wrap}
+.login-art .slotline span{background:rgba(255,255,255,.14);padding:.4rem .8rem;border-radius:99px;font-weight:600}
+html.dark .login-art .slotline span{background:rgba(0,0,0,.18)}
+.login-form{display:flex;flex-direction:column;justify-content:center;padding:2rem;max-width:460px;width:100%;margin:0 auto}
+.login-form form{display:flex;flex-direction:column;gap:.9rem;margin:1.5rem 0}
+.login-top{display:flex;justify-content:flex-end;gap:.5rem;padding:1rem}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.6rem}
+.demo button{text-align:left;padding:.6rem .75rem;border:1px dashed var(--line);border-radius:10px;background:transparent;cursor:pointer}
+.demo button small{display:block;color:var(--muted)}
+.logo-mark{width:44px;height:44px;border-radius:12px;background:var(--leaf);color:var(--leaf-ink);display:grid;place-items:center;font-weight:800;font-size:1.25rem}
+.login-art .logo-mark{background:var(--turmeric);color:var(--turmeric-ink)}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:1rem .75rem}
+.side .brand{display:flex;align-items:center;gap:.6rem;padding:.25rem .4rem 1rem;font-weight:700}
+.side .brand .logo-mark{width:36px;height:36px;font-size:1rem;border-radius:10px}
+.rolechip{margin:0 .4rem .8rem;font-size:.8em}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:.7rem;border:0;background:transparent;padding:.6rem .7rem;border-radius:10px;cursor:pointer;text-align:left;font-weight:600;color:var(--muted)}
+.nav button:hover{background:var(--sunken);color:var(--ink)}
+.nav button[aria-current="page"]{background:var(--leaf-soft);color:var(--leaf)}
+.nav .cnt{margin-left:auto}
+.side .me{margin-top:auto;display:flex;align-items:center;gap:.6rem;padding:.6rem .4rem;border-top:1px solid var(--line)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--turmeric);color:var(--turmeric-ink);display:grid;place-items:center;font-weight:700;flex:none}
+.side .me div{flex:1;min-width:0;line-height:1.3}
+.side .me small{color:var(--muted)}
+.topbar{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:.6rem;padding:.8rem 1.5rem;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.topbar .title{margin-right:auto;display:flex;align-items:center;gap:.6rem;min-width:0}
+.topbar .title .logo-mark{display:none;width:32px;height:32px;font-size:.95rem;border-radius:9px}
+.shell>div{min-width:0}
+.content{padding:1.5rem;max-width:1280px}
+.tabbar{display:none}
+.only-mob{display:none}
+.mob-inline{display:none}
+
+/* ---------- employee ---------- */
+.emp{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.5rem;align-items:start}
+.emp-aside{position:sticky;top:84px;display:flex;flex-direction:column;gap:1rem}
+.hello{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.wallet{padding:1rem;display:grid;grid-template-columns:1fr 1fr;gap:.25rem 1rem}
+.wallet strong{display:block;font-size:1.35rem}
+.wallet .limit{grid-column:1/-1;margin-top:.5rem}
+.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem;margin-bottom:1rem}
+.offer{display:flex;gap:.8rem;align-items:center;padding:.85rem 1rem;border-radius:14px;background:var(--turmeric-soft);border:1px solid transparent;cursor:pointer;text-align:left;width:100%}
+.offer .em{font-size:1.8rem}
+.offer b{display:block}
+.offer small{color:var(--turmeric-text);font-weight:600}
+.offer[aria-pressed="true"]{border-color:var(--turmeric)}
+.cutoff{display:flex;align-items:center;gap:.5rem;background:var(--sunken);padding:.6rem .85rem;border-radius:12px;font-weight:600;margin-bottom:1rem}
+.cutoff b{color:var(--chili);white-space:nowrap}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:1rem;max-width:560px}
+.slots button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:.55rem .3rem;cursor:pointer;text-align:center;font-weight:600}
+.slots button small{display:block;color:var(--muted);font-size:.78em;font-weight:400}
+.slots button[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink)}
+.slots button[aria-pressed="true"] small{color:inherit;opacity:.85}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.8rem}
+.item{display:flex;flex-direction:column;overflow:hidden}
+.item .dish{height:110px;display:grid;place-items:center;font-size:3rem;background:var(--sunken);position:relative}
+.item .dish .badge{position:absolute;top:8px;left:8px;font-size:.75rem}
+.item .body{padding:.75rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.item h3{font-size:1rem;font-weight:650;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;gap:.3rem}
+.price{font-weight:700}
+.price s{color:var(--muted);font-weight:400;margin-right:.3rem}
+.item .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:.3rem}
+.qty{display:flex;align-items:center;gap:.35rem}
+.qty button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;font-size:1.05rem}
+.qty button.add{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf)}
+.qty button:disabled{opacity:.35;cursor:not-allowed}
+.item.out{opacity:.55}
+.panel{padding:1rem 1.1rem}
+.panel h2{margin-bottom:.7rem}
+.cline{display:flex;justify-content:space-between;gap:.5rem;padding:.35rem 0;border-top:1px solid var(--line)}
+.ctot{display:flex;justify-content:space-between;font-weight:700;font-size:1.1rem;padding:.6rem 0}
+.readonly{background:var(--sunken);border-radius:10px;padding:.55rem .75rem;font-size:.88em;margin:.4rem 0 .8rem}
+.cartbar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:25;background:var(--ink);color:var(--bg);border-radius:16px;padding:.65rem .65rem .65rem 1rem;display:none;align-items:center;gap:.75rem;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.cartbar .grow{flex:1}
+.cartbar small{opacity:.75;display:block}
+.section-h{display:flex;justify-content:space-between;align-items:baseline;margin:1.5rem 0 .6rem}
+
+/* the token ticket: the one bold element */
+.ticket{display:grid;grid-template-columns:1fr auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:.75rem}
+.ticket-main{padding:.9rem 1rem;min-width:0}
+.ticket-stub{width:124px;padding:.9rem .6rem;background:var(--leaf);color:var(--leaf-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-left:2px dashed var(--surface);position:relative}
+.ticket-stub::before,.ticket-stub::after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.emp-aside .ticket-stub::before,.emp-aside .ticket-stub::after{background:var(--bg)}
+.ticket-stub::before{top:-10px}.ticket-stub::after{bottom:-10px}
+.ticket-stub small{opacity:.85;font-size:.74em;line-height:1.3}
+.token{font-size:2.7rem;font-weight:800;line-height:1;margin:.15rem 0}
+.ticket.ready .ticket-stub{background:var(--turmeric);color:var(--turmeric-ink)}
+.ticket.done .ticket-stub{background:var(--sunken);color:var(--muted)}
+.barcode{margin-top:.5rem;background:#fff;border-radius:6px;padding:5px 5px 2px;width:100%}
+.barcode svg{display:block;width:100%;height:34px}
+.steps{display:flex;gap:4px;margin:.55rem 0 .3rem}
+.steps i{flex:1;height:5px;border-radius:9px;background:var(--sunken)}
+.steps i.on{background:var(--leaf)}
+.week{display:grid;grid-template-columns:110px repeat(7,1fr);gap:6px;align-items:center}
+.week .hd{text-align:center;font-size:.85em;color:var(--muted)}
+.week .hd b{display:block;font-size:1.1rem;color:var(--ink)}
+.week .sl{font-weight:600;font-size:.9em}
+.pick{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center}
+.pick[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink)}
+.pick:disabled{background:var(--sunken);border-style:dashed;cursor:not-allowed;color:var(--muted)}
+
+/* ---------- kitchen ---------- */
+.ring{position:sticky;top:70px;z-index:15;background:var(--chili);color:#fff;border-radius:14px;padding:.8rem 1rem;display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;flex-wrap:wrap;font-weight:700}
+.ring .btn{margin-left:auto;background:#fff;color:var(--chili);border-color:#fff}
+.soundbar{background:var(--turmeric-soft);color:var(--turmeric-text);padding:.65rem 1rem;border-radius:12px;margin-bottom:1rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;font-weight:600}
+.soundbar .btn{margin-left:auto}
+.pickup{display:flex;gap:.5rem}
+.pickup .input{width:190px;font-size:1.15rem;font-weight:700;letter-spacing:.08em}
+.result{padding:.75rem 1rem;border-radius:12px;font-weight:600;margin-bottom:1rem}
+.r-ok{background:var(--leaf-soft);color:var(--leaf)}
+.r-warn{background:var(--turmeric-soft);color:var(--turmeric-text)}
+.r-bad{background:var(--chili-soft);color:var(--chili)}
+.qtabs{display:none}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.col{background:var(--sunken);border-radius:16px;padding:.75rem;min-height:420px}
+.col.over{outline:2px dashed var(--leaf)}
+.col-h{display:flex;justify-content:space-between;align-items:center;padding:.15rem .3rem .65rem}
+.count{min-width:28px;height:28px;padding:0 .4rem;border-radius:9px;background:var(--surface);display:grid;place-items:center;font-weight:700}
+.ocard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem;margin-bottom:.6rem;cursor:grab}
+.ocard.new{border-color:var(--chili);box-shadow:0 0 0 3px var(--chili-soft)}
+.ocard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem}
+.otoken{font-size:2.3rem;font-weight:800;line-height:1;letter-spacing:.02em}
+.ocard ul{margin:.55rem 0;padding:0;list-style:none}
+.ocard li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:.3rem 0}
+.ocard .act{display:flex;gap:.4rem;margin-top:.5rem}
+.ocard .act .btn-primary{flex:1}
+.writehint{font-size:.82em;color:var(--turmeric-text);font-weight:600}
+.late{color:var(--chili);font-weight:700}
+.bigpick{max-width:520px;margin:0 auto;text-align:center}
+.bigpick .input{font-size:2.4rem;text-align:center;font-weight:800;letter-spacing:.15em;padding:.8rem}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1rem 0}
+.keypad button{height:58px;font-size:1.4rem;font-weight:700;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+
+/* ---------- tables (become cards on mobile) ---------- */
+.tcard{overflow-x:auto}
+table.table{width:100%;border-collapse:collapse}
+.table th,.table td{text-align:left;padding:.65rem .8rem;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+.table th{font-size:.85em;color:var(--muted);font-weight:600}
+.table tr:last-child td{border-bottom:0}
+.table .input{padding:.35rem .5rem;width:90px}
+
+/* ---------- admin ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;margin-bottom:1rem}
+.kpi{padding:1rem}
+.kpi strong{display:block;font-size:1.5rem;margin-top:.15rem}
+.kpi .delta{font-size:.82em;font-weight:600}
+.up{color:var(--leaf)}.down{color:var(--chili)}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:1rem;margin-bottom:1rem}
+.hbar{display:grid;grid-template-columns:110px 1fr 96px;gap:.6rem;align-items:center;margin-bottom:.55rem}
+.hbar .bar{height:12px}
+.hbar span:last-child{text-align:right;font-weight:600}
+.rank{display:flex;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-top:1px solid var(--line)}
+.rank:first-of-type{border-top:0}
+.legend{display:flex;gap:1rem;font-size:.85em;margin-bottom:.4rem}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:.35rem}
+.ocards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.8rem}
+.ofc{padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.ofc .top{display:flex;gap:.7rem;align-items:flex-start}
+.ofc .em{font-size:1.8rem;width:48px;height:48px;border-radius:12px;background:var(--turmeric-soft);display:grid;place-items:center;flex:none}
+.ofc .top div{flex:1;min-width:0}
+.set{max-width:760px}
+.set section{margin-bottom:1rem}
+.set h2{display:flex;align-items:center;gap:.5rem}
+.row{display:flex;align-items:center;gap:1rem;padding:.8rem 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row div{flex:1}
+.row small{display:block;color:var(--muted)}
+.row .input{width:120px}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.times label{display:block}
+.times .f{display:block;font-weight:600;font-size:.9em;margin-bottom:.3rem}
+.row .times .input{width:100%}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);padding:1.2rem;width:min(480px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.9rem 0}
+.fgrid .full{grid-column:1/-1}
+.reasons{display:flex;flex-direction:column;gap:.4rem;margin:.8rem 0}
+.reasons label{display:flex;gap:.5rem;align-items:center;border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.7rem 1rem;border-radius:12px;font-weight:600;z-index:60;display:none;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{display:block}
+
+/* ---------- cash on delivery additions ---------- */
+.duebar{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.75rem 1rem;border-radius:12px;margin-bottom:1rem;font-weight:600}
+.duebar.paused{background:var(--chili);color:#fff}
+.duebar.warn{background:var(--chili-soft);color:var(--chili)}
+.duebar .btn{margin-left:auto}
+.paycard{padding:1rem;display:grid;grid-template-columns:1fr 1fr;gap:.25rem 1rem}
+.paycard strong{display:block;font-size:1.35rem}
+.paycard p{grid-column:1/-1;font-size:.85em;color:var(--muted);margin-top:.4rem}
+.fulseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:.2rem 0 .7rem}
+.fulseg button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:.6rem .4rem;cursor:pointer;font-weight:600;text-align:center}
+.fulseg button small{display:block;font-weight:400;color:var(--muted);font-size:.78em}
+.fulseg button[aria-pressed="true"]{border-color:var(--leaf);background:var(--leaf-soft);color:var(--leaf)}
+.cashnote{background:var(--turmeric-soft);color:var(--turmeric-text);border-radius:10px;padding:.55rem .75rem;font-weight:600;font-size:.9em;margin-bottom:.8rem}
+.amt{font-size:1.45rem;font-weight:800}
+.paid-tag{color:var(--leaf);font-weight:700}
+.unpaid-tag{color:var(--chili);font-weight:700}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.8rem}
+.dcard{padding:1rem;display:flex;flex-direction:column;gap:.55rem}
+.dcard .loc{font-weight:600}
+.dcard .act{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.dcard .act .full{grid-column:1/-1}
+.cashfoot{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem;margin-top:1rem}
+.cashfoot .amt{margin-right:auto}
+.pres{padding:1rem;margin:1rem 0;text-align:left}
+.pres .act{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.8rem}
+.tabsbar{margin-bottom:1rem}
+@media (max-width:1023px){
+  .dgrid{grid-template-columns:1fr}
+  .dcard .act .btn,.pres .act .btn{padding:.8rem;font-size:1rem}
+  .tabsbar{display:flex}
+  .tabsbar button{flex:1}
+}
+
+/* ======================= MOBILE LAYOUT (<1024px) ======================= */
+@media (max-width:1023px){
+  .only-desk{display:none!important}
+  .only-mob{display:block}
+  .mob-inline{display:inline-flex}
+  .cartbar{display:flex}
+  .login{grid-template-columns:1fr}
+  .login-art{padding:1.5rem 1.25rem;gap:1.25rem}
+  .login-art .big{font-size:1.8rem}
+  .shell{grid-template-columns:1fr}
+  .side{display:none}
+  .topbar{padding:.6rem .9rem;gap:.4rem}
+  .topbar .seg button{padding:.35rem .5rem}
+  .topbar .icon-btn{width:36px;height:36px}
+  .topbar .title .logo-mark{display:grid}
+  .topbar h1{font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .content{padding:1rem .9rem calc(150px + env(safe-area-inset-bottom,0px))}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding:.35rem .25rem calc(.35rem + env(safe-area-inset-bottom,0px))}
+  .tabbar button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:.35rem 0;font-size:.72rem;font-weight:600;color:var(--muted);cursor:pointer;position:relative}
+  .tabbar button[aria-current="page"]{color:var(--leaf)}
+  .tabbar .cnt{position:absolute;top:0;left:calc(50% + 6px);font-size:.7rem;padding:0 .35rem}
+  .emp{grid-template-columns:1fr}
+  .items{grid-template-columns:1fr;gap:.6rem}
+  .item{flex-direction:row;align-items:stretch}
+  .item .dish{width:84px;height:auto;min-height:84px;font-size:2.2rem;flex:none}
+  .item .dish .badge{display:none}
+  .offers{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:85%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.25rem}
+  .offer{scroll-snap-align:start}
+  .slots{max-width:none}
+  .week{grid-template-columns:72px repeat(7,minmax(38px,1fr));overflow-x:auto}
+  .ring{top:58px}
+  .qtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--sunken);padding:4px;border-radius:12px;margin-bottom:.8rem}
+  .qtabs button{border:0;background:transparent;border-radius:9px;padding:.55rem .2rem;font-weight:700;color:var(--muted);cursor:pointer}
+  .qtabs button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
+  .cols{display:block}
+  .col{display:none;background:transparent;padding:0;min-height:0}
+  .col.active{display:block}
+  .col-h{display:none}
+  .ocard{cursor:default}
+  .ocard .act .btn{padding:.75rem 1rem;font-size:1rem}
+  .grid2{grid-template-columns:1fr}
+  .hbar{grid-template-columns:84px 1fr 84px}
+  .fgrid{grid-template-columns:1fr}
+  /* tables turn into stacked cards */
+  .tcard{background:transparent;border:0;overflow:visible}
+  .table thead{display:none}
+  .table,.table tbody,.table tr,.table td{display:block;width:100%}
+  .table tr{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .85rem;margin-bottom:.6rem}
+  .table td{border:0;padding:.35rem 0;display:flex;justify-content:space-between;align-items:center;gap:1rem;white-space:normal}
+  .table td::before{content:attr(data-label);color:var(--muted);font-size:.85em}
+  .table td.lead{font-weight:700;font-size:1.05rem}
+  .table td.lead::before{content:none}
+  .table tr:last-child td{border:0}
+  .row{flex-wrap:wrap}
+  .times{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){
+  .ocard.new{animation:pulse 1.2s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 var(--chili)}100%{box-shadow:0 0 0 10px transparent}}
+}
+
+.badge .i,.paid-tag .i,.loc .i,.cutoff .i,.cashnote .i,.writehint .i,.btn .i,[data-ful] .i,[data-htab] .i{width:15px;height:15px;margin-right:3px;vertical-align:-3px}
+.item .dish .i{width:2.6rem;height:2.6rem;color:var(--leaf)}
+.offer .em .i,.ofc .em .i{width:1.6rem;height:1.6rem}
+.rank .i,td.lead .i{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.keypad .i{width:22px;height:22px}
+.logo-mark .i{width:60%;height:60%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ================= helpers ================= */
+const BN="০১২৩৪৫৬৭৮৯";
+const S={
+  lang:"en",role:null,page:null,slot:"lunch",cart:{lunch:{},snacks:{},dinner:{}},my:[],seq:1030,
+  ful:"delivery",loc:"Accounts, 3rd floor, desk 12",
+  sound:false,ringing:false,kTab:"pending",hTab:"pickup",offerFilter:null,mSlot:"lunch",pick:null,
+  pub:{lunch:true,snacks:true,dinner:false},
+  book:new Set(["2-lunch","2-snacks","3-lunch","4-lunch","4-snacks","7-lunch","7-dinner"]),
+  handed:{"Kamal Hossain":true},
+  set:{ordering:true,delivery:true,pickup:true,blockDues:true,grace:60,push:true,alarm:2,tokenCheck:true,barcode:false,autoAccept:false,
+       cut:{lunch:"11:00",snacks:"15:30",dinner:"18:30"}}
+};
+const w=(en,bn)=>S.lang==="bn"?bn:en;
+const n=x=>{const s=String(x);return S.lang==="bn"?s.replace(/\d/g,d=>BN[d]):s};
+const num=x=>n(Number(x).toLocaleString("en-IN"));
+const money=x=>"৳"+num(x);
+const nm=o=>S.lang==="bn"?o.bn:o.en;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const I={
+ home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
+ ticket:"M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z M13 6v12",
+ cal:"M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4",
+ queue:"M4 5h7v14H4z M13 5h7v8h-7z",
+ hand:"M4 8V5h3 M17 5h3v3 M20 16v3h-3 M7 19H4v-3 M8 12h8",
+ bike:"M5 17a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19 17a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M5 14l4-7h5l5 7 M9 7l3 7h2",
+ cash:"M3 7h18v10H3z M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M6 10v4 M18 10v4",
+ menu:"M7 3v8a2 2 0 0 0 2 2v8 M5 3v6 M9 3v6 M17 3c-2 2-2 6 0 8v10",
+ tag:"M3 12V4h8l10 10-8 8z M7.5 7.5h.01",
+ chart:"M4 20V10 M10 20V4 M16 20v-7 M2 20h20",
+ users:"M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1 M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M22 19v-1a4 4 0 0 0-3-3.9 M16 4.1a3 3 0 0 1 0 5.8",
+ sliders:"M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M20 18h0 M16 4v4 M10 10v4 M18 16v4",
+ shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4",
+ out:"M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10",
+ bell:"M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0",
+ moon:"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
+ plus:"M12 5v14 M5 12h14",
+ sound:"M4 9v6h4l5 4V5L8 9z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12",
+ pin:"M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z M12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+ check:"M5 12l5 5L20 7",
+ pencil:"M4 20h4L19 9l-4-4L4 16z M14 6l4 4",
+ star:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+ back:"M21 5H9l-6 7 6 7h12z M13 9l4 6 M17 9l-4 6",
+ clock:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2",
+ store:"M3 9l2-5h14l2 5 M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z M5 13v7h14v-7",
+ bowl:"M3 11h18a9 9 0 0 1-18 0z M8 7c0-2 2-2 2-4 M13 7c0-2 2-2 2-4",
+ fish:"M3 12c4-6 11-6 15 0-4 6-11 6-15 0z M18 12l3-3v6z M8 11h.01",
+ leaf:"M5 19c0-9 5-14 15-14 0 10-5 15-14 15 M5 19l8-8",
+ pot:"M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z M2 10h20 M9 6c0-2 2-2 2-4 M14 6c0-2 2-2 2-4",
+ snack:"M4 19L12 5l8 14z M9 14h6",
+ cup:"M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z M17 10h2a2 2 0 0 1 0 4h-2 M8 3v2 M12 3v2",
+ bread:"M5 10a4 4 0 0 1 4-5h6a4 4 0 0 1 4 5v9H5z M9 14h6",
+ bolt:"M13 2L4 14h6l-1 8 9-12h-6z"
+};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]}"/></svg>`;
+
+/* ================= sample data ================= */
+const SLOT_LIST=["lunch","snacks","dinner"];
+const SLOT={lunch:{en:"Lunch",bn:"দুপুরের খাবার",serve:"13:00–14:30",left:[1,12]},
+            snacks:{en:"Evening snacks",bn:"সন্ধ্যার নাস্তা",serve:"17:00–18:00",left:[5,42]},
+            dinner:{en:"Dinner",bn:"রাতের খাবার",serve:"20:00–21:30",left:[8,42]}};
+const MENU={
+ lunch:[
+  {id:1,en:"Chicken biryani",bn:"চিকেন বিরিয়ানি",p:140,stock:40,sold:31,special:1,e:"bowl",r:4.6},
+  {id:2,en:"Rice with rui fish curry",bn:"ভাত ও রুই মাছের ঝোল",p:110,stock:30,sold:30,e:"fish",r:4.4},
+  {id:3,en:"Rice, dal & mixed vegetables",bn:"ভাত, ডাল ও মিক্সড সবজি",p:70,stock:null,sold:52,veg:1,e:"leaf",r:4.1},
+  {id:4,en:"Beef bhuna with rice",bn:"ভাতের সাথে গরুর ভুনা",p:160,stock:25,sold:22,spicy:1,e:"pot",r:4.7}],
+ snacks:[
+  {id:5,en:"Singara, 2 pieces",bn:"সিঙ্গারা, ২টি",p:20,stock:120,sold:14,veg:1,special:1,e:"snack",r:4.5},
+  {id:6,en:"Chicken roll",bn:"চিকেন রোল",p:50,stock:40,sold:9,e:"snack",r:4.2},
+  {id:7,en:"Chotpoti",bn:"চটপটি",p:40,stock:35,sold:6,veg:1,spicy:1,e:"bowl",r:4.3},
+  {id:8,en:"Milk tea",bn:"দুধ চা",p:10,stock:null,sold:21,veg:1,e:"cup",r:4.0}],
+ dinner:[
+  {id:9,en:"Egg khichuri",bn:"ডিম খিচুড়ি",p:90,stock:50,sold:4,special:1,e:"pot",r:4.5},
+  {id:10,en:"Chicken curry with rice",bn:"ভাতের সাথে মুরগির তরকারি",p:130,stock:40,sold:2,e:"pot",r:4.3},
+  {id:11,en:"Ruti & vegetables",bn:"রুটি ও সবজি",p:60,stock:null,sold:0,veg:1,e:"bread",r:3.9}]
+};
+const itemById=id=>Object.values(MENU).flat().find(i=>i.id===id);
+const slotOf=id=>SLOT_LIST.find(s=>MENU[s].some(i=>i.id===id));
+const avail=i=>i.stock===null?Infinity:i.stock-i.sold;
+let OFFERS=[
+ {id:1,e:"bowl",en:"Biryani Monday",bn:"বিরিয়ানি সোমবার",sen:"15% off chicken biryani",sbn:"চিকেন বিরিয়ানিতে ১৫% ছাড়",type:"percent",val:15,target:"item",tid:1,till:"2026-11-30",active:true},
+ {id:2,e:"cup",en:"Tea time",bn:"চায়ের সময়",sen:"৳5 off every snack",sbn:"প্রতিটি নাস্তায় ৳৫ ছাড়",type:"fixed",val:5,target:"slot",tid:"snacks",till:"2026-11-15",active:true},
+ {id:3,e:"tag",en:"Friday family pack",bn:"শুক্রবার ফ্যামিলি প্যাক",sen:"10% off the whole dinner menu",sbn:"রাতের পুরো মেন্যুতে ১০% ছাড়",type:"percent",val:10,target:"slot",tid:"dinner",till:"2026-12-31",active:false}
+];
+function offerHits(o,item){return o.target==="all"||(o.target==="item"&&o.tid===item.id)||(o.target==="slot"&&o.tid===slotOf(item.id));}
+function priceOf(item){
+  let best=null;
+  OFFERS.forEach(o=>{ if(!o.active||!offerHits(o,item))return;
+    const off=o.type==="percent"?Math.round(item.p*o.val/100):Math.min(o.val,item.p);
+    if(!best||off>best.off)best={o,off}; });
+  return {base:item.p,final:item.p-(best?best.off:0),offer:best&&best.o};
+}
+const amtOf=lines=>lines.reduce((a,[id,q])=>a+priceOf(itemById(id)).final*q,0);
+let K=[
+ {tk:1018,name:"Nusrat Jahan",dept:"Accounts",it:[[1,1]],st:"ready",age:16,ful:"pickup"},
+ {tk:1021,name:"Tanvir Hasan",dept:"IT",it:[[4,1]],st:"ready",age:12,ful:"delivery",loc:"IT, 4th floor, desk 3"},
+ {tk:1023,name:"Rubel Mia",dept:"Sales",it:[[3,1]],st:"out_for_delivery",age:14,ful:"delivery",loc:"Sales, 2nd floor",runner:"Jamal Mia"},
+ {tk:1022,name:"Farzana Akter",dept:"HR",it:[[3,1]],st:"preparing",age:9,ful:"delivery",loc:"HR, 3rd floor, room 305"},
+ {tk:1024,name:"Arif Chowdhury",dept:"Sales",it:[[1,2]],st:"preparing",age:7,ful:"pickup",note:"Less spicy"},
+ {tk:1026,name:"Sabbir Ahmed",dept:"Store",it:[[4,1],[3,1]],st:"pending",age:4,ful:"delivery",loc:"Store, ground floor"},
+ {tk:1027,name:"Mitu Rahman",dept:"Sales",it:[[1,1]],st:"pending",age:3,ful:"pickup"},
+ {tk:1029,name:"Board meeting (bulk)",dept:"Admin",it:[[1,6]],st:"pending",age:1,ful:"delivery",loc:"Conference room, 5th floor",note:"Deliver 12:45"}
+];
+K.forEach(o=>o.amt=amtOf(o.it));
+let DONE=[
+ {tk:1004,date:"31 Oct",name:"Sabbir Ahmed",dept:"Store",amt:160,pay:"unpaid",old:true},
+ {tk:1011,date:"1 Nov",name:"Arif Chowdhury",dept:"Sales",amt:280,pay:"unpaid",old:true},
+ {tk:1012,date:"1 Nov",name:"Arif Chowdhury",dept:"Sales",amt:50,pay:"unpaid",old:true},
+ {tk:1009,date:"today",name:"Mitu Rahman",dept:"Sales",amt:70,pay:"unpaid",old:false}
+];
+const COLL_BASE={"Kamal Hossain":[3240,28],"Jamal Mia":[1560,14]};
+let MEMBERS=[
+ ["Rahim Uddin","EMP-1042","Accounts",false,false],["Nusrat Jahan","EMP-1007","Accounts",false,false],
+ ["Tanvir Hasan","EMP-1118","IT",false,false],["Jamal Mia","EMP-3012","Admin",true,false],
+ ["Arif Chowdhury","EMP-1131","Sales",false,false],["Sabbir Ahmed","EMP-1150","Store",false,false],
+ ["Mitu Rahman","EMP-1099","Sales",false,false],["Rina Akter","EMP-3020","Admin",true,true]
+];
+let STAFF=[["Kamal Hossain","EMP-2001","Canteen","moderator"],["Rina Begum","EMP-2004","Canteen","moderator"],
+           ["Shirin Akter","EMP-0310","Management","admin"],["Faisal Ahmed","EMP-0102","IT","super"]];
+const USERS={
+ employee:{name:"Rahim Uddin",bn:"রহিম উদ্দিন",id:"EMP-1042",dept:"Accounts",phone:"01700-000001",ini:"R"},
+ runner:{name:"Jamal Mia",bn:"জামাল মিয়া",id:"EMP-3012",dept:"Admin",phone:"01700-000002",ini:"J"},
+ moderator:{name:"Kamal Hossain",bn:"কামাল হোসেন",id:"EMP-2001",dept:"Canteen",ini:"K"},
+ admin:{name:"Shirin Akter",bn:"শিরিন আক্তার",id:"EMP-0310",dept:"Management",ini:"S"},
+ super:{name:"Faisal Ahmed",bn:"ফয়সাল আহমেদ",id:"EMP-0102",dept:"IT",ini:"F"}
+};
+const me=()=>USERS[S.role].name;
+const ROLE_NAME=r=>({employee:w("Employee","এমপ্লয়ী"),runner:w("Office assistant (delivery)","অফিস সহকারী (ডেলিভারি)"),moderator:w("Moderator","মডারেটর"),admin:w("Canteen admin","ক্যান্টিন অ্যাডমিন"),super:w("Super admin","সুপার অ্যাডমিন")}[r]);
+const myDues=()=>DONE.filter(d=>d.mine&&d.pay==="unpaid");
+const paused=()=>S.set.blockDues&&myDues().some(d=>d.old);
+const duesOf=name=>DONE.filter(d=>d.name===name&&d.pay==="unpaid");
+function NAV(){
+  const pend=K.filter(o=>o.st==="pending").length;
+  const toDeliver=K.filter(o=>o.ful==="delivery"&&o.st==="ready").length;
+  const duePeople=new Set(DONE.filter(d=>d.pay==="unpaid").map(d=>d.name)).size;
+  const open=S.my.filter(o=>!["delivered","not_received"].includes(o.st)).length;
+  return {
+   employee:[["home","home",w("Menu","মেন্যু")],["orders","ticket",w("My orders","আমার অর্ডার"),open],["booking","cal",w("Book ahead","আগাম বুকিং")]],
+   runner:[["delivery","bike",w("Deliveries","ডেলিভারি"),toDeliver],["dues","cash",w("Dues","বকেয়া")],["home","home",w("Menu","মেন্যু")],["orders","ticket",w("My orders","আমার অর্ডার"),open]],
+   moderator:[["queue","queue",w("Kitchen queue","কিচেন কিউ"),pend],["handover","hand",w("Hand over","হস্তান্তর"),toDeliver],["dues","cash",w("Dues","বকেয়া"),duePeople],["menu","menu",w("Menu & stock","মেন্যু ও স্টক")],["offers","tag",w("Offers","অফার")]],
+   admin:[["dash","chart",w("Dashboard","ড্যাশবোর্ড")],["dues","cash",w("Dues","বকেয়া"),duePeople],["members","users",w("Members","সদস্য")],["offers","tag",w("Offers","অফার")],["settings","sliders",w("Settings","সেটিংস")]],
+   super:[["dash","chart",w("Dashboard","ড্যাশবোর্ড")],["dues","cash",w("Dues","বকেয়া"),duePeople],["members","users",w("Members","সদস্য")],["offers","tag",w("Offers","অফার")],["settings","sliders",w("Settings","সেটিংস")],["access","shield",w("Access","অ্যাক্সেস")]]
+  }[S.role];
+}
+
+/* ================= render ================= */
+const app=document.getElementById("app");
+function render(){
+  document.documentElement.lang=S.lang;
+  if(!S.role){app.innerHTML=login();return;}
+  const nav=NAV(), cur=nav.find(x=>x[0]===S.page)||nav[0], u=USERS[S.role];
+  const navBtns=()=>nav.map(([k,i,l,c])=>`<button data-page="${k}" ${k===cur[0]?'aria-current="page"':""}>${ic(i)}<span>${l}</span>${c?`<span class="badge badge-danger cnt num">${n(c)}</span>`:""}</button>`).join("");
+  const page={home:pgHome,orders:pgOrders,booking:pgBooking,delivery:pgDelivery,queue:pgQueue,handover:pgHandover,dues:pgDues,menu:pgMenu,offers:pgOffers,dash:pgDash,members:pgMembers,settings:pgSettings,access:pgAccess}[cur[0]];
+  app.innerHTML=`<div class="shell">
+    <aside class="side">
+      <div class="brand"><span class="logo-mark">${ic("bolt")}</span>${w("DigiShebaBD Canteen","ডিজিশেবা বিডি ক্যান্টিন")}</div>
+      <span class="badge badge-success rolechip">${ROLE_NAME(S.role)}</span>
+      <nav class="nav">${navBtns()}</nav>
+      <div class="me"><span class="avatar">${u.ini}</span><div><b>${w(u.name,u.bn)}</b><br><small>${u.id}, ${u.dept}</small></div>
+      <button class="icon-btn" data-act="logout" aria-label="${w("Sign out","সাইন আউট")}">${ic("out")}</button></div>
+    </aside>
+    <div>
+      <header class="topbar">
+        <div class="title"><span class="logo-mark">${ic("bolt")}</span><h1>${cur[2]}</h1></div>
+        ${langSeg()}
+        <button class="icon-btn" data-act="theme" aria-label="${w("Day/night","দিন/রাত")}">${ic("moon")}</button>
+        <button class="icon-btn only-desk" aria-label="${w("Notifications","নোটিফিকেশন")}">${ic("bell")}<span class="dot"></span></button>
+        <button class="icon-btn only-mob" data-act="logout" aria-label="${w("Sign out","সাইন আউট")}">${ic("out")}</button>
+      </header>
+      <main class="content">${page()}</main>
+    </div>
+    <nav class="tabbar">${navBtns()}</nav>
+  </div>`;
+}
+const langSeg=()=>`<div class="seg" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${S.lang==="en"}">EN</button><button data-lang="bn" aria-pressed="${S.lang==="bn"}">বাংলা</button></div>`;
+
+/* ---------- login ---------- */
+function login(){
+  const demo=["employee","runner","moderator","admin","super"].map(r=>`<button data-login="${r}"><b>${ROLE_NAME(r)}</b><small>${w(USERS[r].name,USERS[r].bn)}</small></button>`).join("");
+  return `<div class="login">
+   <section class="login-art">
+     <div style="display:flex;align-items:center;gap:.7rem"><span class="logo-mark">${ic("bolt")}</span><b style="font-size:1.15rem">${w("DigiShebaBD Canteen","ডিজিশেবা বিডি ক্যান্টিন")}</b></div>
+     <p class="big">${w("Order from your desk. Pay when it arrives.","ডেস্ক থেকে অর্ডার করুন। খাবার এলে টাকা দিন।")}</p>
+     <div class="slotline">${SLOT_LIST.map(s=>`<span>${nm(SLOT[s])} ${n(SLOT[s].serve)}</span>`).join("")}</div>
+   </section>
+   <section>
+     <div class="login-top">${langSeg()}<button class="icon-btn" data-act="theme" aria-label="Day/night">${ic("moon")}</button></div>
+     <div class="login-form">
+       <h1>${w("Sign in","সাইন ইন")}</h1>
+       <p class="muted">${w("Use your office account. Your panel opens by your role.","অফিসের অ্যাকাউন্ট দিয়ে ঢুকুন। আপনার রোল অনুযায়ী প্যানেল খুলবে।")}</p>
+       <form id="loginForm">
+         <div><label class="f" for="lid">${w("Employee ID or email","এমপ্লয়ী আইডি বা ইমেইল")}</label><input class="input" id="lid" value="EMP-1042" autocomplete="username"></div>
+         <div><label class="f" for="lpw">${w("Password","পাসওয়ার্ড")}</label><input class="input" id="lpw" type="password" value="password" autocomplete="current-password"></div>
+         <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" checked> ${w("Keep me signed in","সাইন ইন রাখুন")}</label>
+         <button class="btn btn-primary btn-lg">${w("Sign in","সাইন ইন")}</button>
+       </form>
+       <p class="muted" style="font-size:.85em">${w("Demo: sign in as","ডেমো: যে হিসেবে ঢুকবেন")}</p>
+       <div class="demo">${demo}</div>
+       <p class="muted" style="font-size:.8em;margin-top:1rem">${w("Sample data only. Nothing is saved.","শুধু নমুনা তথ্য। কিছু সংরক্ষিত হয় না।")}</p>
+     </div>
+   </section></div>`;
+}
+
+/* ---------- shared bits ---------- */
+function barcode(code){
+  let x=0,b="";const pat="11010010000"+String(code).split("").map(d=>(+d*7+3).toString(2).padStart(6,"1")+"0").join("")+"1100011101011";
+  for(const c of pat){if(c==="1")b+=`<rect x="${x}" width="1" height="34"/>`;x++;}
+  return `<div class="barcode"><svg viewBox="0 0 ${x} 34" preserveAspectRatio="none" fill="#111">${b}</svg></div>`;
+}
+const stLabel=(s,ful)=>({pending:w("Waiting","অপেক্ষমাণ"),accepted:w("Accepted","গৃহীত"),preparing:w("Cooking","রান্না হচ্ছে"),
+  ready:ful==="pickup"?w("Ready, collect at the counter","প্রস্তুত, কাউন্টার থেকে নিন"):w("Ready, delivery soon","প্রস্তুত, শিগগির আসছে"),
+  out_for_delivery:w("On the way to your desk","আপনার ডেস্কে আসছে"),delivered:w("Received","পেয়েছেন"),not_received:w("Not received","নেওয়া হয়নি")}[s]);
+const fulBadge=o=>o.ful==="delivery"?`<span class="badge badge-success">${ic("bike")} ${w("Desk","ডেস্ক")}</span>`:`<span class="badge">${ic("store")} ${w("Counter","কাউন্টার")}</span>`;
+const payBadge=p=>p==="paid"?`<span class="badge badge-success">${ic("check")} ${w("Paid","পরিশোধিত")}</span>`:`<span class="badge badge-danger">${w("Unpaid","বাকি")}</span>`;
+const items=lines=>lines.map(([id,q])=>`${nm(itemById(id))} × ${n(q)}`).join("<br>");
+function tickets(list){
+  if(!list.length)return `<div class="card empty">${w("No orders today yet. Pick a meal from the menu.","আজ এখনো কোনো অর্ডার নেই। মেন্যু থেকে খাবার বাছুন।")}</div>`;
+  return list.map(o=>{
+   const steps=o.ful==="delivery"?["pending","preparing","ready","out_for_delivery","delivered"]:["pending","preparing","ready","delivered"];
+   const idx=steps.indexOf(o.st==="accepted"?"pending":o.st);
+   const cls=o.st==="ready"||o.st==="out_for_delivery"?"ready":(o.st==="delivered"||o.st==="not_received")?"done":"";
+   return `<div class="ticket ${cls}">
+    <div class="ticket-main">
+      <div class="meta"><span class="badge ${cls==="ready"?"badge-warning":cls==="done"?"":"badge-success"}">${stLabel(o.st,o.ful)}</span>${fulBadge(o)}</div>
+      <h3 style="margin:.35rem 0 .1rem">${nm(SLOT[o.slot])}</h3>
+      <div class="muted" style="font-size:.88em">${items(o.lines)}${o.ful==="delivery"?`<br>${ic("pin")} ${esc(o.loc)}`:""}</div>
+      ${o.st==="not_received"?"":`<div class="steps">${steps.map((s,i)=>`<i class="${i<=idx?"on":""}"></i>`).join("")}</div>`}
+      ${o.st==="not_received"?`<span class="muted">${w("Nothing to pay.","কোনো টাকা দিতে হবে না।")}</span>`:o.pay==="paid"?`<span class="paid-tag num">${ic("check")} ${w("Paid","পরিশোধিত")} ${money(o.total)}</span>`:o.st==="delivered"?`<span class="unpaid-tag num">${w("Unpaid","বাকি")} ${money(o.total)}</span>`:`<b class="num">${w("Pay in cash","নগদ দেবেন")} ${money(o.total)}</b>`}
+    </div>
+    <div class="ticket-stub"><small>${w("Token","টোকেন")}</small><span class="token num">${n(o.tk)}</span>
+      ${S.set.barcode?barcode(o.tk):""}
+      <small style="margin-top:.35rem">${o.ful==="delivery"?w("Match it with the packet","প্যাকেটের নম্বরের সাথে মেলান"):w("Say this number at the counter","কাউন্টারে এই নম্বর বলুন")}</small></div>
+   </div>`;}).join("");
+}
+function duesBar(){
+  const d=myDues(); if(!d.length)return "";
+  const total=d.reduce((a,x)=>a+x.amt,0);
+  if(paused())return `<div class="duebar paused" role="alert">${ic("cash")} ${w(`Ordering is paused. You owe ${money(total)}. Pay the canteen to order again.`,`অর্ডার বন্ধ আছে। আপনার বকেয়া ${money(total)}। ক্যান্টিনে টাকা দিলে আবার অর্ডার করতে পারবেন।`)}</div>`;
+  return `<div class="duebar warn">${ic("cash")} ${w(`You owe ${money(total)}. Pay within ${S.set.grace} minutes, or new orders will pause.`,`আপনার বকেয়া ${money(total)}। ${n(S.set.grace)} মিনিটের মধ্যে দিন, নইলে নতুন অর্ডার বন্ধ হবে।`)}<button class="btn btn-sm" data-act="later">${w("Mockup: 1 hour later","মকআপ: ১ ঘণ্টা পরে")}</button></div>`;
+}
+function payCard(){
+  const unpaid=myDues().reduce((a,x)=>a+x.amt,0), paid=3420+DONE.filter(d=>d.mine&&d.pay==="paid").reduce((a,x)=>a+x.amt,0);
+  return `<div class="card paycard">
+    <div><span class="muted">${w("Unpaid","বাকি")}</span><strong class="num ${unpaid?"down":""}">${money(unpaid)}</strong></div>
+    <div><span class="muted">${w("Paid this month","এ মাসে দিয়েছেন")}</span><strong class="num">${money(paid)}</strong></div>
+    <p>${ic("cash")} ${w("Cash on delivery: pay when you get your food.","ক্যাশ অন ডেলিভারি: খাবার হাতে পেলে টাকা দিন।")}</p>
+  </div>`;
+}
+function cartData(){
+  const lines=Object.entries(S.cart[S.slot]).filter(([,q])=>q>0).map(([id,q])=>[+id,q]);
+  let sub=0,disc=0;lines.forEach(([id,q])=>{const p=priceOf(itemById(id));sub+=p.base*q;disc+=(p.base-p.final)*q;});
+  return {lines,sub,disc,total:sub-disc,qty:lines.reduce((a,[,q])=>a+q,0)};
+}
+function checkoutHTML(){
+  const u=USERS[S.role], c=cartData();
+  if(!S.set.delivery)S.ful="pickup"; if(!S.set.pickup)S.ful="delivery";
+  return `${c.lines.map(([id,q])=>{const it=itemById(id),p=priceOf(it);return `<div class="cline"><span>${nm(it)} × ${n(q)}</span><span class="num">${money(p.final*q)}</span></div>`}).join("")}
+   ${c.disc?`<div class="cline"><span class="muted">${w("Offer discount","অফার ছাড়")}</span><span class="num up">−${money(c.disc)}</span></div>`:""}
+   <div class="ctot"><span>${w("Total","মোট")}</span><span class="num">${money(c.total)}</span></div>
+   <div class="fulseg" role="group">
+     ${S.set.delivery?`<button type="button" data-ful="delivery" aria-pressed="${S.ful==="delivery"}">${ic("bike")} ${w("Desk delivery","ডেস্কে ডেলিভারি")}<small>${w("We bring it to you","আমরা পৌঁছে দেব")}</small></button>`:""}
+     ${S.set.pickup?`<button type="button" data-ful="pickup" aria-pressed="${S.ful==="pickup"}">${ic("store")} ${w("Counter pickup","কাউন্টার থেকে নেব")}<small>${w("Collect with token","টোকেন দেখিয়ে নিন")}</small></button>`:""}
+   </div>
+   ${S.ful==="delivery"?`<label class="f" for="locIn">${w("Where should we bring it?","কোথায় পৌঁছাব?")}</label><input class="input" id="locIn" value="${esc(S.loc)}" maxlength="120" style="margin-bottom:.7rem">`:""}
+   <div class="readonly">${u.name}, ${u.id}<br>${u.dept}, ${n(u.phone)}</div>
+   <div class="cashnote">${ic("cash")} ${w(`Pay ${money(c.total)} in cash when you get your food.`,`খাবার হাতে পেলে ${money(c.total)} নগদ দিন।`)}</div>`;
+}
+function pgHome(){
+  const c=cartData(), [h,m]=SLOT[S.slot].left, published=S.pub[S.slot], blocked=paused();
+  let list=MENU[S.slot];
+  const fo=S.offerFilter&&OFFERS.find(o=>o.id===S.offerFilter&&o.active);
+  if(fo)list=Object.values(MENU).flat().filter(i=>offerHits(fo,i)&&slotOf(i.id)===S.slot);
+  const activeOffers=OFFERS.filter(o=>o.active);
+  const card=i=>{
+    const a=avail(i),out=a<=0,q=S.cart[S.slot][i.id]||0,p=priceOf(i);
+    return `<article class="card item ${out?"out":""}">
+      <div class="dish" aria-hidden="true">${ic(i.e)}${i.special?`<span class="badge badge-warning">${w("Today's special","আজকের স্পেশাল")}</span>`:""}</div>
+      <div class="body">
+        <h3>${nm(i)}</h3>
+        <div class="meta">
+          <span class="badge">${ic("star")} ${n(i.r.toFixed(1))}</span>
+          ${i.special?`<span class="badge badge-warning mob-inline">${w("Special","স্পেশাল")}</span>`:""}
+          ${i.veg?`<span class="badge badge-success">${w("Veg","নিরামিষ")}</span>`:""}
+          ${i.spicy?`<span class="badge badge-danger">${w("Spicy","ঝাল")}</span>`:""}
+          ${out?`<span class="badge badge-danger">${w("Stock out","স্টক শেষ")}</span>`:a<=5?`<span class="badge badge-warning">${w(`${a} left`,`আর ${n(a)}টি`)}</span>`:""}
+        </div>
+        <div class="foot">
+          <span class="price num">${p.offer?`<s>${money(p.base)}</s>`:""}${money(p.final)}</span>
+          <div class="qty">
+            ${q?`<button data-dec="${i.id}" aria-label="${w("Remove one","একটি কমান")}">−</button><b class="num" style="min-width:1.2em;text-align:center">${n(q)}</b>`:""}
+            <button class="add" data-inc="${i.id}" ${out||!published||blocked||q>=Math.min(3,a)?"disabled":""} aria-label="${w("Add","যোগ করুন")}">+</button>
+          </div>
+        </div>
+      </div></article>`;};
+  return `<div class="emp"><div>
+     <div class="hello"><div><p class="muted">${w("Monday, 2 November 2026","সোমবার, ২ নভেম্বর ২০২৬")}</p><h1>${w(`Good morning, ${USERS[S.role].name.split(" ")[0]}`,`শুভ সকাল, ${USERS[S.role].bn.split(" ")[0]}`)}</h1></div></div>
+     ${duesBar()}
+     <div class="only-mob" style="margin-bottom:1rem">${payCard()}</div>
+     ${activeOffers.length?`<div class="offers">${activeOffers.map(o=>`<button class="offer" data-offer="${o.id}" aria-pressed="${S.offerFilter===o.id}"><span class="em">${ic(o.e)}</span><span><b>${esc(nm(o))}</b><small>${esc(S.lang==="bn"?o.sbn:o.sen)}</small></span></button>`).join("")}</div>`:""}
+     <div class="cutoff">${ic("clock")} ${published?w(`${nm(SLOT[S.slot])} orders close in`,`${nm(SLOT[S.slot])} অর্ডার বন্ধ হবে`)+` <b class="num">${w(`${h}h ${m}m`,`${n(h)} ঘণ্টা ${n(m)} মিনিটে`)}</b> <span class="muted">(${n(S.set.cut[S.slot])})</span>`:w("This menu is not published yet. Check back soon.","এই মেন্যু এখনো প্রকাশ হয়নি। একটু পরে দেখুন।")}</div>
+     <div class="slots" role="group">${SLOT_LIST.map(s=>`<button data-slot="${s}" aria-pressed="${s===S.slot}">${nm(SLOT[s])}<small class="num">${n(SLOT[s].serve)}</small></button>`).join("")}</div>
+     ${fo?`<p style="margin-bottom:.6rem">${w("Showing items in","দেখানো হচ্ছে")}: <b>${esc(nm(fo))}</b> <button class="btn btn-sm" data-offer="${fo.id}">${w("Show all","সব দেখুন")}</button></p>`:""}
+     <div class="items">${published?(list.length?list.map(card).join(""):`<div class="card empty">${w("No items for this offer in this meal.","এই বেলায় এই অফারের কোনো আইটেম নেই।")}</div>`):""}</div>
+     <div class="only-mob"><div class="section-h"><h2>${w("Today's orders","আজকের অর্ডার")}</h2></div>${tickets(S.my)}</div>
+   </div>
+   <aside class="emp-aside only-desk">${payCard()}
+     <div class="card panel"><h2>${w("Your order","আপনার অর্ডার")}, ${nm(SLOT[S.slot])}</h2>
+       ${c.qty?checkoutHTML()+`<button class="btn btn-primary btn-lg" style="width:100%" data-act="place" ${blocked?"disabled":""}>${w("Place order","অর্ডার করুন")}</button>`
+        :`<p class="muted">${blocked?w("Pay your due to order again.","বকেয়া দিলে আবার অর্ডার করতে পারবেন।"):w("Tap + on a meal to add it here.","খাবারের পাশে + চাপুন, এখানে যোগ হবে।")}</p>`}
+     </div>
+     <div><h2 style="margin-bottom:.6rem">${w("Today's orders","আজকের অর্ডার")}</h2>${tickets(S.my)}</div></aside>
+  </div>
+  ${c.qty&&!blocked?`<div class="cartbar"><div class="grow"><b class="num">${money(c.total)}</b><small>${w(`${c.qty} items`,`${n(c.qty)}টি আইটেম`)}, ${nm(SLOT[S.slot])}${c.disc?`, ${w("saved","সাশ্রয়")} ${money(c.disc)}`:""}</small></div><button class="btn btn-accent" data-act="checkout">${w("Next","পরবর্তী")}</button></div>`:""}`;
+}
+function pgOrders(){
+  const hist=[["31 Oct","lunch",[[4,1]],160,"paid"],["30 Oct","snacks",[[5,1],[8,1]],30,"paid"],["30 Oct","lunch",[[1,1]],140,"paid"],["29 Oct","dinner",[[9,1]],90,"paid"]];
+  return `<div class="grid2"><div><h2 style="margin-bottom:.7rem">${w("Today","আজ")}</h2>${tickets(S.my)}</div>
+   <div><h2 style="margin-bottom:.7rem">${w("Earlier this month","এ মাসে আগে")}</h2>
+   <div class="card tcard"><table class="table"><thead><tr><th>${w("Date","তারিখ")}</th><th>${w("Meal","বেলা")}</th><th>${w("Items","আইটেম")}</th><th>${w("Amount","টাকা")}</th><th>${w("Payment","পেমেন্ট")}</th></tr></thead><tbody>
+   ${hist.map(([d,s,l,a,p])=>`<tr><td class="lead num">${n(d)}</td><td data-label="${w("Meal","বেলা")}">${nm(SLOT[s])}</td><td data-label="${w("Items","আইটেম")}">${l.map(([id,q])=>`${nm(itemById(id))} × ${n(q)}`).join(", ")}</td><td data-label="${w("Amount","টাকা")}" class="num">${money(a)}</td><td data-label="${w("Payment","পেমেন্ট")}">${payBadge(p)}</td></tr>`).join("")}
+   </tbody></table></div></div></div>`;
+}
+function pgBooking(){
+  const days=[[2,"Mon","সোম"],[3,"Tue","মঙ্গল"],[4,"Wed","বুধ"],[5,"Thu","বৃহঃ"],[6,"Fri","শুক্র"],[7,"Sat","শনি"],[8,"Sun","রবি"]];
+  let cost=0;S.book.forEach(k=>{const s=k.split("-")[1];cost+=MENU[s].find(i=>i.special).p;});
+  return `<p class="muted" style="margin-bottom:1rem">${w("Pick meals for the coming days. Booked meals use the day's special and come to your desk. You pay in cash on each day. Friday is a holiday.","আগামী দিনগুলোর খাবার বাছুন। দিনের স্পেশাল আপনার ডেস্কে আসবে, টাকা প্রতিদিন নগদ দেবেন। শুক্রবার ছুটি।")}</p>
+   <div class="card panel" style="overflow-x:auto"><div class="week">
+    <div></div>${days.map(([d,en,bn])=>`<div class="hd">${w(en,bn)}<b class="num">${n(d)}</b></div>`).join("")}
+    ${SLOT_LIST.map(s=>`<div class="sl">${nm(SLOT[s])}</div>${days.map(([d])=>{const k=`${d}-${s}`;return `<button class="pick" data-book="${k}" ${d===6?"disabled":""} aria-pressed="${S.book.has(k)}" aria-label="${nm(SLOT[s])} ${d}">${d===6?"—":S.book.has(k)?ic("check"):""}</button>`}).join("")}`).join("")}
+   </div></div>
+   <div class="toolbar" style="margin-top:1rem"><span class="muted" style="margin-right:auto">${w(`${S.book.size} meals booked, about`,`${n(S.book.size)}টি মিল বুক করা, আনুমানিক`)} <b class="num">${money(cost)}</b></span><button class="btn btn-primary" data-act="saveBook">${w("Save bookings","বুকিং সেভ করুন")}</button></div>`;
+}
+
+/* ---------- delivery ---------- */
+function cashInHand(name){
+  const base=(COLL_BASE[name]||[0,0]);
+  const extra=DONE.filter(d=>d.collector===name&&(d.date==="today"||d.paidToday));
+  return {amt:base[0]+extra.reduce((a,d)=>a+d.amt,0),cnt:base[1]+extra.length};
+}
+function deliveryList(){
+  const list=K.filter(o=>o.ful==="delivery"&&(o.st==="ready"||o.st==="out_for_delivery"));
+  if(!list.length)return `<div class="card empty">${w("No desk orders are ready. New ones appear here as soon as the kitchen marks them ready.","কোনো ডেস্ক অর্ডার প্রস্তুত নেই। কিচেন প্রস্তুত করলেই এখানে আসবে।")}</div>`;
+  return `<div class="dgrid">${list.map(o=>{const mine=o.runner===me();return `<article class="card dcard">
+     <div class="ocard-top"><div class="otoken num">${n(o.tk)}</div><span class="badge ${o.st==="ready"?"badge-warning":"badge-success"}">${o.st==="ready"?w("Ready to take","নেওয়ার জন্য প্রস্তুত"):w(`On the way, ${o.runner}`,`পথে, ${o.runner}`)}</span></div>
+     <div><b>${o.name}</b>, ${o.dept}<div class="loc">${ic("pin")} ${esc(o.loc)}</div></div>
+     <div class="muted" style="font-size:.9em">${items(o.it)}</div>
+     ${o.note?`<span class="badge badge-warning">${ic("pencil")} ${esc(o.note)}</span>`:""}
+     <div><span class="muted">${w("Collect","আদায় করুন")}</span> <span class="amt num">${money(o.amt)}</span></div>
+     <div class="act">
+       ${o.st==="ready"?`<button class="btn btn-primary full" data-take="${o.tk}">${ic("bike")} ${w("Take it","নিয়ে যাচ্ছি")}</button>`:""}
+       ${o.st==="out_for_delivery"&&mine?`<button class="btn btn-primary full" data-done="${o.tk}" data-paid="1">${ic("check")} ${w(`Delivered, got ${money(o.amt)}`,`দিয়েছি, ${money(o.amt)} পেয়েছি`)}</button>
+         <button class="btn btn-danger" data-done="${o.tk}" data-paid="0">${w("Delivered, not paid","দিয়েছি, টাকা পাইনি")}</button>
+         <button class="btn" data-nr="${o.tk}">${w("Not received","নেয়নি")}</button>`:""}
+     </div></article>`}).join("")}</div>`;
+}
+function cashFoot(){
+  const c=cashInHand(me());
+  return `<div class="card cashfoot"><div><span class="muted">${w("Cash with you today","আজ আপনার কাছে নগদ")}</span><div class="amt num">${money(c.amt)}</div><small class="muted">${w(`${c.cnt} orders`,`${n(c.cnt)}টি অর্ডার`)}</small></div>
+    <span class="muted" style="max-width:32ch">${w("Hand this cash to the canteen counter before you leave.","যাওয়ার আগে এই টাকা ক্যান্টিন কাউন্টারে জমা দিন।")}</span></div>`;
+}
+function pgDelivery(){ return deliveryList()+cashFoot(); }
+
+/* ---------- moderator ---------- */
+const COLS=[["pending",w("Pending","অপেক্ষমাণ")],["preparing",w("Cooking","রান্না হচ্ছে")],["ready",w("Ready","প্রস্তুত")]];
+function ringBar(){
+  const fresh=K.filter(o=>o.fresh);
+  if(S.ringing&&fresh.length)return `<div class="ring" role="alert">${ic("sound")} ${w("New order","নতুন অর্ডার")}: ${w("token","টোকেন")} <span class="num">${fresh.map(o=>n(o.tk)).join(", ")}</span><button class="btn" data-act="ack">${w("Got it","দেখেছি")}</button></div>`;
+  if(!S.sound)return `<div class="soundbar">${ic("sound")} ${w("Sound is off. Turn it on so new orders ring loudly.","সাউন্ড বন্ধ। চালু করুন, নতুন অর্ডারে জোরে অ্যালার্ম বাজবে।")}<button class="btn btn-sm btn-accent" data-act="soundOn">${w("Turn on sound","সাউন্ড চালু করুন")}</button></div>`;
+  return "";
+}
+function pgQueue(){
+  const list=st=>K.filter(o=>st==="pending"?(o.st==="pending"||o.st==="accepted"):st==="ready"?(o.st==="ready"||o.st==="out_for_delivery"):o.st===st);
+  const card=(o,st)=>`<article class="ocard ${o.fresh?"new":""}" draggable="true" data-tk="${o.tk}">
+     <div class="ocard-top"><div><div class="otoken num">${n(o.tk)}</div><div class="muted" style="font-size:.88em">${o.name}, ${o.dept}</div></div>
+       <div style="text-align:right"><span class="num ${o.age>=15?"late":"muted"}">${w(`${o.age} min`,`${n(o.age)} মিনিট`)}</span><br><b class="num">${money(o.amt)}</b></div></div>
+     <ul>${o.it.map(([id,q])=>`<li><span>${nm(itemById(id))}</span><b class="num">× ${n(q)}</b></li>`).join("")}</ul>
+     <div class="meta">${fulBadge(o)}${o.ful==="delivery"?`<span class="badge">${ic("pin")} ${esc(o.loc)}</span>`:""}${o.note?`<span class="badge badge-warning">${ic("pencil")} ${esc(o.note)}</span>`:""}</div>
+     ${st==="preparing"?`<div class="writehint" style="margin-top:.4rem">${ic("pencil")} ${w(`Write ${o.tk} and ${money(o.amt)} on the packet`,`প্যাকেটে ${n(o.tk)} ও ${money(o.amt)} লিখুন`)}</div>`:""}
+     <div class="act">
+      ${st==="pending"?`<button class="btn btn-sm btn-primary" data-move="${o.tk}">${w("Accept & cook","গ্রহণ ও রান্না")}</button><button class="btn btn-sm btn-danger" data-reject="${o.tk}">${w("Reject","রিজেক্ট")}</button>`:""}
+      ${st==="preparing"?`<button class="btn btn-sm btn-primary" data-move="${o.tk}">${w("Mark ready","প্রস্তুত")}</button>`:""}
+      ${st==="ready"&&o.ful==="delivery"&&o.st==="ready"?`<button class="btn btn-sm" data-take="${o.tk}">${ic("bike")} ${w("I'll deliver","আমি দিয়ে আসব")}</button><span class="muted" style="font-size:.82em;align-self:center">${w("or delivery staff takes it","বা ডেলিভারি স্টাফ নেবে")}</span>`:""}
+      ${o.st==="out_for_delivery"?`<span class="badge badge-success">${ic("bike")} ${w(`With ${o.runner}`,`${o.runner}-এর কাছে`)}</span>`:""}
+      ${st==="ready"&&o.ful==="pickup"&&S.set.tokenCheck?`<span class="muted" style="font-size:.85em">${w("Waiting at the counter","কাউন্টারে অপেক্ষায়")}</span>`:""}
+      ${st==="ready"&&o.ful==="pickup"&&!S.set.tokenCheck?`<button class="btn btn-sm btn-primary" data-done="${o.tk}" data-paid="1">${ic("check")} ${w("Paid","পেয়েছি")}</button><button class="btn btn-sm btn-danger" data-done="${o.tk}" data-paid="0">${w("Not paid","পাইনি")}</button>`:""}
+     </div></article>`;
+  return `${ringBar()}
+   <div class="toolbar only-desk">
+     <span class="muted" style="margin-right:auto">${w("Monday, 2 November, lunch service 13:00–14:30","সোমবার, ২ নভেম্বর, দুপুরের পরিবেশন ১৩:০০–১৪:৩০")}</span>
+     <button class="btn" data-act="sim">${ic("plus")} ${w("Test order","টেস্ট অর্ডার")}</button>
+   </div>
+   <div class="qtabs" role="group">${COLS.map(([k,l])=>`<button data-ktab="${k}" aria-pressed="${S.kTab===k}">${l} <span class="num">${n(list(k).length)}</span></button>`).join("")}</div>
+   <div class="cols">${COLS.map(([k,l])=>`<section class="col ${S.kTab===k?"active":""}" data-col="${k}"><div class="col-h"><h2>${l}</h2><span class="count num">${n(list(k).length)}</span></div>
+     ${list(k).map(o=>card(o,k)).join("")||`<div class="empty">${w("Nothing here.","এখানে কিছু নেই।")}</div>`}</section>`).join("")}</div>
+   <div class="only-mob" style="margin-top:1rem"><button class="btn" style="width:100%" data-act="sim">${ic("plus")} ${w("Test order","টেস্ট অর্ডার")}</button></div>`;
+}
+function pgHandover(){
+  const tabs=`<div class="seg tabsbar" role="group">
+    <button data-htab="pickup" aria-pressed="${S.hTab==="pickup"}">${ic("store")} ${w("Counter","কাউন্টার")}</button>
+    <button data-htab="delivery" aria-pressed="${S.hTab==="delivery"}">${ic("bike")} ${w("Desk delivery","ডেস্ক ডেলিভারি")}</button>
+    <button data-htab="cash" aria-pressed="${S.hTab==="cash"}">${ic("cash")} ${w("Cash in hand","হাতে নগদ")}</button></div>`;
+  if(S.hTab==="delivery")return ringBar()+tabs+pgDelivery();
+  if(S.hTab==="cash")return tabs+cashTable();
+  const ready=K.filter(o=>o.ful==="pickup"&&o.st==="ready");
+  if(!S.set.tokenCheck)return ringBar()+tabs+`<div class="card empty">${w("Token check is off. Hand over pickup orders from the Ready column in the kitchen queue.","টোকেন যাচাই বন্ধ। কিচেন কিউয়ের প্রস্তুত কলাম থেকে হস্তান্তর করুন।")}</div>`;
+  const p=S.pick, po=p&&p.tk&&K.find(x=>x.tk===p.tk);
+  return `${ringBar()}${tabs}<div class="bigpick">
+    <p class="muted" style="margin-bottom:.8rem">${w("Ask for the token, type it, take the cash, hand over the packet with the same number.","টোকেন জিজ্ঞেস করুন, টাইপ করুন, টাকা নিন, একই নম্বরের প্যাকেট দিন।")}</p>
+    ${p&&!po?`<div class="result ${p.cls}">${p.msg}</div>`:""}
+    ${po?`<div class="card pres"><div class="ocard-top"><div class="otoken num">${n(po.tk)}</div><span class="amt num">${money(po.amt)}</span></div>
+       <div style="margin:.3rem 0"><b>${po.name}</b>, ${po.dept}</div><div class="muted">${items(po.it)}</div>
+       <div class="act"><button class="btn btn-primary btn-lg" data-done="${po.tk}" data-paid="1">${ic("check")} ${w(`Got ${money(po.amt)}, hand over`,`${money(po.amt)} পেয়েছি, দিন`)}</button><button class="btn btn-danger btn-lg" data-done="${po.tk}" data-paid="0">${w("Hand over, not paid","দিন, টাকা পাইনি")}</button></div></div>`:""}
+    <form id="pickupForm"><input class="input num" id="pickupIn" inputmode="numeric" autocomplete="off" placeholder="—" aria-label="${w("Token number","টোকেন নম্বর")}">
+    <div class="keypad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"✓"].map(k=>`<button type="${k==="✓"?"submit":"button"}" data-key="${k}" ${k==="✓"?'style="background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf)"':""}>${typeof k==="number"?n(k):k==="⌫"?ic("back"):ic("check")}</button>`).join("")}</div></form>
+    <h2 style="text-align:left;margin:1rem 0 .5rem">${w("Waiting at the counter","কাউন্টারে অপেক্ষায়")}</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem">${ready.map(o=>`<span class="badge badge-warning num" style="font-size:1.1rem;padding:.3rem .8rem">${n(o.tk)}</span>`).join("")||`<span class="muted">${w("None","নেই")}</span>`}</div>
+  </div>`;
+}
+function cashTable(){
+  const names=[...new Set([...Object.keys(COLL_BASE),...DONE.filter(d=>d.collector&&(d.date==="today"||d.paidToday)).map(d=>d.collector)])];
+  return `<div class="card tcard"><table class="table"><thead><tr><th>${w("Collected by","আদায়কারী")}</th><th>${w("Orders","অর্ডার")}</th><th>${w("Cash","নগদ")}</th><th>${w("Handed to canteen","ক্যান্টিনে জমা")}</th></tr></thead><tbody>
+   ${names.map(nmx=>{const c=cashInHand(nmx);return `<tr><td class="lead">${nmx}</td><td data-label="${w("Orders","অর্ডার")}" class="num">${n(c.cnt)}</td><td data-label="${w("Cash","নগদ")}" class="num">${money(c.amt)}</td>
+     <td data-label="${w("Handed to canteen","ক্যান্টিনে জমা")}">${S.handed[nmx]?`<span class="badge badge-success">${ic("check")} ${w("Received","জমা হয়েছে")}</span>`:`<button class="btn btn-sm btn-primary" data-hand="${nmx}">${w("Confirm received","জমা নিশ্চিত করুন")}</button>`}</td></tr>`}).join("")}
+   </tbody></table></div>`;
+}
+function pgDues(){
+  const people={};DONE.filter(d=>d.pay==="unpaid").forEach(d=>{(people[d.name]=people[d.name]||{dept:d.dept,list:[]}).list.push(d);});
+  const rows=Object.entries(people);
+  if(!rows.length)return `<div class="card empty">${w("Nobody owes the canteen anything.","কারো কাছে ক্যান্টিনের কোনো বকেয়া নেই।")}</div>`;
+  return `<div class="toolbar"><p class="muted" style="margin-right:auto">${S.set.blockDues?w(`People with a due older than ${S.set.grace} minutes cannot order until they pay.`,`${n(S.set.grace)} মিনিটের বেশি পুরনো বকেয়া থাকলে টাকা না দেওয়া পর্যন্ত অর্ডার করা যাবে না।`):w("Ordering is not paused for dues (setting off).","বকেয়ার জন্য অর্ডার বন্ধ হয় না (সেটিং বন্ধ)।")}</p><button class="btn btn-sm">${w("Excel","এক্সেল")}</button><button class="btn btn-sm">${w("Print","প্রিন্ট")}</button></div>
+   <div class="card tcard"><table class="table"><thead><tr><th>${w("Employee","কর্মী")}</th><th>${w("Orders","অর্ডার")}</th><th>${w("Owes","বকেয়া")}</th><th>${w("Ordering","অর্ডার")}</th><th></th></tr></thead><tbody>
+   ${rows.map(([name,p])=>{const tot=p.list.reduce((a,d)=>a+d.amt,0),pz=S.set.blockDues&&p.list.some(d=>d.old);
+     return `<tr><td class="lead">${name}<br><small class="muted" style="font-weight:400">${p.dept}</small></td>
+     <td data-label="${w("Orders","অর্ডার")}">${p.list.map(d=>`<span class="num">${n(d.tk)}</span> <span class="muted num">(${d.date==="today"?w("today","আজ"):n(d.date)})</span>`).join("<br>")}</td>
+     <td data-label="${w("Owes","বকেয়া")}" class="num down" style="font-weight:700">${money(tot)}</td>
+     <td data-label="${w("Ordering","অর্ডার")}">${pz?`<span class="badge badge-danger">${w("Paused","বন্ধ")}</span>`:`<span class="badge badge-warning">${w(`Pauses after ${S.set.grace} min`,`${n(S.set.grace)} মিনিট পরে বন্ধ`)}</span>`}</td>
+     <td data-label=""><button class="btn btn-sm btn-primary" data-paydue="${name}">${ic("check")} ${w(`Got ${money(tot)}`,`${money(tot)} পেয়েছি`)}</button></td></tr>`}).join("")}
+   </tbody></table></div>`;
+}
+function pgMenu(){
+  const list=MENU[S.mSlot];
+  return `<div class="toolbar">
+     <div class="seg" role="group">${SLOT_LIST.map(s=>`<button data-mslot="${s}" aria-pressed="${S.mSlot===s}">${nm(SLOT[s])}</button>`).join("")}</div>
+     <span class="badge ${S.pub[S.mSlot]?"badge-success":"badge-warning"}">${S.pub[S.mSlot]?w("Published","প্রকাশিত"):w("Draft","খসড়া")}</span>
+     <span style="margin-left:auto"></span>
+     <button class="btn btn-sm">${w("Copy from yesterday","গতকাল থেকে কপি")}</button>
+     ${S.pub[S.mSlot]?"":`<button class="btn btn-sm btn-primary" data-act="publish">${w("Publish menu","মেন্যু প্রকাশ")}</button>`}
+   </div>
+   <div class="card tcard"><table class="table"><thead><tr><th>${w("Item","আইটেম")}</th><th>${w("Price","দাম")}</th><th>${w("Stock","স্টক")}</th><th>${w("Ordered","অর্ডার")}</th><th>${w("Left","বাকি")}</th><th>${w("Special","স্পেশাল")}</th></tr></thead><tbody>
+   ${list.map(i=>{const a=avail(i);return `<tr><td class="lead">${ic(i.e)} ${nm(i)}</td>
+     <td data-label="${w("Price","দাম")}" class="num">${money(i.p)}</td>
+     <td data-label="${w("Stock","স্টক")}"><input class="input num" type="number" min="0" value="${i.stock??""}" placeholder="∞" data-stock="${i.id}" aria-label="${w("Stock","স্টক")}"></td>
+     <td data-label="${w("Ordered","অর্ডার")}" class="num">${n(i.sold)}</td>
+     <td data-label="${w("Left","বাকি")}">${a===Infinity?`<span class="muted">${w("No limit","সীমা নেই")}</span>`:a<=0?`<span class="badge badge-danger">${w("Stock out","স্টক শেষ")}</span>`:a<=5?`<span class="badge badge-warning num">${n(a)}</span>`:`<span class="num">${n(a)}</span>`}</td>
+     <td data-label="${w("Special","স্পেশাল")}"><button class="switch" role="switch" aria-checked="${!!i.special}" data-special="${i.id}" aria-label="${w("Special","স্পেশাল")}"></button></td></tr>`}).join("")}
+   </tbody></table></div>
+   <p class="muted" style="margin-top:.8rem;font-size:.88em">${w("Leave stock empty for no limit. When ordered reaches stock, employees see Stock out.","সীমা না থাকলে স্টক খালি রাখুন। অর্ডার স্টকের সমান হলে এমপ্লয়ীরা 'স্টক শেষ' দেখবেন।")}</p>`;
+}
+const offerTarget=o=>o.target==="all"?w("Whole menu","পুরো মেন্যু"):o.target==="slot"?nm(SLOT[o.tid]):nm(itemById(o.tid));
+function pgOffers(){
+  return `<div class="toolbar"><p class="muted" style="margin-right:auto">${w("Active offers show on the employee menu with the new price.","চালু অফার এমপ্লয়ীর মেন্যুতে নতুন দামসহ দেখাবে।")}</p>
+   <button class="btn btn-primary" data-act="newOffer">${ic("plus")} ${w("New offer","নতুন অফার")}</button></div>
+   <div class="ocards">${OFFERS.map(o=>`<article class="card ofc">
+     <div class="top"><span class="em">${ic(o.e)}</span><div><h3>${esc(nm(o))}</h3><span class="muted" style="font-size:.9em">${esc(S.lang==="bn"?o.sbn:o.sen)}</span></div>
+       <button class="switch" role="switch" aria-checked="${o.active}" data-toggleoffer="${o.id}" aria-label="${w("Offer on/off","অফার চালু/বন্ধ")}"></button></div>
+     <div class="meta"><span class="badge badge-warning num">${o.type==="percent"?n(o.val)+"%":money(o.val)} ${w("off","ছাড়")}</span><span class="badge">${offerTarget(o)}</span><span class="badge num">${w("until","শেষ")} ${n(o.till)}</span>
+       <span class="badge ${o.active?"badge-success":""}">${o.active?w("On","চালু"):w("Off","বন্ধ")}</span></div>
+   </article>`).join("")}</div>`;
+}
+
+/* ---------- admin / super admin ---------- */
+function pgDash(){
+  const depts=[["Sales","সেলস",48250],["Accounts","অ্যাকাউন্টস",31400],["IT","আইটি",27900],["HR","এইচআর",15600],["Store","স্টোর",12350]];
+  const top=[[1,612],[3,540],[4,388],[5,350],[9,301]];
+  const booked=[182,175,190,168,201,188,194],wasted=[11,9,6,12,7,5,4];
+  const W=520,H=170,P=26,xs=i=>P+i*(W-2*P)/6,ys=v=>H-P-v/220*(H-2*P),line=a=>a.map((v,i)=>`${xs(i)},${ys(v)}`).join(" ");
+  const days=w("Mon Tue Wed Thu Sat Sun Mon","সোম মঙ্গল বুধ বৃহঃ শনি রবি সোম").split(" ");
+  const dues=DONE.filter(d=>d.pay==="unpaid").reduce((a,d)=>a+d.amt,0);
+  const cashToday=Object.keys(COLL_BASE).concat(DONE.filter(d=>d.collector&&(d.date==="today"||d.paidToday)).map(d=>d.collector)).filter((v,i,a)=>a.indexOf(v)===i).reduce((a,nmx)=>a+cashInHand(nmx).amt,0);
+  return `<div class="kpis">
+    <div class="card kpi"><span class="muted">${w("Orders this month","এ মাসের অর্ডার")}</span><strong class="num">${num(3482)}</strong><span class="delta up num">▲ ${n("6.1")}%</span></div>
+    <div class="card kpi"><span class="muted">${w("Sales this month","এ মাসের বিক্রি")}</span><strong class="num">${money(312640)}</strong><span class="delta up num">▲ ${n("4.3")}%</span></div>
+    <div class="card kpi"><span class="muted">${w("Cash collected today","আজ নগদ আদায়")}</span><strong class="num">${money(cashToday)}</strong></div>
+    <div class="card kpi"><span class="muted">${w("Dues outstanding","অনাদায়ী বকেয়া")}</span><strong class="num down">${money(dues)}</strong></div>
+    <div class="card kpi"><span class="muted">${w("Food wasted","অপচয়")}</span><strong class="num">${n("4.2")}%</strong><span class="delta up num">▼ ${n("1.8")}%</span></div>
+    <div class="card kpi"><span class="muted">${w("Average rating","গড় রেটিং")}</span><strong class="num">${ic("star")} ${n("4.3")}</strong></div>
+   </div>
+   <div class="grid2">
+    <div><h2 style="margin-bottom:.7rem">${w("Cash collected today","আজ নগদ আদায়")}</h2>${cashTable()}</div>
+    <div class="card panel"><h2>${w("Spending by department","ডিপার্টমেন্টভিত্তিক খরচ")}</h2>${depts.map(([en,bn,v])=>`<div class="hbar"><span>${w(en,bn)}</span><div class="bar"><i style="width:${v/48250*100}%"></i></div><span class="num">${money(v)}</span></div>`).join("")}</div>
+   </div>
+   <div class="grid2">
+    <div class="card panel"><h2>${w("Booked vs wasted, last 7 days","বুকিং বনাম অপচয়, গত ৭ দিন")}</h2>
+     <div class="legend"><span><i style="background:var(--leaf)"></i>${w("Booked plates","বুক করা প্লেট")}</span><span><i style="background:var(--chili)"></i>${w("Wasted plates","নষ্ট প্লেট")}</span></div>
+     <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="chart">
+      ${[0,100,200].map(v=>`<line x1="${P}" x2="${W-P}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="0" y="${ys(v)+4}" font-size="10" fill="var(--muted)">${n(v)}</text>`).join("")}
+      <polyline points="${line(booked)}" fill="none" stroke="var(--leaf)" stroke-width="2.5"/><polyline points="${line(wasted)}" fill="none" stroke="var(--chili)" stroke-width="2.5"/>
+      ${days.map((d,i)=>`<text x="${xs(i)}" y="${H-6}" font-size="10" text-anchor="middle" fill="var(--muted)">${d}</text>`).join("")}</svg></div>
+    <div class="card panel"><h2>${w("Most ordered","সবচেয়ে বেশি অর্ডার")}</h2>${top.map(([id,c])=>{const i=itemById(id);return `<div class="rank"><span>${ic(i.e)} ${nm(i)}</span><span class="num muted">${num(c)}</span></div>`}).join("")}</div>
+   </div>`;
+}
+function pgMembers(){
+  return `<div class="toolbar"><input class="input" style="max-width:320px" placeholder="${w("Search name, ID or department","নাম, আইডি বা ডিপার্টমেন্ট খুঁজুন")}"><span style="margin-left:auto"></span><button class="btn btn-sm">${w("Excel","এক্সেল")}</button><button class="btn btn-sm">${w("Print","প্রিন্ট")}</button></div>
+   <div class="card tcard"><table class="table"><thead><tr><th>${w("Employee","কর্মী")}</th><th>${w("ID","আইডি")}</th><th>${w("Department","ডিপার্টমেন্ট")}</th><th>${w("Unpaid","বাকি")}</th><th>${w("Can deliver","ডেলিভারি দিতে পারে")}</th><th>${w("Status","অবস্থা")}</th><th></th></tr></thead><tbody>
+   ${MEMBERS.map((m,i)=>{const due=duesOf(m[0]).reduce((a,d)=>a+d.amt,0),pz=S.set.blockDues&&duesOf(m[0]).some(d=>d.old);
+     return `<tr><td class="lead">${m[0]}</td><td data-label="${w("ID","আইডি")}">${m[1]}</td><td data-label="${w("Department","ডিপার্টমেন্ট")}">${m[2]}</td>
+     <td data-label="${w("Unpaid","বাকি")}" class="num ${due?"down":""}">${money(due)}</td>
+     <td data-label="${w("Can deliver","ডেলিভারি দিতে পারে")}"><button class="switch" role="switch" aria-checked="${m[3]}" data-deliver="${i}" aria-label="${w("Can deliver","ডেলিভারি দিতে পারে")}"></button></td>
+     <td data-label="${w("Status","অবস্থা")}">${m[4]?`<span class="badge badge-danger">${w("Suspended","স্থগিত")}</span>`:pz?`<span class="badge badge-danger">${w("Paused for dues","বকেয়ায় বন্ধ")}</span>`:`<span class="badge badge-success">${w("Active","সক্রিয়")}</span>`}</td>
+     <td data-label=""><button class="btn btn-sm ${m[4]?"":"btn-danger"}" data-suspend="${i}">${m[4]?w("Resume","চালু করুন"):w("Suspend","স্থগিত")}</button></td></tr>`}).join("")}
+   </tbody></table></div>`;
+}
+function tg(key,label,help){return `<div class="row"><div><b>${label}</b><small>${help}</small></div><button class="switch" role="switch" aria-checked="${S.set[key]}" data-set="${key}" aria-label="${label}"></button></div>`;}
+function pgSettings(){
+  const sup=S.role==="super";
+  return `<div class="set">
+   <section class="card panel"><h2>${w("Ordering","অর্ডার")}</h2>
+    ${tg("ordering",w("Accept orders","অর্ডার গ্রহণ"),w("Turn off to close the canteen for everyone.","বন্ধ করলে সবার জন্য ক্যান্টিন বন্ধ।"))}
+    <div class="row"><div><b>${w("Order cut-off times","অর্ডারের শেষ সময়")}</b><small>${w("After this, employees cannot order or cancel for that meal.","এর পরে ওই বেলার অর্ডার বা বাতিল করা যাবে না।")}</small>
+     <div class="times" style="margin-top:.6rem">${SLOT_LIST.map(s=>`<label><span class="f">${nm(SLOT[s])}</span><input class="input" type="time" value="${S.set.cut[s]}" data-cut="${s}"></label>`).join("")}</div></div></div>
+   </section>
+   <section class="card panel"><h2>${w("Delivery and pickup","ডেলিভারি ও পিকআপ")}</h2>
+    ${tg("delivery",w("Desk delivery","ডেস্কে ডেলিভারি"),w("Staff or office assistants bring food to the desk.","স্টাফ বা অফিস সহকারী ডেস্কে খাবার পৌঁছে দেবেন।"))}
+    ${tg("pickup",w("Counter pickup","কাউন্টার থেকে নেওয়া"),w("Employees collect with their token.","এমপ্লয়ীরা টোকেন দেখিয়ে নেবেন।"))}
+   </section>
+   <section class="card panel"><h2>${w("Cash and dues","নগদ ও বকেয়া")}</h2>
+    <div class="row"><div><b>${w("Payment","পেমেন্ট")}</b><small>${w("Cash on delivery. Whoever hands over the food marks it paid.","ক্যাশ অন ডেলিভারি। যে খাবার দেবেন, তিনিই পেমেন্ট মার্ক করবেন।")}</small></div><span class="badge badge-success">${ic("cash")} ${w("Cash only","শুধু নগদ")}</span></div>
+    ${tg("blockDues",w("Pause new orders while a due is open","বকেয়া থাকলে নতুন অর্ডার বন্ধ"),w("The person can order again as soon as they pay.","টাকা দিলেই আবার অর্ডার করা যাবে।"))}
+    ${S.set.blockDues?`<div class="row"><div><b>${w("Grace time","সময় ছাড়")}</b><small>${w("Minutes after hand-over before the pause starts, so a late Paid tap does not block anyone.","হস্তান্তরের কত মিনিট পরে বন্ধ হবে, যাতে দেরিতে 'পেয়েছি' চাপলে কেউ আটকে না যায়।")}</small></div><input class="input num" type="number" min="0" value="${S.set.grace}" data-grace></div>`:""}
+   </section>
+   ${sup?`<section class="card panel"><h2>${ic("shield")} ${w("System, super admin only","সিস্টেম, শুধু সুপার অ্যাডমিন")}</h2>
+    ${tg("push",w("Push notifications","পুশ নোটিফিকেশন"),w("Real push to phones for every order update. Needs HTTPS and internet.","প্রতিটি অর্ডার আপডেটে ফোনে পুশ। HTTPS ও ইন্টারনেট লাগবে।"))}
+    <div class="row"><div><b>${w("Kitchen alarm repeat","কিচেন অ্যালার্মের বিরতি")}</b><small>${w("The alarm repeats until staff press Got it.","স্টাফ 'দেখেছি' না চাপা পর্যন্ত বাজবে।")}</small></div><select class="input" style="width:120px">${[1,2,5,10].map(s=>`<option ${s===S.set.alarm?"selected":""}>${w(`${s} sec`,`${n(s)} সেকেন্ড`)}</option>`).join("")}</select></div>
+    ${tg("tokenCheck",w("Check token at counter","কাউন্টারে টোকেন যাচাই"),w("Staff type the token before handing over. Off: hand over from the Ready column.","হস্তান্তরের আগে টোকেন টাইপ। বন্ধ: প্রস্তুত কলাম থেকে সরাসরি।"))}
+    ${tg("barcode",w("Show barcode on token","টোকেনে বারকোড দেখান"),w("For a future scanner. Tokens are hand-written on packets, no printer.","ভবিষ্যতের স্ক্যানারের জন্য। প্রিন্টার নেই, প্যাকেটে হাতে লেখা হয়।"))}
+    ${tg("autoAccept",w("Auto-accept new orders","নতুন অর্ডার স্বয়ংক্রিয় গ্রহণ"),w("Skip the Pending step.","অপেক্ষমাণ ধাপ বাদ।"))}
+   </section>`:""}
+   <div style="display:flex;justify-content:flex-end"><button class="btn btn-primary btn-lg" data-act="saveSet">${w("Save settings","সেটিংস সেভ করুন")}</button></div>
+  </div>`;
+}
+function pgAccess(){
+  const opt=r=>[["moderator",w("Moderator","মডারেটর")],["admin",w("Canteen admin","ক্যান্টিন অ্যাডমিন")],["super",w("Super admin","সুপার অ্যাডমিন")]].map(([v,l])=>`<option value="${v}" ${v===r?"selected":""}>${l}</option>`).join("");
+  return `<div class="toolbar"><p class="muted" style="margin-right:auto">${w("Everyone else is an employee. Delivery staff are set in Members. Roles are saved with each member.","বাকি সবাই এমপ্লয়ী। ডেলিভারি স্টাফ সদস্য পাতা থেকে ঠিক হয়। রোল প্রতিটি সদস্যের সাথে সংরক্ষিত হয়।")}</p><button class="btn btn-primary">${ic("plus")} ${w("Add staff","স্টাফ যোগ")}</button></div>
+   <div class="card tcard"><table class="table"><thead><tr><th>${w("Name","নাম")}</th><th>${w("ID","আইডি")}</th><th>${w("Department","ডিপার্টমেন্ট")}</th><th>${w("Canteen role","ক্যান্টিন রোল")}</th><th></th></tr></thead><tbody>
+   ${STAFF.map(s=>`<tr><td class="lead">${s[0]}</td><td data-label="${w("ID","আইডি")}">${s[1]}</td><td data-label="${w("Department","ডিপার্টমেন্ট")}">${s[2]}</td>
+     <td data-label="${w("Canteen role","ক্যান্টিন রোল")}"><select class="input" style="width:auto" ${s[3]==="super"?"disabled":""}>${opt(s[3])}</select></td>
+     <td data-label="">${s[3]==="super"?"":`<button class="btn btn-sm btn-danger">${w("Remove","সরান")}</button>`}</td></tr>`).join("")}
+   </tbody></table></div>`;
+}
+
+/* ================= behaviour ================= */
+let actx,ringT=null;
+function tone(){
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  // Loud on purpose: kitchens are noisy. Square wave, two alternating pitches.
+  [[0,988],[.25,1319],[.5,988],[.75,1319]].forEach(([d,f])=>{const o=actx.createOscillator(),g=actx.createGain();o.type="square";o.frequency.value=f;o.connect(g);g.connect(actx.destination);
+    g.gain.setValueAtTime(.6,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d+.22);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.24);});
+}
+function ring(){ if(!S.sound)return; S.ringing=true; clearInterval(ringT); tone(); ringT=setInterval(tone,S.set.alarm*1000+1000);
+  if(document.hidden&&"Notification"in window&&Notification.permission==="granted")new Notification(w("New canteen order","নতুন ক্যান্টিন অর্ডার")); }
+function ack(){ clearInterval(ringT); S.ringing=false; K.forEach(o=>o.fresh=false); render(); }
+function toast(m){const el=document.getElementById("toast");el.textContent=m;el.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("show"),3600);}
+function notifyMine(o,msgEn,msgBn){ if(o.mine&&S.set.push)toast(w("Push to Rahim: ","রহিমকে পুশ: ")+w(msgEn,msgBn)); }
+function mineSet(tk,patch){const m=S.my.find(x=>x.tk===tk);if(m)Object.assign(m,patch);}
+function move(tk){
+  const o=K.find(x=>x.tk===tk);if(!o)return;
+  o.fresh=false;
+  o.st={pending:"preparing",accepted:"preparing",preparing:"ready"}[o.st]||o.st;
+  mineSet(tk,{st:o.st});
+  if(o.st==="ready")notifyMine(o,o.ful==="pickup"?`Your food is ready. Collect with token ${tk}.`:`Your food is ready and will reach your desk soon.`,o.ful==="pickup"?`খাবার প্রস্তুত। টোকেন ${n(tk)} দেখিয়ে নিন।`:"খাবার প্রস্তুত, শিগগির ডেস্কে পৌঁছাবে।");
+  if(!K.some(x=>x.fresh))ack(); else render();
+}
+function take(tk){const o=K.find(x=>x.tk===tk);if(!o)return;o.st="out_for_delivery";o.runner=me();mineSet(tk,{st:o.st});
+  notifyMine(o,`On the way. Keep ${money(o.amt)} ready.`,`খাবার আসছে। ${money(o.amt)} তৈরি রাখুন।`);render();}
+function complete(tk,paid){
+  const o=K.find(x=>x.tk===tk);if(!o)return;
+  K=K.filter(x=>x!==o);
+  DONE.push({tk,date:"today",name:o.name,dept:o.dept,amt:o.amt,pay:paid?"paid":"unpaid",collector:paid?me():null,old:false,mine:o.mine});
+  if(paid)S.handed[me()]=false;
+  mineSet(tk,{st:"delivered",pay:paid?"paid":"unpaid"});
+  notifyMine(o,paid?`Received. Paid ${money(o.amt)}, thank you.`:`Received. ${money(o.amt)} is still unpaid.`,paid?`পেয়েছেন। ${money(o.amt)} পরিশোধিত, ধন্যবাদ।`:`পেয়েছেন। ${money(o.amt)} এখনো বাকি।`);
+  if(!paid&&!o.mine)toast(w(`${o.name} now owes ${money(o.amt)}.`,`${o.name}-এর বকেয়া ${money(o.amt)}।`));
+  S.pick=null; render();
+}
+function notReceived(tk){const o=K.find(x=>x.tk===tk);if(!o)return;K=K.filter(x=>x!==o);mineSet(tk,{st:"not_received"});
+  toast(w(`Token ${tk} marked not received. Nothing to pay; food goes to wastage.`,`টোকেন ${n(tk)} নেওয়া হয়নি। টাকা লাগবে না, খাবার অপচয়ে যাবে।`));render();}
+function newOrder(o){ if(S.set.autoAccept)o.st="accepted"; o.fresh=true; o.amt=o.amt??amtOf(o.it); K.push(o); ring(); }
+function verifyToken(){
+  const raw=(document.getElementById("pickupIn").value||"").replace(/[০-৯]/g,d=>BN.indexOf(d)).trim();
+  const o=K.find(x=>String(x.tk)===raw);
+  if(!o)S.pick={cls:"r-bad",msg:w(`Token ${raw||"—"} is not in today's orders.`,`আজকের অর্ডারে টোকেন ${n(raw||"—")} নেই।`)};
+  else if(o.ful==="delivery")S.pick={cls:"r-warn",msg:w(`Token ${o.tk} is a desk delivery order.`,`টোকেন ${n(o.tk)} ডেস্ক ডেলিভারির অর্ডার।`)};
+  else if(o.st!=="ready")S.pick={cls:"r-warn",msg:w(`Token ${o.tk} is not ready yet.`,`টোকেন ${n(o.tk)} এখনো প্রস্তুত নয়।`)};
+  else S.pick={tk:o.tk};
+  render();
+}
+function offerDialog(){
+  const f=document.getElementById("dlgForm");
+  f.innerHTML=`<h2>${w("New offer","নতুন অফার")}</h2><div class="fgrid">
+    <div><label class="f">${w("Title (English)","শিরোনাম (ইংরেজি)")}</label><input class="input" name="en" required value="Lunch saver"></div>
+    <div><label class="f">${w("Title (Bangla)","শিরোনাম (বাংলা)")}</label><input class="input" name="bn" required value="লাঞ্চ সেভার"></div>
+    <div><label class="f">${w("Discount type","ছাড়ের ধরন")}</label><select class="input" name="type"><option value="percent">${w("Percent","শতাংশ")}</option><option value="fixed">${w("Fixed amount","নির্দিষ্ট টাকা")}</option></select></div>
+    <div><label class="f">${w("Value","পরিমাণ")}</label><input class="input" name="val" type="number" min="1" value="10" required></div>
+    <div><label class="f">${w("Applies to","যেখানে প্রযোজ্য")}</label><select class="input" name="target"><option value="all">${w("Whole menu","পুরো মেন্যু")}</option>${SLOT_LIST.map(s=>`<option value="slot:${s}">${nm(SLOT[s])}</option>`).join("")}${Object.values(MENU).flat().map(i=>`<option value="item:${i.id}">${nm(i)}</option>`).join("")}</select></div>
+    <div><label class="f">${w("Ends on","শেষ তারিখ")}</label><input class="input" type="date" name="till" value="2026-11-30"></div>
+    <div class="full"><label class="f">${w("Photo (jpg, png, webp, max 2 MB)","ছবি (jpg, png, webp, সর্বোচ্চ ২ MB)")}</label><input class="input" type="file" accept="image/jpeg,image/png,image/webp"></div>
+   </div><div style="display:flex;gap:.5rem;justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>${w("Cancel","বাতিল")}</button><button class="btn btn-primary" value="offer">${w("Save and turn on","সেভ ও চালু")}</button></div>`;
+  document.getElementById("dlg").showModal();
+}
+function checkoutDialog(){
+  const f=document.getElementById("dlgForm");
+  f.innerHTML=`<h2 style="margin-bottom:.6rem">${w("Your order","আপনার অর্ডার")}, ${nm(SLOT[S.slot])}</h2>${checkoutHTML()}
+   <div style="display:flex;gap:.5rem;justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>${w("Back","ফিরে যান")}</button><button class="btn btn-primary btn-lg" value="place">${w("Place order","অর্ডার করুন")}</button></div>`;
+  const d=document.getElementById("dlg"); if(!d.open)d.showModal();
+}
+let rejectTk=null;
+function rejectDialog(tk){
+  rejectTk=tk;
+  const f=document.getElementById("dlgForm");
+  f.innerHTML=`<h2>${w(`Reject token ${tk}?`,`টোকেন ${n(tk)} রিজেক্ট করবেন?`)}</h2><div class="reasons">
+   ${[w("Stock finished","স্টক শেষ"),w("Kitchen closed","কিচেন বন্ধ"),w("Past cut-off time","সময়সীমা পার"),w("Item unavailable today","আজ আইটেমটি নেই")].map((r,i)=>`<label><input type="radio" name="r" ${i?"":"checked"}> ${r}</label>`).join("")}</div>
+   <textarea class="input" rows="2" placeholder="${w("Or write a reason","অথবা কারণ লিখুন")}"></textarea>
+   <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.8rem"><button class="btn" value="cancel">${w("Cancel","বাতিল")}</button><button class="btn" value="reject" style="background:var(--chili);border-color:var(--chili);color:#fff">${w("Reject and notify","রিজেক্ট ও জানান")}</button></div>`;
+  document.getElementById("dlg").showModal();
+}
+function placeOrder(){
+  if(!S.set.ordering){toast(w("The canteen is not taking orders right now.","ক্যান্টিন এখন অর্ডার নিচ্ছে না।"));return;}
+  if(paused()){toast(w("Pay your due to order again.","বকেয়া দিলে আবার অর্ডার করতে পারবেন।"));return;}
+  const c=cartData();if(!c.qty)return;
+  const li=document.getElementById("locIn"); if(li)S.loc=li.value.trim();
+  if(S.ful==="delivery"&&!S.loc){toast(w("Tell us where to bring your food.","খাবার কোথায় পৌঁছাব লিখুন।"));return;}
+  c.lines.forEach(([id,q])=>itemById(id).sold+=q);
+  const tk=S.seq++, u=USERS[S.role];
+  S.my.unshift({tk,slot:S.slot,lines:c.lines,total:c.total,st:"pending",ful:S.ful,loc:S.loc,pay:"unpaid"});
+  newOrder({tk,name:u.name,dept:u.dept,it:c.lines,st:"pending",age:0,ful:S.ful,loc:S.loc,amt:c.total,mine:true});
+  S.cart[S.slot]={};
+  toast(w(`Order placed. Token ${tk}. Pay ${money(c.total)} in cash when you get it.`,`অর্ডার হয়েছে। টোকেন ${n(tk)}। খাবার পেলে ${money(c.total)} নগদ দিন।`));
+  render();
+}
+document.getElementById("dlg").addEventListener("close",e=>{
+  const v=e.target.returnValue, f=document.getElementById("dlgForm");
+  if(v==="reject"&&rejectTk){const o=K.find(x=>x.tk===rejectTk);if(o){o.it.forEach(([id,q])=>itemById(id).sold-=q);K=K.filter(x=>x!==o);mineSet(o.tk,{st:"not_received"});} if(!K.some(x=>x.fresh))ack(); else render();}
+  if(v==="offer"){const d=Object.fromEntries(new FormData(f));const [tg,ti]=d.target.split(":");
+    OFFERS.unshift({id:Date.now(),e:"tag",en:d.en,bn:d.bn,sen:d.type==="percent"?`${d.val}% off`:`৳${d.val} off`,sbn:d.type==="percent"?`${d.val}% ছাড়`:`৳${d.val} ছাড়`,type:d.type,val:+d.val,target:tg,tid:tg==="item"?+ti:ti,till:d.till,active:true});
+    toast(w("Offer saved and turned on.","অফার সেভ ও চালু হয়েছে।"));render();}
+  if(v==="place")placeOrder();
+  rejectTk=null;
+});
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const d=b.dataset;
+  if(d.login){S.role=d.login;S.page=null;S.pick=null;S.hTab="pickup";render();}
+  else if(d.lang){S.lang=d.lang;render();}
+  else if(d.page){S.page=d.page;S.pick=null;render();window.scrollTo(0,0);}
+  else if(d.slot){S.slot=d.slot;S.offerFilter=null;render();}
+  else if(d.offer){const id=+d.offer;S.offerFilter=S.offerFilter===id?null:id;const o=OFFERS.find(x=>x.id===id);if(S.offerFilter&&o.target==="slot")S.slot=o.tid;if(S.offerFilter&&o.target==="item")S.slot=slotOf(o.tid);render();}
+  else if(d.inc){S.cart[S.slot][d.inc]=(S.cart[S.slot][d.inc]||0)+1;render();}
+  else if(d.dec){S.cart[S.slot][d.dec]--;render();}
+  else if(d.ful){const li=document.getElementById("locIn");if(li)S.loc=li.value;S.ful=d.ful;document.getElementById("dlg").open?checkoutDialog():render();}
+  else if(d.book){S.book.has(d.book)?S.book.delete(d.book):S.book.add(d.book);render();}
+  else if(d.ktab){S.kTab=d.ktab;render();}
+  else if(d.htab){S.hTab=d.htab;S.pick=null;render();}
+  else if(d.move){move(+d.move);}
+  else if(d.take){take(+d.take);}
+  else if(d.done){complete(+d.done,d.paid==="1");}
+  else if(d.nr){notReceived(+d.nr);}
+  else if(d.reject){rejectDialog(+d.reject);}
+  else if(d.paydue){DONE.filter(x=>x.name===d.paydue&&x.pay==="unpaid").forEach(x=>{x.pay="paid";x.collector=me();x.paidToday=true;});S.handed[me()]=false;
+    S.my.forEach(m=>{if(DONE.some(x=>x.tk===m.tk&&x.name===d.paydue&&x.pay==="paid"))m.pay="paid";});
+    toast(w(`${d.paydue} paid. Ordering is open again.`,`${d.paydue} টাকা দিয়েছেন। আবার অর্ডার করা যাবে।`));render();}
+  else if(d.hand){S.handed[d.hand]=true;toast(w(`Cash from ${d.hand} received.`,`${d.hand}-এর টাকা জমা হয়েছে।`));render();}
+  else if(d.mslot){S.mSlot=d.mslot;render();}
+  else if(d.special){const it=itemById(+d.special);MENU[slotOf(it.id)].forEach(i=>i.special=0);it.special=1;render();}
+  else if(d.toggleoffer){const o=OFFERS.find(x=>x.id===+d.toggleoffer);o.active=!o.active;render();}
+  else if(d.set){S.set[d.set]=!S.set[d.set];render();}
+  else if(d.deliver){MEMBERS[+d.deliver][3]=!MEMBERS[+d.deliver][3];render();}
+  else if(d.suspend){MEMBERS[+d.suspend][4]=!MEMBERS[+d.suspend][4];render();}
+  else if(d.key!==undefined){const inp=document.getElementById("pickupIn");if(d.key==="⌫")inp.value=inp.value.slice(0,-1);else if(d.key!=="✓")inp.value+=d.key;}
+  else switch(d.act){
+    case "theme":document.documentElement.classList.toggle("dark");break;
+    case "logout":S.role=null;render();break;
+    case "place":placeOrder();break;
+    case "checkout":checkoutDialog();break;
+    case "later":myDues().forEach(x=>x.old=true);render();break;
+    case "saveBook":toast(w("Bookings saved.","বুকিং সেভ হয়েছে।"));break;
+    case "soundOn":S.sound=true;tone();if("Notification"in window&&Notification.permission==="default")Notification.requestPermission();if(K.some(o=>o.fresh))ring();render();break;
+    case "ack":ack();break;
+    case "sim":{const tk=S.seq++;newOrder({tk,name:"Shila Das",dept:"IT",it:[[3,1]],st:"pending",age:0,ful:"delivery",loc:"IT, 4th floor, desk 9"});S.kTab="pending";render();break;}
+    case "publish":S.pub[S.mSlot]=true;toast(w("Menu published. Employees can order now.","মেন্যু প্রকাশিত। এখন অর্ডার করা যাবে।"));render();break;
+    case "newOffer":offerDialog();break;
+    case "saveSet":toast(w("Settings saved.","সেটিংস সেভ হয়েছে।"));break;
+  }
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.stock){const it=itemById(+t.dataset.stock);it.stock=t.value===""?null:Math.max(0,+t.value);render();}
+  if(t.dataset.cut){S.set.cut[t.dataset.cut]=t.value;}
+  if(t.dataset.grace!==undefined){S.set.grace=Math.max(0,+t.value||0);render();}
+  if(t.id==="locIn"){S.loc=t.value;}
+});
+document.addEventListener("submit",e=>{
+  if(e.target.id==="loginForm"){e.preventDefault();S.role="employee";render();}
+  if(e.target.id==="pickupForm"){e.preventDefault();verifyToken();const i=document.getElementById("pickupIn");if(i)i.focus();}
+});
+/* drag and drop on desktop; buttons do the same job on touch */
+let dragTk=null;
+document.addEventListener("dragstart",e=>{const c=e.target.closest(".ocard");if(c){dragTk=+c.dataset.tk;e.dataTransfer.effectAllowed="move";}});
+document.addEventListener("dragover",e=>{const c=e.target.closest(".col");if(c&&dragTk){e.preventDefault();c.classList.add("over");}});
+document.addEventListener("dragleave",e=>{const c=e.target.closest(".col");if(c)c.classList.remove("over");});
+document.addEventListener("drop",e=>{
+  const c=e.target.closest(".col");if(!c||!dragTk)return;e.preventDefault();
+  const o=K.find(x=>x.tk===dragTk),order=["pending","preparing","ready"],from=o?order.indexOf(o.st==="accepted"?"pending":o.st):-1;
+  // One step forward only, the same rule OrderService::transition() enforces. Hand-over and payment go through their own buttons.
+  if(o&&from>=0&&order.indexOf(c.dataset.col)===from+1)move(dragTk);
+  dragTk=null;document.querySelectorAll(".col").forEach(x=>x.classList.remove("over"));
+});
+if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark");
+render();
+</script>
+</body>
+</html>

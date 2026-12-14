@@ -217,10 +217,12 @@ function ServiceDialog({ service, nextOrder, onClose }: { service: Service | nul
           <div className="space-y-1.5">
             <Label htmlFor="sv-mt">SEO title (English, optional)</Label>
             <Input id="sv-mt" value={form.metaTitle ?? ""} onChange={(e) => set({ metaTitle: e.target.value || undefined })} maxLength={70} />
+            <p className="text-[11px] text-muted-foreground">{(form.metaTitle ?? "").length}/70. Empty uses the service name.</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sv-md">SEO description (English, optional)</Label>
             <Textarea id="sv-md" value={form.metaDescription ?? ""} onChange={(e) => set({ metaDescription: e.target.value || undefined })} rows={3} maxLength={170} />
+            <p className="text-[11px] text-muted-foreground">{(form.metaDescription ?? "").length}/170. Empty uses the start of the summary.</p>
           </div>
         </div>
         <DialogFooter>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DigiShebaBD Leave &amp; Attendance - Live demo</title>
+<meta name="description" content="Clickable demo of the DigiShebaBD Leave and Attendance system: apply, approve, balances, team calendar and daily attendance. Sample data only.">
+<meta name="robots" content="noindex">
+<style>
+:root{--page:#eef2f7;--card:#fff;--card2:#f8fafc;--bd:#e2e8f0;--tx:#0f172a;--tx2:#475569;--mu:#94a3b8;--ac:#16a34a;--ach:#15803d;--acs:#dcfce7;--act:#15803d;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--info:#2563eb}
+html.dark{--page:#0a0f1c;--card:#121a2b;--card2:#182238;--bd:#243352;--tx:#e6edf7;--tx2:#9fb0c9;--mu:#5f718f;--ac:#22c55e;--ach:#16a34a;--acs:rgba(34,197,94,.16);--act:#86efac}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--tx);font:14px/1.5 "Plus Jakarta Sans","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.demo-bar{background:#0b1f15;color:#d1fae5;text-align:center;font-size:12px;padding:6px 12px}
+.demo-bar b{color:#4ade80}
+header.top{background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:30}
+.hd{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;margin-right:8px}
+.brand i{width:34px;height:34px;border-radius:10px;background:var(--ac);display:grid;place-items:center}
+.brand small{display:block;font-weight:600;font-size:10px;color:var(--mu);line-height:1.1}
+nav.tabs{display:flex;gap:2px;flex-wrap:wrap}
+nav.tabs button{background:none;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--tx2)}
+nav.tabs button:hover{background:var(--card2)}
+nav.tabs button.on{background:var(--acs);color:var(--act)}
+.sp{flex:1}
+.ctl{display:flex;gap:6px;align-items:center}
+.ctl button,.ctl select{background:var(--card2);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:600;font-size:12px}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:22px;margin:0 0 2px}h2{font-size:15px;margin:0 0 10px}
+.sub{color:var(--tx2);margin:0 0 16px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.stat{display:flex;gap:12px;align-items:center}
+.stat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--acs);color:var(--act)}
+.ctl button{display:inline-flex;align-items:center}
+.stat b{font-size:24px;display:block;line-height:1.1}.stat span{color:var(--tx2);font-size:12px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.p-ok{background:rgba(22,163,74,.14);color:var(--ok)}.p-warn{background:rgba(217,119,6,.15);color:var(--warn)}.p-bad{background:rgba(220,38,38,.14);color:var(--bad)}.p-info{background:rgba(37,99,235,.13);color:var(--info)}.p-mu{background:var(--card2);color:var(--tx2)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);padding:8px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--card2)}
+.scroll{overflow-x:auto}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:800;color:#fff;margin-right:8px;vertical-align:middle}
+.btn{border:0;border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer;background:var(--ac);color:#fff}
+.btn:hover{background:var(--ach)}.btn.sec{background:var(--card2);color:var(--tx);border:1px solid var(--bd)}.btn.bad{background:var(--bad)}.btn.sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+label{display:block;font-size:12px;font-weight:700;color:var(--tx2);margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:8px 10px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bar{height:8px;border-radius:99px;background:var(--card2);overflow:hidden;border:1px solid var(--bd)}.bar i{display:block;height:100%;background:var(--ac)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dh{font-size:11px;font-weight:700;color:var(--mu);text-align:center;padding:4px}
+.cal .d{min-height:78px;background:var(--card2);border:1px solid var(--bd);border-radius:8px;padding:4px;font-size:11px;cursor:pointer;overflow:hidden}
+.cal .d.off{opacity:.45}.cal .d.today{outline:2px solid var(--ac)}.cal .d.wk{background:repeating-linear-gradient(45deg,var(--card2),var(--card2) 6px,var(--card) 6px,var(--card) 12px)}
+.cal .d b{font-size:12px}.chip{display:block;margin-top:2px;padding:1px 5px;border-radius:5px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.warnbox{border:1px solid;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13px}
+.wb-warn{background:rgba(217,119,6,.1);border-color:rgba(217,119,6,.4)}.wb-ok{background:rgba(22,163,74,.1);border-color:rgba(22,163,74,.4)}.wb-bad{background:rgba(220,38,38,.1);border-color:rgba(220,38,38,.4)}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.on{display:flex}.mbox{background:var(--card);border:1px solid var(--bd);border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.tl{border-left:2px solid var(--bd);margin:8px 0 0 6px;padding-left:14px}.tl div{position:relative;margin-bottom:10px;font-size:13px}.tl div:before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--ac)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0b1f15;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:60;display:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.filters select,.filters input{width:auto;min-width:130px}
+.muted{color:var(--tx2)}.right{text-align:right}.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.off-strip{display:flex;gap:10px;flex-wrap:wrap}.off-strip .o{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;display:flex;align-items:center}
+footer{text-align:center;color:var(--mu);font-size:12px;padding:18px}
+@media(max-width:640px){.hd{padding:8px 12px}nav.tabs{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}nav.tabs button{white-space:nowrap}.row2{grid-template-columns:1fr}.cal .d{min-height:60px}.chip{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="demo-bar"><b>Live demo</b> of the DigiShebaBD Leave &amp; Attendance system. Every name, number and date here is sample data. Nothing is saved.</div>
+<header class="top"><div class="hd">
+  <div class="brand"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></i><div>DigiShebaBD<small id="sub"></small></div></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="sp"></div>
+  <div class="ctl">
+    <select id="role" aria-label="Role"></select>
+    <button id="lang" type="button">বাংলা</button>
+    <button id="dark" type="button" aria-label="Dark mode"></button>
+  </div>
+</div></header>
+<main id="view"></main>
+<footer>DigiShebaBD Leave &amp; Attendance - demo build. Dhaka, Bangladesh.</footer>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var lang = 'en', role = 'employee', page = 'dash', me = 1;
+  var T = function (en, bn) { return lang === 'bn' ? bn : en; };
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var parse = function (s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+  var addDays = function (d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  var TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var MONTHS_BN = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DOW_BN = ['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'];
+  var bnd = function (s) { return lang === 'bn' ? String(s).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : String(s); };
+
+  var IC = {
+    off: '<path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 15l6 0"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    layers: '<path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',
+    x: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+    userok: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 11l2 2 4-4"/>',
+    home: '<path d="m3 11 9-8 9 8M5 10v10h14V10"/>',
+    userx: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 8l5 5M22 8l-5 5"/>',
+    moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
+    prev: '<path d="m15 6-6 6 6 6"/>',
+    next: '<path d="m9 6 6 6-6 6"/>'
+  };
+  function ico(k, sz) { return '<svg width="' + (sz || 20) + '" height="' + (sz || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>'; }
+
+  // ---- sample data (fictional) ----
+  var DEPTS = { eng: ['Engineering', 'ইঞ্জিনিয়ারিং'], sup: ['Customer Support', 'কাস্টমার সাপোর্ট'], sal: ['Sales', 'সেলস'], fin: ['Finance', 'ফাইন্যান্স'], hr: ['People & HR', 'পিপল ও এইচআর'], des: ['Design', 'ডিজাইন'] };
+  var COL = ['#16a34a', '#2563eb', '#d97706', '#9333ea', '#e11d48', '#0891b2', '#4d7c0f', '#c2410c'];
+  var STAFF = [
+    { id: 1, n: 'Nusrat Jahan', b: 'নুসরাত জাহান', d: 'eng', t: 'Senior Engineer', role: 'employee' },
+    { id: 2, n: 'Tanvir Ahmed', b: 'তানভীর আহমেদ', d: 'eng', t: 'Engineering Manager', role: 'manager' },
+    { id: 3, n: 'Farhana Akter', b: 'ফারহানা আক্তার', d: 'sup', t: 'Support Lead', role: 'employee' },
+    { id: 4, n: 'Imran Hossain', b: 'ইমরান হোসেন', d: 'sal', t: 'Sales Executive', role: 'employee' },
+    { id: 5, n: 'Sadia Rahman', b: 'সাদিয়া রহমান', d: 'fin', t: 'Accounts Officer', role: 'employee' },
+    { id: 6, n: 'Mahmud Karim', b: 'মাহমুদ করিম', d: 'des', t: 'UI Designer', role: 'employee' },
+    { id: 7, n: 'Rima Sultana', b: 'রিমা সুলতানা', d: 'hr', t: 'HR Manager', role: 'admin' },
+    { id: 8, n: 'Arif Chowdhury', b: 'আরিফ চৌধুরী', d: 'eng', t: 'Software Engineer', role: 'employee' },
+    { id: 9, n: 'Mitu Das', b: 'মিতু দাস', d: 'sup', t: 'Support Agent', role: 'employee' },
+    { id: 10, n: 'Sohel Mia', b: 'সোহেল মিয়া', d: 'sal', t: 'Sales Manager', role: 'manager' },
+    { id: 11, n: 'Lamia Islam', b: 'লামিয়া ইসলাম', d: 'des', t: 'Design Lead', role: 'manager' },
+    { id: 12, n: 'Kabir Hasan', b: 'কবির হাসান', d: 'fin', t: 'Finance Manager', role: 'manager' }
+  ];
+  var TYPES = [
+    { id: 'annual', n: 'Annual Leave', b: 'বার্ষিক ছুটি', q: 20, c: '#16a34a' },
+    { id: 'sick', n: 'Sick Leave', b: 'অসুস্থতার ছুটি', q: 14, c: '#dc2626' },
+    { id: 'casual', n: 'Casual Leave', b: 'নৈমিত্তিক ছুটি', q: 10, c: '#2563eb' },
+    { id: 'emerg', n: 'Emergency Leave', b: 'জরুরি ছুটি', q: 5, c: '#d97706' },
+    { id: 'comp', n: 'Comp-off', b: 'কম্প-অফ', q: 4, c: '#9333ea' }
+  ];
+  var HOLIDAYS = {};
+  (function () { var y = TODAY.getFullYear(); HOLIDAYS[y + '-02-21'] = ['Language Martyrs Day', 'শহীদ দিবস']; HOLIDAYS[y + '-03-26'] = ['Independence Day', 'স্বাধীনতা দিবস']; HOLIDAYS[y + '-04-14'] = ['Pohela Boishakh', 'পহেলা বৈশাখ']; HOLIDAYS[y + '-05-01'] = ['May Day', 'মে দিবস']; HOLIDAYS[y + '-12-16'] = ['Victory Day', 'বিজয় দিবস']; HOLIDAYS[y + '-12-25'] = ['Christmas Day', 'বড়দিন']; })();
+  var seq = 100;
+  var REQ = [];
+  function mk(emp, type, off1, off2, status, reason, half) {
+    var s = addDays(TODAY, off1), e = addDays(TODAY, off2);
+    REQ.push({ id: ++seq, emp: emp, type: type, from: iso(s), to: iso(e), half: half || '', status: status, reason: reason, created: iso(addDays(s, -6)), by: status === 'pending' ? '' : 2, hand: 0 });
+  }
+  mk(3, 'annual', -1, 2, 'approved', 'Family trip to Cox\'s Bazar');
+  mk(6, 'sick', 0, 1, 'approved', 'Fever and rest advised');
+  mk(8, 'casual', 3, 3, 'pending', 'Bank work');
+  mk(9, 'annual', 5, 9, 'pending', 'Cousin\'s wedding in Sylhet');
+  mk(4, 'casual', 1, 1, 'approved', 'Personal errand', 'am');
+  mk(5, 'sick', -9, -8, 'approved', 'Dental treatment');
+  mk(1, 'annual', -20, -17, 'approved', 'Eid holidays extension');
+  mk(10, 'emerg', -4, -4, 'rejected', 'Urgent personal matter');
+  mk(11, 'annual', 12, 16, 'approved', 'Visiting family');
+  mk(12, 'casual', 8, 8, 'pending', 'Passport office');
+  REQ[REQ.length - 3].reject = 'Sales target review that day. Please pick another date.';
+  var USED = { 1: { annual: 8, sick: 2, casual: 3, emerg: 0, comp: 1 } };
+  function used(emp, type) { // approved leave days for the current year
+    var d = 0; REQ.forEach(function (r) { if (r.emp === emp && r.type === type && r.status === 'approved') d += days(r); });
+    var base = ((emp * 3 + type.length) % 4) + (USED[emp] && USED[emp][type] != null ? USED[emp][type] : 1);
+    return d + base;
+  }
+  var ATT = (function () {
+    var out = {}; STAFF.forEach(function (s, i) { var k = (i * 7 + 3) % 10; out[s.id] = k < 6 ? { st: 'present', i: '09:0' + (i % 6), o: '' } : k < 8 ? { st: 'late', i: '09:' + (22 + i), o: '' } : k === 8 ? { st: 'remote', i: '09:05', o: '' } : { st: 'absent', i: '', o: '' }; });
+    return out;
+  })();
+
+  function staff(id) { return STAFF.filter(function (s) { return s.id === id; })[0]; }
+  function sname(s) { return lang === 'bn' ? s.b : s.n; }
+  function dname(k) { return DEPTS[k][lang === 'bn' ? 1 : 0]; }
+  function tname(id) { var t = TYPES.filter(function (x) { return x.id === id; })[0]; return lang === 'bn' ? t.b : t.n; }
+  function tcol(id) { return TYPES.filter(function (x) { return x.id === id; })[0].c; }
+  function isWeekend(d) { return d.getDay() === 5; } // Friday weekly off
+  function isHoliday(d) { return !!HOLIDAYS[iso(d)]; }
+  function countDays(from, to, half) {
+    var n = 0, d = parse(from), e = parse(to);
+    while (d <= e) { if (!isWeekend(d) && !isHoliday(d)) n++; d = addDays(d, 1); }
+    return half ? Math.min(n, 1) * 0.5 : n;
+  }
+  function days(r) { return countDays(r.from, r.to, r.half); }
+  function initials(s) { return s.n.split(' ').map(function (x) { return x[0]; }).join(''); }
+  function avatar(s) { return '<span class="av" style="background:' + COL[s.id % COL.length] + '">' + initials(s) + '</span>'; }
+  function pill(st) {
+    var m = { approved: ['Approved', 'অনুমোদিত', 'ok'], pending: ['Pending', 'অপেক্ষমাণ', 'warn'], rejected: ['Rejected', 'প্রত্যাখ্যাত', 'bad'], cancelled: ['Cancelled', 'বাতিল', 'mu'], present: ['Present', 'উপস্থিত', 'ok'], late: ['Late', 'বিলম্ব', 'warn'], absent: ['Absent', 'অনুপস্থিত', 'bad'], remote: ['Remote', 'রিমোট', 'info'], leave: ['On leave', 'ছুটিতে', 'info'] }[st];
+    return '<span class="pill p-' + m[2] + '">' + T(m[0], m[1]) + '</span>';
+  }
+  function fmt(s) { var d = parse(s); return bnd(d.getDate() + ' ' + (lang === 'bn' ? MONTHS_BN : MONTHS)[d.getMonth()].slice(0, lang === 'bn' ? 20 : 3) + ' ' + d.getFullYear()); }
+  function range(r) { return r.from === r.to ? fmt(r.from) : fmt(r.from) + ' - ' + fmt(r.to); }
+  function onLeaveOn(date) { var k = iso(date); return REQ.filter(function (r) { return r.status === 'approved' && r.from <= k && k <= r.to; }); }
+  function balance(emp, type) { var t = TYPES.filter(function (x) { return x.id === type; })[0]; return Math.max(0, t.q - used(emp, type)); }
+  function toast(msg) { var t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, 2400); }
+  function can(level) { return level === 'employee' || (level === 'manager' && role !== 'employee') || (level === 'admin' && role === 'admin'); }
+  function actor() { return role === 'employee' ? 1 : role === 'manager' ? 2 : 7; }
+
+  // ---- views ----
+  var cal = { y: TODAY.getFullYear(), m: TODAY.getMonth(), dept: '' };
+  var flt = { st: '', type: '', q: '' };
+  var VIEWS = {};
+
+  VIEWS.dash = function () {
+    var mine = REQ.filter(function (r) { return r.emp === me; });
+    var pend = REQ.filter(function (r) { return r.status === 'pending'; });
+    var offToday = onLeaveOn(TODAY);
+    var up = REQ.filter(function (r) { return r.status === 'approved' && r.to >= iso(TODAY); }).sort(function (a, b) { return a.from < b.from ? -1 : 1; }).slice(0, 5);
+    var hol = Object.keys(HOLIDAYS).filter(function (k) { return k >= iso(TODAY); }).sort().slice(0, 3);
+    var h = '<h1>' + T('Leave dashboard', 'ছুটির ড্যাশবোর্ড') + '</h1><p class="sub">' + T('Hello, ', 'স্বাগতম, ') + sname(staff(me)) + ' - ' + fmt(iso(TODAY)) + '</p>';
+    h += '<div class="grid g4">';
+    h += stat('off', offToday.length, T('Off today', 'আজ ছুটিতে'));
+    h += stat('clock', pend.length, T('Pending requests', 'অপেক্ষমাণ আবেদন'));
+    h += stat('check', mine.filter(function (r) { return r.status === 'approved'; }).length, T('My approved leaves', 'আমার অনুমোদিত ছুটি'));
+    h += stat('layers', TYPES.reduce(function (a, t) { return a + balance(me, t.id); }, 0), T('Days left (all types)', 'অবশিষ্ট দিন (সব ধরন)'));
+    h += '</div>';
+    h += '<div class="card" style="margin-top:14px"><h2>' + T('Who\'s off today', 'আজ কারা ছুটিতে') + '</h2><div class="off-strip">' +
+      (offToday.length ? offToday.map(function (r) { var s = staff(r.emp); return '<div class="o">' + avatar(s) + '<div><b>' + sname(s) + '</b><br><span class="muted" style="font-size:11px">' + tname(r.type) + '</span></div></div>'; }).join('') : '<span class="muted">' + T('Everyone is in today.', 'আজ সবাই অফিসে।') + '</span>') + '</div></div>';
+    h += '<div class="grid g2" style="margin-top:14px"><div class="card"><h2>' + T('My balances', 'আমার ব্যালেন্স') + '</h2>' + TYPES.map(function (t) {
+      var u = used(me, t.id), left = Math.max(0, t.q - u);
+      return '<div style="margin-bottom:12px"><div class="flex" style="justify-content:space-between"><b>' + (lang === 'bn' ? t.b : t.n) + '</b><span class="muted">' + bnd(left) + ' / ' + bnd(t.q) + '</span></div><div class="bar"><i style="width:' + Math.min(100, u / t.q * 100) + '%;background:' + t.c + '"></i></div></div>';
+    }).join('') + '<button class="btn" data-go="apply">' + T('Apply for leave', 'ছুটির আবেদন') + '</button></div>';
+    h += '<div class="card"><h2>' + T('Upcoming leaves & holidays', 'আসন্ন ছুটি ও সরকারি ছুটি') + '</h2>' +
+      up.map(function (r) { var s = staff(r.emp); return '<div class="flex" style="justify-content:space-between;margin-bottom:8px"><span>' + avatar(s) + sname(s) + '</span><span class="muted">' + range(r) + '</span></div>'; }).join('') +
+      hol.map(function (k) { return '<div class="flex" style="justify-content:space-between;margin-bottom:8px"><span><span class="pill p-info">' + T('Holiday', 'ছুটি') + '</span> ' + HOLIDAYS[k][lang === 'bn' ? 1 : 0] + '</span><span class="muted">' + fmt(k) + '</span></div>'; }).join('') + '</div></div>';
+    h += '<div class="card" style="margin-top:14px"><h2>' + T('Recent requests', 'সাম্প্রতিক আবেদন') + '</h2>' + reqTable(REQ.slice().sort(function (a, b) { return b.id - a.id; }).slice(0, 5), false) + '</div>';
+    return h;
+  };
+  function stat(ic, n, l) { return '<div class="card stat"><div class="ic">' + ico(ic) + '</div><div><b>' + bnd(n) + '</b><span>' + l + '</span></div></div>'; }
+
+  function reqTable(list, actions) {
+    if (!list.length) return '<p class="muted">' + T('No requests match.', 'কোনো আবেদন মেলেনি।') + '</p>';
+    return '<div class="scroll"><table><thead><tr><th>' + T('Employee', 'কর্মী') + '</th><th>' + T('Type', 'ধরন') + '</th><th>' + T('Dates', 'তারিখ') + '</th><th>' + T('Days', 'দিন') + '</th><th>' + T('Status', 'অবস্থা') + '</th>' + (actions ? '<th></th>' : '') + '</tr></thead><tbody>' +
+      list.map(function (r) {
+        var s = staff(r.emp);
+        return '<tr class="row" data-open="' + r.id + '"><td>' + avatar(s) + sname(s) + '<div class="muted" style="font-size:11px;margin-left:38px">' + dname(s.d) + '</div></td><td><span style="color:' + tcol(r.type) + ';font-weight:700">●</span> ' + tname(r.type) + (r.half ? ' <span class="pill p-mu">' + T(r.half === 'am' ? 'Morning' : 'Afternoon', r.half === 'am' ? 'সকাল' : 'বিকাল') + '</span>' : '') + '</td><td>' + range(r) + '</td><td>' + bnd(days(r)) + '</td><td>' + pill(r.status) + '</td>' +
+          (actions ? '<td class="right">' + (r.status === 'pending' && can('manager') ? '<button class="btn sm" data-act="approve" data-id="' + r.id + '">' + T('Approve', 'অনুমোদন') + '</button> <button class="btn sm bad" data-act="reject" data-id="' + r.id + '">' + T('Reject', 'প্রত্যাখ্যান') + '</button>' : (r.status === 'pending' && r.emp === me ? '<button class="btn sm sec" data-act="cancel" data-id="' + r.id + '">' + T('Cancel', 'বাতিল') + '</button>' : '')) + '</td>' : '') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  VIEWS.requests = function () {
+    var list = REQ.filter(function (r) {
+      if (!can('manager') && r.emp !== me) return false;
+      if (flt.st && r.status !== flt.st) return false;
+      if (flt.type && r.type !== flt.type) return false;
+      if (flt.q && sname(staff(r.emp)).toLowerCase().indexOf(flt.q.toLowerCase()) < 0) return false;
+      return true;
+    }).sort(function (a, b) { return b.id - a.id; });
+    var c = function (s) { return bnd(REQ.filter(function (r) { return (can('manager') || r.emp === me) && r.status === s; }).length); };
+    var h = '<h1>' + (can('manager') ? T('Leave requests', 'ছুটির আবেদনসমূহ') : T('My leave requests', 'আমার ছুটির আবেদন')) + '</h1><p class="sub">' + T('Click a row to see the approval timeline.', 'অনুমোদনের টাইমলাইন দেখতে সারিতে ক্লিক করুন।') + '</p>';
+    h += '<div class="grid g4"><div class="card stat"><div class="ic">' + ico('clock') + '</div><div><b>' + c('pending') + '</b><span>' + T('Pending', 'অপেক্ষমাণ') + '</span></div></div><div class="card stat"><div class="ic">' + ico('check') + '</div><div><b>' + c('approved') + '</b><span>' + T('Approved', 'অনুমোদিত') + '</span></div></div><div class="card stat"><div class="ic">' + ico('x') + '</div><div><b>' + c('rejected') + '</b><span>' + T('Rejected', 'প্রত্যাখ্যাত') + '</span></div></div></div>';
+    h += '<div class="card" style="margin-top:14px"><div class="filters"><input id="fq" placeholder="' + T('Search employee', 'কর্মী খুঁজুন') + '" value="' + flt.q + '"><select id="fs"><option value="">' + T('All statuses', 'সব অবস্থা') + '</option>' + ['pending', 'approved', 'rejected', 'cancelled'].map(function (s) { return '<option value="' + s + '"' + (flt.st === s ? ' selected' : '') + '>' + s[0].toUpperCase() + s.slice(1) + '</option>'; }).join('') + '</select><select id="ft"><option value="">' + T('All types', 'সব ধরন') + '</option>' + TYPES.map(function (t) { return '<option value="' + t.id + '"' + (flt.type === t.id ? ' selected' : '') + '>' + (lang === 'bn' ? t.b : t.n) + '</option>'; }).join('') + '</select></div>' + reqTable(list, true) + '</div>';
+    return h;
+  };
+
+  var form = { type: 'annual', from: '', to: '', half: '', reason: '', hand: '' };
+  VIEWS.apply = function () {
+    if (!form.from) { var d = addDays(TODAY, 3); while (isWeekend(d) || isHoliday(d)) d = addDays(d, 1); form.from = form.to = iso(d); }
+    var h = '<h1>' + T('Apply for leave', 'ছুটির আবেদন') + '</h1><p class="sub">' + T('Balance, overlap and team cover are checked as you type.', 'টাইপ করার সাথে সাথে ব্যালেন্স, ওভারল্যাপ ও টিম কাভার যাচাই হয়।') + '</p>';
+    h += '<div class="grid g2"><div class="card"><label>' + T('Leave type', 'ছুটির ধরন') + '</label><select id="f-type">' + TYPES.map(function (t) { return '<option value="' + t.id + '"' + (form.type === t.id ? ' selected' : '') + '>' + (lang === 'bn' ? t.b : t.n) + ' (' + bnd(balance(me, t.id)) + ' ' + T('left', 'বাকি') + ')</option>'; }).join('') + '</select>' +
+      '<div class="row2"><div><label>' + T('From', 'শুরু') + '</label><input type="date" id="f-from" value="' + form.from + '"></div><div><label>' + T('To', 'শেষ') + '</label><input type="date" id="f-to" value="' + form.to + '"></div></div>' +
+      '<label>' + T('Half day', 'অর্ধদিবস') + '</label><select id="f-half"><option value="">' + T('Full day(s)', 'পূর্ণ দিন') + '</option><option value="am"' + (form.half === 'am' ? ' selected' : '') + '>' + T('Half day - morning', 'অর্ধদিবস - সকাল') + '</option><option value="pm"' + (form.half === 'pm' ? ' selected' : '') + '>' + T('Half day - afternoon', 'অর্ধদিবস - বিকাল') + '</option></select>' +
+      '<label>' + T('Duty handover to', 'দায়িত্ব হস্তান্তর') + '</label><select id="f-hand"><option value="">-</option>' + STAFF.filter(function (s) { return s.id !== me && s.d === staff(me).d; }).map(function (s) { return '<option value="' + s.id + '"' + (+form.hand === s.id ? ' selected' : '') + '>' + sname(s) + '</option>'; }).join('') + '</select>' +
+      '<label>' + T('Reason', 'কারণ') + '</label><textarea id="f-reason" rows="3" placeholder="' + T('Short reason', 'সংক্ষিপ্ত কারণ') + '">' + form.reason + '</textarea>' +
+      '<div style="margin-top:14px" class="flex"><button class="btn" id="f-submit">' + T('Submit request', 'আবেদন জমা দিন') + '</button></div></div><div class="card" id="f-check"></div></div>';
+    return h;
+  };
+  function checkForm() {
+    var el = $('#f-check'); if (!el) return;
+    var n = countDays(form.from, form.to, form.half), bal = balance(me, form.type), mine = staff(me);
+    var h = '<h2>' + T('Live check', 'লাইভ যাচাই') + '</h2><div class="flex" style="justify-content:space-between"><span>' + T('Working days requested', 'চাওয়া কর্মদিবস') + '</span><b style="font-size:22px">' + bnd(n) + '</b></div><div class="flex" style="justify-content:space-between"><span>' + T('Balance now', 'বর্তমান ব্যালেন্স') + '</span><b>' + bnd(bal) + '</b></div><div class="flex" style="justify-content:space-between"><span>' + T('Balance after', 'আবেদনের পরে') + '</span><b>' + bnd(bal - n) + '</b></div>';
+    var bad = false;
+    if (form.to < form.from) { h += box('bad', T('The end date is before the start date.', 'শেষ তারিখ শুরুর আগে।')); bad = true; }
+    else if (n === 0) { h += box('bad', T('Those dates are all weekends or holidays.', 'এই তারিখগুলো সবই সাপ্তাহিক বা সরকারি ছুটি।')); bad = true; }
+    if (n > bal) {
+      bad = true; h += box('bad', T('Not enough balance for this leave type.', 'এই ছুটির ধরনে পর্যাপ্ত ব্যালেন্স নেই।'));
+      var alt = TYPES.filter(function (t) { return t.id !== form.type && balance(me, t.id) >= n; });
+      if (alt.length) h += '<div style="margin-top:8px"><b>' + T('Alternative options', 'বিকল্প') + '</b><div class="flex" style="margin-top:6px">' + alt.map(function (t) { return '<button class="btn sm sec" data-alt="' + t.id + '">' + T('Use ', 'ব্যবহার করুন ') + (lang === 'bn' ? t.b : t.n) + '</button>'; }).join('') + '</div></div>';
+    }
+    var own = REQ.filter(function (r) { return r.emp === me && r.status !== 'rejected' && r.status !== 'cancelled' && r.from <= form.to && form.from <= r.to; });
+    if (own.length) { h += box('bad', T('You already have leave on these dates.', 'এই তারিখে আপনার আগেই ছুটি আছে।')); bad = true; }
+    var mates = REQ.filter(function (r) { var s = staff(r.emp); return r.emp !== me && s.d === mine.d && (r.status === 'approved' || r.status === 'pending') && r.from <= form.to && form.from <= r.to; });
+    if (mates.length) h += box('warn', T('Team overlap: ', 'টিম ওভারল্যাপ: ') + mates.map(function (r) { return sname(staff(r.emp)); }).join(', ') + '. ' + T('Name a colleague for duty cover.', 'দায়িত্ব সামলাতে একজন সহকর্মীর নাম দিন।'));
+    else if (!bad) h += box('ok', T('No clash in your department. Good to go.', 'আপনার বিভাগে কোনো সংঘাত নেই।'));
+    el.innerHTML = h;
+    var b = $('#f-submit'); if (b) b.disabled = bad;
+  }
+  function box(k, m) { return '<div class="warnbox wb-' + k + '">' + m + '</div>'; }
+
+  VIEWS.calendar = function () {
+    var first = new Date(cal.y, cal.m, 1), start = addDays(first, -first.getDay()), h = '';
+    h += '<h1>' + T('Team calendar', 'টিম ক্যালেন্ডার') + '</h1><p class="sub">' + T('Approved leaves and public holidays. Friday is the weekly off.', 'অনুমোদিত ছুটি ও সরকারি ছুটি। শুক্রবার সাপ্তাহিক ছুটি।') + '</p>';
+    h += '<div class="card"><div class="flex" style="justify-content:space-between;margin-bottom:12px"><div class="flex"><button class="btn sec sm" data-cal="-1" aria-label="Previous month">' + ico('prev', 16) + '</button><b style="min-width:150px;text-align:center">' + (lang === 'bn' ? MONTHS_BN : MONTHS)[cal.m] + ' ' + bnd(cal.y) + '</b><button class="btn sec sm" data-cal="1" aria-label="Next month">' + ico('next', 16) + '</button></div><select id="cal-d" style="width:auto"><option value="">' + T('All departments', 'সব বিভাগ') + '</option>' + Object.keys(DEPTS).map(function (k) { return '<option value="' + k + '"' + (cal.dept === k ? ' selected' : '') + '>' + dname(k) + '</option>'; }).join('') + '</select></div><div class="cal">';
+    (lang === 'bn' ? DOW_BN : DOW).forEach(function (d) { h += '<div class="dh">' + d + '</div>'; });
+    for (var i = 0; i < 42; i++) {
+      var d = addDays(start, i), k = iso(d), ls = onLeaveOn(d).filter(function (r) { return !cal.dept || staff(r.emp).d === cal.dept; });
+      h += '<div class="d' + (d.getMonth() !== cal.m ? ' off' : '') + (k === iso(TODAY) ? ' today' : '') + (isWeekend(d) ? ' wk' : '') + '" data-day="' + k + '"><b>' + bnd(d.getDate()) + '</b>' +
+        (HOLIDAYS[k] ? '<span class="chip" style="background:rgba(37,99,235,.15);color:var(--info)">' + HOLIDAYS[k][lang === 'bn' ? 1 : 0] + '</span>' : '') +
+        ls.slice(0, 2).map(function (r) { return '<span class="chip" style="background:' + tcol(r.type) + '22;color:' + tcol(r.type) + '">' + sname(staff(r.emp)).split(' ')[0] + '</span>'; }).join('') + (ls.length > 2 ? '<span class="chip p-mu">+' + bnd(ls.length - 2) + '</span>' : '') + '</div>';
+    }
+    return h + '</div></div>';
+  };
+
+  VIEWS.balances = function () {
+    var list = can('manager') ? STAFF : [staff(me)];
+    var h = '<h1>' + T('Leave balances', 'ছুটির ব্যালেন্স') + '</h1><p class="sub">' + T('Remaining days this year, by leave type.', 'এই বছরের অবশিষ্ট দিন, ছুটির ধরন অনুযায়ী।') + '</p><div class="card"><div class="scroll"><table><thead><tr><th>' + T('Employee', 'কর্মী') + '</th>' + TYPES.map(function (t) { return '<th>' + (lang === 'bn' ? t.b : t.n) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    list.forEach(function (s) { h += '<tr><td>' + avatar(s) + sname(s) + '<div class="muted" style="font-size:11px;margin-left:38px">' + dname(s.d) + '</div></td>' + TYPES.map(function (t) { var l = balance(s.id, t.id); return '<td><b>' + bnd(l) + '</b> <span class="muted">/ ' + bnd(t.q) + '</span><div class="bar" style="margin-top:4px"><i style="width:' + (l / t.q * 100) + '%;background:' + t.c + '"></i></div></td>'; }).join('') + '</tr>'; });
+    h += '</tbody></table></div>' + (can('manager') ? '<div style="margin-top:12px"><button class="btn sec" data-act="csv">' + T('Export CSV', 'CSV এক্সপোর্ট') + '</button></div>' : '') + '</div>';
+    return h;
+  };
+
+  VIEWS.attendance = function () {
+    var vals = STAFF.map(function (s) { var onl = onLeaveOn(TODAY).some(function (r) { return r.emp === s.id; }); return { s: s, a: onl ? { st: 'leave', i: '', o: '' } : ATT[s.id] }; });
+    var cnt = function (k) { return vals.filter(function (v) { return v.a.st === k; }).length; };
+    var h = '<h1>' + T('Daily attendance', 'দৈনিক উপস্থিতি') + '</h1><p class="sub">' + T('Synced from the office fingerprint devices. Approved leave marks the day automatically.', 'অফিসের ফিঙ্গারপ্রিন্ট ডিভাইস থেকে সিঙ্ক। অনুমোদিত ছুটিতে দিনটি স্বয়ংক্রিয়ভাবে চিহ্নিত হয়।') + '</p>';
+    h += '<div class="grid g4">' + stat('userok', cnt('present'), T('Present', 'উপস্থিত')) + stat('clock', cnt('late'), T('Late', 'বিলম্ব')) + stat('home', cnt('remote') + cnt('leave'), T('Remote / leave', 'রিমোট / ছুটি')) + stat('userx', cnt('absent'), T('Absent', 'অনুপস্থিত')) + '</div>';
+    h += '<div class="card" style="margin-top:14px"><div class="scroll"><table><thead><tr><th>' + T('Employee', 'কর্মী') + '</th><th>' + T('Department', 'বিভাগ') + '</th><th>' + T('Check-in', 'ইন') + '</th><th>' + T('Status', 'অবস্থা') + '</th></tr></thead><tbody>' +
+      vals.map(function (v) { return '<tr><td>' + avatar(v.s) + sname(v.s) + '</td><td>' + dname(v.s.d) + '</td><td>' + (v.a.i ? bnd(v.a.i) : '-') + '</td><td>' + pill(v.a.st) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+    return h;
+  };
+
+  // ---- shell ----
+  function renderTabs() {
+    var tabs = [['dash', 'Dashboard', 'ড্যাশবোর্ড'], ['apply', 'Apply leave', 'ছুটির আবেদন'], ['requests', 'Requests', 'আবেদন'], ['calendar', 'Calendar', 'ক্যালেন্ডার'], ['balances', 'Balances', 'ব্যালেন্স'], ['attendance', 'Attendance', 'উপস্থিতি']];
+    $('#tabs').innerHTML = tabs.map(function (t) { return '<button type="button" data-go="' + t[0] + '" class="' + (page === t[0] ? 'on' : '') + '">' + T(t[1], t[2]) + '</button>'; }).join('');
+    $('#sub').textContent = T('Leave & Attendance', 'ছুটি ও উপস্থিতি');
+    var r = $('#role'); r.innerHTML = [['employee', 'Employee view', 'কর্মী ভিউ'], ['manager', 'Manager view', 'ম্যানেজার ভিউ'], ['admin', 'Admin view', 'অ্যাডমিন ভিউ']].map(function (o) { return '<option value="' + o[0] + '"' + (role === o[0] ? ' selected' : '') + '>' + T(o[1], o[2]) + '</option>'; }).join('');
+    $('#lang').textContent = lang === 'bn' ? 'EN' : 'বাংলা';
+    document.documentElement.lang = lang;
+  }
+  function render() { renderTabs(); $('#view').innerHTML = VIEWS[page](); if (page === 'apply') checkForm(); }
+  function go(p) { page = p; render(); window.scrollTo(0, 0); }
+
+  function openReq(id) {
+    var r = REQ.filter(function (x) { return x.id === id; })[0], s = staff(r.emp), by = r.by ? staff(r.by) : null;
+    var h = '<div class="flex" style="justify-content:space-between"><h2 style="margin:0">' + T('Leave request', 'ছুটির আবেদন') + ' #' + bnd(r.id) + '</h2>' + pill(r.status) + '</div>' +
+      '<p>' + avatar(s) + '<b>' + sname(s) + '</b> <span class="muted">- ' + dname(s.d) + '</span></p>' +
+      '<div class="row2"><div><div class="muted">' + T('Type', 'ধরন') + '</div><b>' + tname(r.type) + '</b></div><div><div class="muted">' + T('Days', 'দিন') + '</div><b>' + bnd(days(r)) + '</b></div><div><div class="muted">' + T('Dates', 'তারিখ') + '</div><b>' + range(r) + '</b></div><div><div class="muted">' + T('Balance left', 'অবশিষ্ট') + '</div><b>' + bnd(balance(r.emp, r.type)) + '</b></div></div>' +
+      '<p><span class="muted">' + T('Reason', 'কারণ') + ':</span> ' + r.reason + '</p>' + (r.reject && r.status === 'rejected' ? box('bad', r.reject) : '') +
+      '<b>' + T('Approval timeline', 'অনুমোদনের টাইমলাইন') + '</b><div class="tl"><div>' + T('Submitted', 'জমা দেওয়া') + ' - ' + fmt(r.created) + '</div>' +
+      (r.status === 'pending' ? '<div>' + T('Waiting for the manager', 'ম্যানেজারের অপেক্ষায়') + '</div>' : '<div>' + T(r.status === 'approved' ? 'Approved' : r.status === 'rejected' ? 'Rejected' : 'Cancelled', r.status === 'approved' ? 'অনুমোদিত' : r.status === 'rejected' ? 'প্রত্যাখ্যাত' : 'বাতিল') + (by ? ' ' + T('by', 'করেছেন') + ' ' + sname(by) : '') + '</div>') + '</div>' +
+      '<div class="flex" style="margin-top:14px;justify-content:flex-end">' + (r.status === 'pending' && can('manager') ? '<button class="btn" data-act="approve" data-id="' + r.id + '">' + T('Approve', 'অনুমোদন') + '</button><button class="btn bad" data-act="reject" data-id="' + r.id + '">' + T('Reject', 'প্রত্যাখ্যান') + '</button>' : '') + '<button class="btn sec" data-close="1">' + T('Close', 'বন্ধ') + '</button></div>';
+    $('#mbox').innerHTML = h; $('#modal').classList.add('on');
+  }
+  function closeM() { $('#modal').classList.remove('on'); }
+  function setStatus(id, st) {
+    var r = REQ.filter(function (x) { return x.id === id; })[0];
+    if (st === 'rejected') r.reject = T('Not possible on these dates. Please talk to your manager.', 'এই তারিখে সম্ভব নয়। ম্যানেজারের সাথে কথা বলুন।');
+    r.status = st; r.by = st === 'cancelled' ? me : actor();
+    toast(T('Request ' + st, 'আবেদন ' + { approved: 'অনুমোদিত', rejected: 'প্রত্যাখ্যাত', cancelled: 'বাতিল' }[st]));
+    closeM(); render();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go],[data-act],[data-open],[data-cal],[data-alt],[data-close],[data-day]'); if (!t) { if (e.target.id === 'modal') closeM(); return; }
+    if (t.dataset.go) return go(t.dataset.go);
+    if (t.dataset.act) {
+      e.stopPropagation(); var a = t.dataset.act;
+      if (a === 'csv') return toast(T('Demo only: CSV download is disabled.', 'শুধু ডেমো: CSV ডাউনলোড বন্ধ।'));
+      return setStatus(+t.dataset.id, a === 'approve' ? 'approved' : a === 'reject' ? 'rejected' : 'cancelled');
+    }
+    if (t.dataset.open) return openReq(+t.dataset.open);
+    if (t.dataset.cal) { cal.m += +t.dataset.cal; if (cal.m < 0) { cal.m = 11; cal.y--; } if (cal.m > 11) { cal.m = 0; cal.y++; } return render(); }
+    if (t.dataset.alt) { form.type = t.dataset.alt; return render(); }
+    if (t.dataset.close) return closeM();
+    if (t.dataset.day) {
+      var d = parse(t.dataset.day), ls = onLeaveOn(d), hd = HOLIDAYS[t.dataset.day];
+      $('#mbox').innerHTML = '<h2>' + fmt(t.dataset.day) + '</h2>' + (hd ? '<p><span class="pill p-info">' + T('Holiday', 'ছুটি') + '</span> ' + hd[lang === 'bn' ? 1 : 0] + '</p>' : '') + (isWeekend(d) ? '<p class="muted">' + T('Weekly off (Friday)', 'সাপ্তাহিক ছুটি (শুক্রবার)') + '</p>' : '') + (ls.length ? ls.map(function (r) { var s = staff(r.emp); return '<p>' + avatar(s) + sname(s) + ' - ' + tname(r.type) + '</p>'; }).join('') : '<p class="muted">' + T('Nobody is on leave.', 'কেউ ছুটিতে নেই।') + '</p>') + '<div class="flex" style="justify-content:flex-end"><button class="btn sec" data-close="1">' + T('Close', 'বন্ধ') + '</button></div>';
+      $('#modal').classList.add('on');
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var id = e.target.id;
+    if (id === 'f-from') { form.from = e.target.value; if (form.to < form.from) { form.to = form.from; $('#f-to').value = form.to; } checkForm(); }
+    else if (id === 'f-to') { form.to = e.target.value; checkForm(); }
+    else if (id === 'f-reason') form.reason = e.target.value;
+    else if (id === 'fq') { flt.q = e.target.value; var p = e.target.selectionStart; render(); var n = $('#fq'); n.focus(); n.setSelectionRange(p, p); }
+  });
+  document.addEventListener('change', function (e) {
+    var id = e.target.id, v = e.target.value;
+    if (id === 'f-type') { form.type = v; checkForm(); } else if (id === 'f-half') { form.half = v; checkForm(); } else if (id === 'f-hand') form.hand = v;
+    else if (id === 'fs') { flt.st = v; render(); } else if (id === 'ft') { flt.type = v; render(); }
+    else if (id === 'cal-d') { cal.dept = v; render(); }
+    else if (id === 'role') { role = v; me = v === 'employee' ? 1 : v === 'manager' ? 2 : 7; if (page === 'apply') form.from = ''; render(); toast(T('Switched to ' + v + ' view', 'ভিউ বদলানো হয়েছে')); }
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.id === 'f-submit') {
+      REQ.push({ id: ++seq, emp: me, type: form.type, from: form.from, to: form.to, half: form.half, status: 'pending', reason: form.reason || '-', created: iso(TODAY), by: '', hand: +form.hand || 0 });
+      form.reason = ''; form.from = ''; toast(T('Request submitted. Your manager is notified.', 'আবেদন জমা হয়েছে। ম্যানেজারকে জানানো হয়েছে।')); go('requests');
+    }
+  });
+  $('#lang').addEventListener('click', function () { lang = lang === 'en' ? 'bn' : 'en'; render(); });
+  $('#dark').addEventListener('click', function () { document.documentElement.classList.toggle('dark'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeM(); });
+  $('#dark').innerHTML = ico('moon', 15);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -608,7 +608,8 @@ export function SettingsAdmin() {
                 </Label>
                 <div className="space-y-1.5">
                   <Label>Default SEO description</Label>
-                  <Textarea value={draft.seo.metaDescription} onChange={(e) => set({ seo: { ...draft.seo, metaDescription: e.target.value } })} rows={2} />
+                  <Textarea value={draft.seo.metaDescription} onChange={(e) => set({ seo: { ...draft.seo, metaDescription: e.target.value } })} rows={2} maxLength={170} />
+                  <p className="text-[11px] text-muted-foreground">{draft.seo.metaDescription.length}/170</p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">

@@ -19,6 +19,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== location.origin) return;
 
+  // Signed-in API responses (demos) are never cached.
+  if (url.pathname.startsWith("/api/")) return;
+
   // Build assets: cache-first
   if (url.pathname.startsWith("/assets/")) {
     event.respondWith(

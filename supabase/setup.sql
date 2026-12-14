@@ -112,7 +112,7 @@ create table if not exists public.dsb_settings (
 );
 alter table public.dsb_settings enable row level security;
 
--- Uploaded demo (mockup.html) per software. Shown to visitors inside a sandboxed frame.
+-- Uploaded demo (mockup.html) per software. Shown to signed-in visitors inside a sandboxed frame.
 create table if not exists public.dsb_demo_files (
   id text primary key,                          -- = software id
   name text not null default 'mockup.html',
@@ -158,7 +158,8 @@ begin
   perform public.dsb_policies('dsb_coupons', '(data->>''active'') = ''true'' or ' || mod, adm, adm, adm);
   perform public.dsb_policies('dsb_expenses', adm, adm, adm, adm);
   perform public.dsb_policies('dsb_settings', 'true', adm, adm, adm);
-  perform public.dsb_policies('dsb_demo_files', 'true', adm, adm, adm);
+  -- Demos are for signed-in visitors only (the viewer also needs a session; see api/demo.js).
+  perform public.dsb_policies('dsb_demo_files', 'auth.uid() is not null', adm, adm, adm);
 
   -- Moderators only.
   foreach t in array array['key_pool','outbox'] loop
