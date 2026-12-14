@@ -15,7 +15,7 @@ import { clearCompare, getCompare, toggleCompare } from "@/lib/lists";
 import { displayMinPrice } from "@/lib/checkout";
 
 export function ComparePage() {
-  usePageMeta("Compare products");
+  usePageMeta("Compare products", undefined, undefined, { noindex: true });
   const { t } = useT();
   const { fmt } = useFmt();
   const products = useData("products");

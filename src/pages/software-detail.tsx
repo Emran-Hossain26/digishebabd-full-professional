@@ -1,6 +1,6 @@
 // Software detail page: what it does, why it matters, modules, pricing, FAQ, request form.
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowRight, Check, ExternalLink } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -9,6 +9,7 @@ import { SoftwareCard } from "@/components/site/software-card";
 import { LeadForm } from "@/components/site/lead-form";
 import { Icon } from "@/lib/icons";
 import { useData } from "@/data/store";
+import { getGallery } from "@/data/gallery";
 import { useBi, bnDigits } from "@/lib/bi";
 import { absoluteUrl, breadcrumbLd, useJsonLd, usePageMeta } from "@/lib/seo";
 import { STATUS_LABEL, hasPrice, planPriceLabel, softwareUrl, sortSoftware } from "@/lib/software";
@@ -25,6 +26,15 @@ export function SoftwareDetailPage() {
   const demoHref = useDemoHref();
   const all = useData("software");
   const sw = all.find((s) => s.slug === slug && s.published);
+  const [shots, setShots] = useState<string[]>([]);
+  useEffect(() => {
+    let alive = true;
+    setShots(sw?.gallery ?? []);
+    if (slug) getGallery(slug).then((g) => alive && g.length > 0 && setShots(g)).catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [slug, sw?.gallery]);
   const related = useMemo(() => sortSoftware(all.filter((s) => s.published && s.slug !== slug)).slice(0, 3), [all, slug]);
 
   usePageMeta(
@@ -75,7 +85,7 @@ export function SoftwareDetailPage() {
 
   const nav: [string, string][] = [
     ["overview", tr("Overview", "সারসংক্ষেপ")],
-    ...((sw.gallery?.length ?? 0) > 0 ? ([["screenshots", tr("Screenshots", "স্ক্রিনশট")]] as [string, string][]) : []),
+    ...(shots.length > 0 ? ([["screenshots", tr("Screenshots", "স্ক্রিনশট")]] as [string, string][]) : []),
     ["modules", tr("Modules", "মডিউল")],
     ["value", tr("Why it matters", "কেন গুরুত্বপূর্ণ")],
     ["pricing", tr("Pricing", "মূল্য")],
@@ -155,10 +165,10 @@ export function SoftwareDetailPage() {
         </section>
 
         {/* Screenshots */}
-        {(sw.gallery?.length ?? 0) > 0 && (
+        {shots.length > 0 && (
           <section id="screenshots" className="scroll-mt-32">
             <h2 className="text-2xl font-extrabold tracking-tight">{tr("Screenshots", "স্ক্রিনশট")}</h2>
-            <SoftwareGallery images={sw.gallery!} name={pick(sw.name)} />
+            <SoftwareGallery images={shots} name={pick(sw.name)} />
           </section>
         )}
 

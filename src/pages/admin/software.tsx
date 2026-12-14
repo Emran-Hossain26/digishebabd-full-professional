@@ -1,7 +1,7 @@
 // Software admin — every software card, page, module, price and FAQ in both languages.
 // Leave a plan price empty and the public site shows "Contract for price".
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Copy, ExternalLink, Eye, EyeOff, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,7 @@ import { db, useData } from "@/data/store";
 import { ICON_KEYS, Icon } from "@/lib/icons";
 import { hasPrice, sortSoftware, softwareUrl, STATUS_LABEL, demoHref } from "@/lib/software";
 import { fileToSmallImage } from "@/lib/image-file";
+import { getGallery, saveGallery } from "@/data/gallery";
 import type { Software, SoftwarePlan } from "@/data/types";
 
 const slugify = (s: string) =>
@@ -166,6 +167,14 @@ function SoftwareDialog({ software, nextOrder, onClose }: { software: Software |
   const all = useData("software");
   const isNew = software === null;
   const [form, setForm] = useState<Software>(software ? structuredClone(software) : blank(nextOrder));
+  // Screenshots are stored apart from the software row (keeps the site's first load fast).
+  const [gallery, setGallery] = useState<string[] | null>(isNew ? [] : null);
+  useEffect(() => {
+    if (!software) return;
+    getGallery(software.id)
+      .then((g) => setGallery(g.length > 0 ? g : (software.gallery ?? [])))
+      .catch(() => setGallery(software.gallery ?? []));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [tech, setTech] = useState((software?.techStack ?? []).join(", "));
   const set = (p: Partial<Software>) => setForm((f) => ({ ...f, ...p }));
 
@@ -183,8 +192,16 @@ function SoftwareDialog({ software, nextOrder, onClose }: { software: Software |
       techStack: tech.split(",").map((t) => t.trim()).filter(Boolean),
       projectPath: form.projectPath?.trim() || undefined,
       demoUrl: form.demoUrl.trim(),
+      gallery: undefined,
       updatedAt: new Date().toISOString(),
     };
+    if (gallery !== null) {
+      try {
+        await saveGallery(slug, gallery);
+      } catch (e) {
+        return toast.error(`Screenshots not saved: ${e instanceof Error ? e.message : "error"}`);
+      }
+    } else cleaned.gallery = software?.gallery;
     await db.put("software", cleaned);
     await db.logActivity(user?.email ?? "system", `${isNew ? "Created" : "Updated"} software`, cleaned.name.en);
     toast.success(`Software ${isNew ? "created" : "saved"}`);
@@ -205,7 +222,7 @@ function SoftwareDialog({ software, nextOrder, onClose }: { software: Software |
             <TabsTrigger value="modules">Modules ({form.modules.length})</TabsTrigger>
             <TabsTrigger value="pricing">Pricing</TabsTrigger>
             <TabsTrigger value="faq">FAQs ({form.faqs.length})</TabsTrigger>
-            <TabsTrigger value="images">Images ({(form.gallery ?? []).length})</TabsTrigger>
+            <TabsTrigger value="images">Images ({(gallery ?? []).length})</TabsTrigger>
             <TabsTrigger value="links">Demo, SEO and notes</TabsTrigger>
           </TabsList>
 
@@ -289,7 +306,7 @@ function SoftwareDialog({ software, nextOrder, onClose }: { software: Software |
           </TabsContent>
 
           <TabsContent value="images" className="mt-4 space-y-4">
-            <GalleryEditor images={form.gallery ?? []} onChange={(v) => set({ gallery: v })} />
+            {gallery === null ? <p className="text-sm text-muted-foreground">Loading…</p> : <GalleryEditor images={gallery} onChange={setGallery} />}
           </TabsContent>
 
           <TabsContent value="links" className="mt-4 space-y-4">

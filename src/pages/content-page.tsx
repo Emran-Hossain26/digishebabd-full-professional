@@ -17,11 +17,12 @@ const TITLES: Record<string, string> = {
   "payment-methods": "Payment Methods",
 };
 
+const clip158 = (s: string) => { const t = s.replace(/[#*_`>\[\]()-]+/g, " ").replace(/\s+/g, " ").trim(); return t.length > 158 ? `${t.slice(0, 157).trimEnd()}…` : t; };
 export function ContentPage() {
   const { slug } = useParams<{ slug: string }>();
   const pages = useData("pages");
   const page = pages.find((p) => p.slug === slug);
-  usePageMeta(page?.title ?? TITLES[slug ?? ""] ?? "Information");
+  usePageMeta(page?.title ?? TITLES[slug ?? ""] ?? "Information", page ? clip158(page.content) : undefined, undefined, { noindex: !page });
 
   if (!page) {
     return (

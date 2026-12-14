@@ -3,13 +3,15 @@
 
 import { useEffect } from "react";
 import { useSettings } from "@/data/store";
+import { useConsent } from "@/lib/consent";
 
 export function LiveChat() {
   const settings = useSettings();
   const { enabled, propertyId } = settings.integrations.livechat;
+  const consent = useConsent();
 
   useEffect(() => {
-    if (!enabled || !propertyId) return;
+    if (!enabled || !propertyId || consent !== "all") return;
     if (document.querySelector("script[data-digisheba-livechat]")) return;
     const s = document.createElement("script");
     s.src = `https://embed.tawk.to/${propertyId}/default`;
@@ -21,7 +23,7 @@ export function LiveChat() {
     return () => {
       s.remove();
     };
-  }, [enabled, propertyId]);
+  }, [enabled, propertyId, consent]);
 
   return null;
 }

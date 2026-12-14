@@ -17,6 +17,7 @@ import { ProductPage } from "@/pages/product";
 import { ContactPage } from "@/pages/contact";
 import { NotFoundPage } from "@/pages/not-found";
 import { LiveChat } from "@/components/site/livechat";
+import { CookieNotice } from "@/components/site/cookie-notice";
 
 // Heavy or rarely visited areas load on demand so the first page stays small.
 const AdminApp = lazy(() => import("@/pages/admin/AdminApp").then((m) => ({ default: m.AdminApp })));
@@ -63,6 +64,7 @@ function SiteLayout() {
       <Footer />
       <MobileTabBar />
       <LiveChat />
+      <CookieNotice />
     </div>
   );
 }

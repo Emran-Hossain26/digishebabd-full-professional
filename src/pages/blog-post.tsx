@@ -13,12 +13,13 @@ import { useState } from "react";
 import { usePageMeta } from "@/lib/seo";
 import { formatDate } from "@/lib/format";
 
+const clip158 = (s: string) => { const t = s.replace(/[#*_`>\[\]()-]+/g, " ").replace(/\s+/g, " ").trim(); return t.length > 158 ? `${t.slice(0, 157).trimEnd()}…` : t; };
 export function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
   const posts = useData("posts");
   const settings = useSettings();
   const post = posts.find((p) => p.slug === slug && p.published);
-  usePageMeta(post?.title ?? "Blog");
+  usePageMeta(post?.title ?? "Blog", post ? clip158(post.excerpt || post.content) : undefined, post?.cover, { type: "article", noindex: !post });
 
   if (!post) {
     return (
