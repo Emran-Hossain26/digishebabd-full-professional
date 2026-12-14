@@ -13,7 +13,7 @@ import { useBi } from "@/lib/bi";
 import { useAuth } from "@/context/auth";
 import { getDemoHtml } from "@/data/demo-files";
 import { CLOUD_MODE, getSupabase } from "@/data/supabase-client";
-import { useData } from "@/data/store";
+import { db, useData } from "@/data/store";
 import { usePageMeta } from "@/lib/seo";
 import { softwareUrl } from "@/lib/software";
 
@@ -129,6 +129,11 @@ export function SoftwareDemoPage() {
       alive = false;
     };
   }, [slug, builtInFile, user, authLoading, ready]);
+
+  const viewed = state.kind === "uploaded" || state.kind === "builtin";
+  useEffect(() => {
+    if (viewed && user && sw) void db.logActivity(user.email, "Viewed demo", sw.name.en);
+  }, [viewed, user?.id, sw?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (software.length > 0 && !sw) return <Navigate to="/software" replace />;
   if (sw?.demoUrl && /^https?:\/\//.test(sw.demoUrl)) {

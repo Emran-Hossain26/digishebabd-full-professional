@@ -23,6 +23,17 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: "Could not verify your sign-in. Try again." });
   }
 
+  // Blocked accounts keep a valid token for a while, so check the profile too (a user can read their own row).
+  try {
+    const pr = await fetch(`${SUPABASE_URL}/rest/v1/dsb_profiles?id=eq.${encodeURIComponent(user.id)}&select=blocked`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` } });
+    if (pr.ok) {
+      const rows = await pr.json();
+      if (rows[0]?.blocked) return res.status(403).json({ error: "This account has been blocked. Contact support." });
+    }
+  } catch {
+    /* if the profile lookup fails, the verified session still counts */
+  }
+
   const html = loadDemo(String(req.query.f || ""), user.email || user.id);
   if (!html) return res.status(404).json({ error: "Demo not found." });
   res.setHeader("Content-Type", "text/html; charset=utf-8");
