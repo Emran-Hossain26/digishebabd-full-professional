@@ -5,7 +5,10 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, FileQuestion, LockKeyhole, MessageSquareText } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useBi } from "@/lib/bi";
 import { useAuth } from "@/context/auth";
 import { getDemoHtml } from "@/data/demo-files";
@@ -37,6 +40,64 @@ async function fetchBuiltIn(file: string): Promise<string | null> {
   return res.text();
 }
 
+const termsKey = (id: string) => `dsb:demo-terms:${id}`;
+
+/** One-time step before the demo: contact details (Google sign-in has no phone number) and the demo terms. */
+function DemoAccess({ onDone }: { onDone: () => void }) {
+  const { user, updateProfile } = useAuth();
+  const { tr } = useBi();
+  const [name, setName] = useState(user?.name ?? "");
+  const [phone, setPhone] = useState(user?.phone ?? "");
+  const [agree, setAgree] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (!user) return null;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return toast.error(tr("Please enter your name", "আপনার নাম লিখুন"));
+    if (!/^[+0-9][0-9\s-]{7,15}$/.test(phone.trim())) return toast.error(tr("Enter a valid mobile number", "সঠিক মোবাইল নম্বর দিন"));
+    if (!agree) return toast.error(tr("Please accept the demo terms", "ডেমোর শর্তে সম্মত হোন"));
+    setBusy(true);
+    const r = await updateProfile({ name: name.trim(), phone: phone.trim() });
+    setBusy(false);
+    if (!r.ok) return toast.error(r.error ?? "Could not save");
+    localStorage.setItem(termsKey(user.id), new Date().toISOString());
+    onDone();
+  };
+
+  return (
+    <div className="mx-auto grid h-full max-w-md place-items-center overflow-y-auto px-4 py-6">
+      <form onSubmit={submit} className="w-full space-y-4">
+        <div className="text-center">
+          <h1 className="text-xl font-extrabold">{tr("One last step before the demo", "ডেমো দেখার আগে শেষ ধাপ")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{tr("So our team can follow up if you want a quote or a walkthrough.", "কোটেশন বা ওয়াকথ্রু চাইলে যাতে আমরা যোগাযোগ করতে পারি।")}</p>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="da-name">{tr("Full name", "পূর্ণ নাম")}</Label>
+          <Input id="da-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="da-phone">{tr("Mobile number", "মোবাইল নম্বর")}</Label>
+          <Input id="da-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="017XXXXXXXX" inputMode="tel" autoComplete="tel" />
+        </div>
+        <div className="rounded-xl border border-border bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
+          <p className="font-bold text-foreground">{tr("Demo terms and copyright", "ডেমোর শর্ত ও কপিরাইট")}</p>
+          <ul className="mt-1.5 list-disc space-y-1 pl-4">
+            <li>{tr("This demo, its design, text and code are the property of Digital Sheba BD and protected by copyright.", "এই ডেমো, এর ডিজাইন, লেখা ও কোড ডিজিটাল সেবা বিডির সম্পত্তি এবং কপিরাইট দ্বারা সুরক্ষিত।")}</li>
+            <li>{tr("You may use it only to evaluate the software. Copying, scraping, recording or reusing it is not allowed.", "এটি শুধু সফটওয়্যার মূল্যায়নের জন্য ব্যবহার করা যাবে। কপি, স্ক্র্যাপ, রেকর্ড বা পুনর্ব্যবহার নিষিদ্ধ।")}</li>
+            <li>{tr("All data inside is sample data. Your sign-in details are linked to the demo you view.", "ভেতরের সব তথ্য নমুনা। আপনার সাইন-ইন তথ্য আপনার দেখা ডেমোর সঙ্গে যুক্ত থাকবে।")}</li>
+          </ul>
+          <label className="mt-3 flex items-start gap-2 font-semibold text-foreground">
+            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--primary)]" />
+            {tr("I accept these terms", "আমি এই শর্তে সম্মত")}
+          </label>
+        </div>
+        <Button type="submit" size="lg" className="w-full" disabled={busy}>{busy ? tr("Saving…", "সংরক্ষণ হচ্ছে…") : tr("View the demo", "ডেমো দেখুন")}</Button>
+      </form>
+    </div>
+  );
+}
+
 export function SoftwareDemoPage() {
   const { slug = "" } = useParams();
   const { pick, tr } = useBi();
@@ -46,10 +107,12 @@ export function SoftwareDemoPage() {
   const sw = software.find((s) => s.slug === slug && s.published);
   usePageMeta(sw ? `${sw.name.en} demo` : "Demo", undefined, undefined, { noindex: true });
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [accessDone, setAccessDone] = useState(false);
+  const ready = !!user && (accessDone || (!!user.phone?.trim() && !!localStorage.getItem(termsKey(user.id))));
   const builtInFile = sw?.demoUrl && sw.demoUrl.startsWith("/demos/") ? sw.demoUrl.slice("/demos/".length) : null;
 
   useEffect(() => {
-    if (authLoading || !user) return;
+    if (authLoading || !user || !ready) return;
     let alive = true;
     setState({ kind: "loading" });
     (async () => {
@@ -65,7 +128,7 @@ export function SoftwareDemoPage() {
     return () => {
       alive = false;
     };
-  }, [slug, builtInFile, user, authLoading]);
+  }, [slug, builtInFile, user, authLoading, ready]);
 
   if (software.length > 0 && !sw) return <Navigate to="/software" replace />;
   if (sw?.demoUrl && /^https?:\/\//.test(sw.demoUrl)) {
@@ -83,7 +146,7 @@ export function SoftwareDemoPage() {
         <Button asChild size="sm"><Link to={`/demo?software=${slug}`}><MessageSquareText className="h-4 w-4" /> {tr("Request a quote", "কোটেশন চান")}</Link></Button>
       </div>
       <div className="relative min-h-0 flex-1">
-        {(authLoading || (user && state.kind === "loading")) && <p className="grid h-full place-items-center text-sm text-muted-foreground" role="status">{tr("Loading demo…", "ডেমো লোড হচ্ছে…")}</p>}
+        {(authLoading || (ready && state.kind === "loading")) && <p className="grid h-full place-items-center text-sm text-muted-foreground" role="status">{tr("Loading demo…", "ডেমো লোড হচ্ছে…")}</p>}
 
         {!authLoading && !user && (
           <div className="mx-auto grid h-full max-w-md place-items-center px-4 text-center">
@@ -104,14 +167,16 @@ export function SoftwareDemoPage() {
           </div>
         )}
 
-        {user && state.kind === "uploaded" && (
+        {user && !ready && <DemoAccess onDone={() => setAccessDone(true)} />}
+
+        {ready && state.kind === "uploaded" && (
           <iframe title={sw ? sw.name.en : "Demo"} srcDoc={state.html} sandbox="allow-scripts allow-forms allow-popups" className="h-full w-full border-0 bg-white" />
         )}
-        {user && state.kind === "builtin" && (
+        {ready && state.kind === "builtin" && (
           // Built-in demos are our own files. They need their own storage (language, theme), so same-origin is allowed here.
           <iframe title={sw ? sw.name.en : "Demo"} srcDoc={state.html} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className="h-full w-full border-0 bg-white" />
         )}
-        {user && state.kind === "error" && (
+        {ready && state.kind === "error" && (
           <div className="mx-auto grid h-full max-w-md place-items-center px-4 text-center">
             <div>
               <h1 className="text-lg font-extrabold">{tr("The demo could not be loaded", "ডেমো লোড করা যায়নি")}</h1>
@@ -120,7 +185,7 @@ export function SoftwareDemoPage() {
             </div>
           </div>
         )}
-        {user && state.kind === "none" && (
+        {ready && state.kind === "none" && (
           <div className="mx-auto grid h-full max-w-md place-items-center px-4 text-center">
             <div>
               <FileQuestion className="mx-auto h-10 w-10 text-muted-foreground" />

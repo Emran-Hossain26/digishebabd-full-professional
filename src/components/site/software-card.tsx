@@ -5,11 +5,13 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/lib/icons";
 import { useBi } from "@/lib/bi";
-import { STATUS_LABEL, hasPrice, planPriceLabel, softwareUrl, demoHref } from "@/lib/software";
+import { STATUS_LABEL, hasPrice, planPriceLabel, softwareUrl } from "@/lib/software";
+import { useDemoHref } from "@/lib/use-demo-link";
 import type { Software } from "@/data/types";
 
 export function SoftwareCard({ software }: { software: Software }) {
   const { pick, tr, lang } = useBi();
+  const demoHref = useDemoHref();
   const priced = software.plans.filter(hasPrice).sort((a, b) => a.price! - b.price!)[0];
   return (
     <article className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition hover:border-primary/60 hover:shadow-lg">

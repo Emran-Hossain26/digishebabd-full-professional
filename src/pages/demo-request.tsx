@@ -7,9 +7,11 @@ import { Icon } from "@/lib/icons";
 import { useData, useSettings } from "@/data/store";
 import { useBi } from "@/lib/bi";
 import { usePageMeta } from "@/lib/seo";
-import { sortSoftware, demoHref } from "@/lib/software";
+import { sortSoftware } from "@/lib/software";
+import { useDemoHref } from "@/lib/use-demo-link";
 
 export function DemoRequestPage() {
+  const demoHref = useDemoHref();
   const { pick, tr } = useBi();
   const s = useSettings();
   const software = sortSoftware(useData("software").filter((x) => x.published && x.demoUrl));

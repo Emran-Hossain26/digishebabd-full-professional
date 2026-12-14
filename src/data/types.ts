@@ -313,6 +313,7 @@ export type Software = {
   faqs: SoftwareFaq[];
   plans: SoftwarePlan[];
   demoUrl: string; // e.g. /demos/hrms-leave-management.html (opens in a new tab)
+  gallery?: string[]; // screenshots shown on the detail page (image URLs or small uploaded images)
   projectPath?: string; // admin-only note: where the source project lives
   icon: string; // icon key (lib/icons.tsx)
   status: "operational" | "ready" | "development";

@@ -20,6 +20,7 @@ import { useAuth } from "@/context/auth";
 import { db, useData } from "@/data/store";
 import { ICON_KEYS, Icon } from "@/lib/icons";
 import { hasPrice, sortSoftware, softwareUrl, STATUS_LABEL, demoHref } from "@/lib/software";
+import { fileToSmallImage } from "@/lib/image-file";
 import type { Software, SoftwarePlan } from "@/data/types";
 
 const slugify = (s: string) =>
@@ -204,6 +205,7 @@ function SoftwareDialog({ software, nextOrder, onClose }: { software: Software |
             <TabsTrigger value="modules">Modules ({form.modules.length})</TabsTrigger>
             <TabsTrigger value="pricing">Pricing</TabsTrigger>
             <TabsTrigger value="faq">FAQs ({form.faqs.length})</TabsTrigger>
+            <TabsTrigger value="images">Images ({(form.gallery ?? []).length})</TabsTrigger>
             <TabsTrigger value="links">Demo, SEO and notes</TabsTrigger>
           </TabsList>
 
@@ -286,6 +288,10 @@ function SoftwareDialog({ software, nextOrder, onClose }: { software: Software |
             <BiPairList label="Questions" items={form.faqs} keys={["q", "a"]} labels={["Question", "Answer"]} onChange={(v) => set({ faqs: v })} addLabel="Add question" />
           </TabsContent>
 
+          <TabsContent value="images" className="mt-4 space-y-4">
+            <GalleryEditor images={form.gallery ?? []} onChange={(v) => set({ gallery: v })} />
+          </TabsContent>
+
           <TabsContent value="links" className="mt-4 space-y-4">
             <div className="space-y-1.5">
               <Label>Demo file (mockup.html)</Label>
@@ -319,5 +325,67 @@ function SoftwareDialog({ software, nextOrder, onClose }: { software: Software |
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Screenshots shown on the software page: upload pictures (shrunk to 1280px) or paste image links. */
+function GalleryEditor({ images, onChange }: { images: string[]; onChange: (v: string[]) => void }) {
+  const [url, setUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const upload = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setBusy(true);
+    try {
+      const added: string[] = [];
+      for (const f of Array.from(files)) added.push(await fileToSmallImage(f));
+      onChange([...images, ...added]);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const move = (i: number, d: number) => {
+    const j = i + d;
+    if (j < 0 || j >= images.length) return;
+    const next = [...images];
+    const t = next[i];
+    next[i] = next[j]!;
+    next[j] = t!;
+    onChange(next);
+  };
+
+  return (
+    <div className="space-y-4">
+      <p className="text-xs text-muted-foreground">Shown as a Screenshots section on the software page. The first picture is the large preview. Uploaded pictures are shrunk to 1280px wide to keep the site fast.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-semibold hover:bg-accent">
+          <Plus className="h-4 w-4" /> {busy ? "Adding…" : "Upload pictures"}
+          <input type="file" accept="image/*" multiple className="sr-only" disabled={busy} onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} />
+        </label>
+        <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="or paste an image link https://…" className="max-w-sm" />
+        <Button type="button" variant="outline" disabled={!/^https?:\/\//.test(url.trim())} onClick={() => { onChange([...images, url.trim()]); setUrl(""); }}>Add link</Button>
+      </div>
+      {images.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No screenshots yet.</p>
+      ) : (
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {images.map((src, i) => (
+            <li key={src.slice(-40) + i} className="overflow-hidden rounded-lg border border-border">
+              <img src={src} alt={`Screenshot ${i + 1}`} className="h-28 w-full object-cover" />
+              <div className="flex items-center justify-between gap-1 p-1.5">
+                <span className="text-xs text-muted-foreground">{i + 1}</span>
+                <span className="flex">
+                  <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label="Move earlier" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="h-3.5 w-3.5" /></Button>
+                  <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label="Move later" disabled={i === images.length - 1} onClick={() => move(i, 1)}><ArrowDown className="h-3.5 w-3.5" /></Button>
+                  <Button type="button" variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label="Remove" onClick={() => onChange(images.filter((_, k) => k !== i))}><Trash2 className="h-3.5 w-3.5" /></Button>
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

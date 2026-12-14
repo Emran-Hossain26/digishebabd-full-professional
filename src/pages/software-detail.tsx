@@ -11,7 +11,9 @@ import { Icon } from "@/lib/icons";
 import { useData } from "@/data/store";
 import { useBi, bnDigits } from "@/lib/bi";
 import { absoluteUrl, breadcrumbLd, useJsonLd, usePageMeta } from "@/lib/seo";
-import { STATUS_LABEL, hasPrice, planPriceLabel, softwareUrl, sortSoftware, demoHref } from "@/lib/software";
+import { STATUS_LABEL, hasPrice, planPriceLabel, softwareUrl, sortSoftware } from "@/lib/software";
+import { useDemoHref } from "@/lib/use-demo-link";
+import { SoftwareGallery } from "@/components/site/software-gallery";
 import { cn } from "@/lib/utils";
 import { NotFoundPage } from "@/pages/not-found";
 
@@ -20,6 +22,7 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trim
 export function SoftwareDetailPage() {
   const { slug } = useParams();
   const { pick, tr, lang } = useBi();
+  const demoHref = useDemoHref();
   const all = useData("software");
   const sw = all.find((s) => s.slug === slug && s.published);
   const related = useMemo(() => sortSoftware(all.filter((s) => s.published && s.slug !== slug)).slice(0, 3), [all, slug]);
@@ -72,6 +75,7 @@ export function SoftwareDetailPage() {
 
   const nav: [string, string][] = [
     ["overview", tr("Overview", "সারসংক্ষেপ")],
+    ...((sw.gallery?.length ?? 0) > 0 ? ([["screenshots", tr("Screenshots", "স্ক্রিনশট")]] as [string, string][]) : []),
     ["modules", tr("Modules", "মডিউল")],
     ["value", tr("Why it matters", "কেন গুরুত্বপূর্ণ")],
     ["pricing", tr("Pricing", "মূল্য")],
@@ -149,6 +153,14 @@ export function SoftwareDetailPage() {
             <p className="mt-3 leading-relaxed">{pick(sw.problem)}</p>
           </div>
         </section>
+
+        {/* Screenshots */}
+        {(sw.gallery?.length ?? 0) > 0 && (
+          <section id="screenshots" className="scroll-mt-32">
+            <h2 className="text-2xl font-extrabold tracking-tight">{tr("Screenshots", "স্ক্রিনশট")}</h2>
+            <SoftwareGallery images={sw.gallery!} name={pick(sw.name)} />
+          </section>
+        )}
 
         {/* Modules */}
         <section id="modules" className="scroll-mt-32">
