@@ -2,7 +2,7 @@
 // language (বাংলা/EN) + currency toggles, PWA install prompt.
 
 import { useEffect, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import {
   Heart,
   Languages,
@@ -20,7 +20,6 @@ import {
   Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   DropdownMenu,
@@ -31,6 +30,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MiniCart } from "@/components/site/mini-cart";
+import { SiteSearch } from "@/components/site/site-search";
 import { useCart } from "@/context/cart";
 import { useAuth } from "@/context/auth";
 import { useTheme } from "@/context/theme";
@@ -61,9 +61,8 @@ export function Header() {
   const { mode, toggle } = useTheme();
   const { lang, setLang, t } = useT();
   const { inUsd, toggle: toggleUsd } = useFmt();
-  const navigate = useNavigate();
   const { tr } = useBi();
-  const [q, setQ] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [installEvt, setInstallEvt] = useState<InstallPromptEvent | null>(null);
 
@@ -76,11 +75,18 @@ export function Header() {
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
-  const submitSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    navigate(`/shop?q=${encodeURIComponent(q.trim())}`);
-    setMobileOpen(false);
-  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      const typing = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
     <>
@@ -123,18 +129,22 @@ export function Header() {
           </nav>
 
           {/* Search */}
-          <form onSubmit={submitSearch} className="relative ml-auto hidden w-40 2xl:block 2xl:w-56">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t("Search products, brands…")}
-              className="h-10 rounded-full pl-9"
-              aria-label={t("Search products")}
-            />
-          </form>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label={tr("Search", "খুঁজুন")}
+            className="relative ml-auto hidden h-10 w-44 items-center gap-2 rounded-full border border-input bg-background px-3 text-sm text-muted-foreground hover:bg-accent xl:flex 2xl:w-56"
+          >
+            <Search className="h-4 w-4" />
+            <span className="flex-1 text-left">{tr("Search…", "খুঁজুন…")}</span>
+            <kbd className="rounded border border-border px-1.5 text-[10px] font-semibold">Ctrl K</kbd>
+          </button>
 
-          <div className="ml-auto flex items-center gap-1 2xl:ml-2">
+          <div className="ml-auto flex items-center gap-1 xl:ml-2">
+            <Button variant="ghost" size="icon" className="rounded-full xl:hidden" aria-label={tr("Search", "খুঁজুন")} onClick={() => setSearchOpen(true)}>
+              <Search className="h-5 w-5" />
+            </Button>
+
             {installEvt && (
               <Button
                 variant="ghost"
@@ -263,10 +273,16 @@ export function Header() {
                   </span>
                   {settings.siteName}
                 </SheetTitle>
-                <form onSubmit={submitSearch} className="relative mt-4">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search products")} className="pl-9" />
-                </form>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setSearchOpen(true);
+                  }}
+                  className="mt-4 flex h-10 w-full items-center gap-2 rounded-md border border-input px-3 text-sm text-muted-foreground"
+                >
+                  <Search className="h-4 w-4" /> {tr("Search…", "খুঁজুন…")}
+                </button>
                 <nav className="mt-4 flex flex-col gap-1">
                   {NAV.map((n) => (
                     <NavLink
@@ -301,6 +317,7 @@ export function Header() {
       </header>
 
       <MiniCart />
+      <SiteSearch open={searchOpen} onOpenChange={setSearchOpen} />
     </>
   );
 }
