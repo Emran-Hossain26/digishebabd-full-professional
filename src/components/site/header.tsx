@@ -30,7 +30,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MiniCart } from "@/components/site/mini-cart";
-import { SiteSearch } from "@/components/site/site-search";
+import { SearchBox } from "@/components/site/site-search";
 import { useCart } from "@/context/cart";
 import { useAuth } from "@/context/auth";
 import { useTheme } from "@/context/theme";
@@ -62,7 +62,7 @@ export function Header() {
   const { lang, setLang, t } = useT();
   const { inUsd, toggle: toggleUsd } = useFmt();
   const { tr } = useBi();
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false); // phone/tablet search bar
   const [mobileOpen, setMobileOpen] = useState(false);
   const [installEvt, setInstallEvt] = useState<InstallPromptEvent | null>(null);
 
@@ -81,7 +81,9 @@ export function Header() {
       const typing = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
         e.preventDefault();
-        setSearchOpen(true);
+        const box = document.getElementById("hdr-search");
+        if (box && box.offsetParent !== null) box.focus();
+        else setSearchOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -96,7 +98,7 @@ export function Header() {
         </div>
       )}
 
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/97 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
           {/* Logo */}
           <Link to="/" className="flex shrink-0 items-center gap-2">
@@ -129,16 +131,14 @@ export function Header() {
           </nav>
 
           {/* Search */}
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            aria-label={tr("Search", "খুঁজুন")}
-            className="relative ml-auto hidden h-10 w-44 items-center gap-2 rounded-full border border-input bg-background px-3 text-sm text-muted-foreground hover:bg-accent xl:flex 2xl:w-56"
-          >
-            <Search className="h-4 w-4" />
-            <span className="flex-1 text-left">{tr("Search…", "খুঁজুন…")}</span>
-            <kbd className="rounded border border-border px-1.5 text-[10px] font-semibold">Ctrl K</kbd>
-          </button>
+          <SearchBox
+            inputId="hdr-search"
+            align="right"
+            className="ml-auto hidden w-48 transition-[width] duration-200 focus-within:w-72 xl:block 2xl:w-60 2xl:focus-within:w-96"
+            inputClassName="h-10"
+            placeholder={tr("Search…", "খুঁজুন…")}
+            hint="Ctrl K"
+          />
 
           <div className="ml-auto flex items-center gap-1 xl:ml-2">
             <Button variant="ghost" size="icon" className="rounded-full xl:hidden" aria-label={tr("Search", "খুঁজুন")} onClick={() => setSearchOpen(true)}>
@@ -314,10 +314,17 @@ export function Header() {
             </Sheet>
           </div>
         </div>
+        {searchOpen && (
+          <div className="border-t border-border bg-background px-4 py-3 xl:hidden">
+            <div className="mx-auto flex max-w-7xl items-center gap-2">
+              <SearchBox autoFocus className="min-w-0 flex-1" onDone={() => setSearchOpen(false)} />
+              <Button variant="ghost" size="sm" onClick={() => setSearchOpen(false)}>{tr("Cancel", "বাতিল")}</Button>
+            </div>
+          </div>
+        )}
       </header>
 
       <MiniCart />
-      <SiteSearch open={searchOpen} onOpenChange={setSearchOpen} />
     </>
   );
 }

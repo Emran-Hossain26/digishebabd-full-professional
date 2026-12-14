@@ -1,6 +1,7 @@
 // Home: software-first showcase, then the digital products shop.
 // Every block is bilingual and switchable from Admin → Showcase / Site Settings.
 
+import { SearchBox } from "@/components/site/site-search";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarCheck, ChevronRight, LayoutGrid, MessageCircle, PackageSearch, Phone, Store, Wrench } from "lucide-react";
@@ -111,7 +112,8 @@ export function Home() {
             </p>
             <h1 className="mt-5 text-3xl font-extrabold leading-[1.15] tracking-tight text-deep-foreground sm:text-5xl">{pick(sc.heroTitle)}</h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-deep-muted">{pick(sc.heroSubtitle)}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <SearchBox className="relative z-20 mt-7 max-w-xl" inputClassName="h-12 border-white/20 shadow-lg" />
+            <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-full px-7">
                 <Link to="/software">{tr("Explore software", "সফটওয়্যার দেখুন")} <ArrowRight className="h-4 w-4" /></Link>
               </Button>
