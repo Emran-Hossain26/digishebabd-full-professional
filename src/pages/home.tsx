@@ -13,7 +13,7 @@ import { SectionHeading, StarRating } from "@/components/site/bits";
 import { ProductCard } from "@/components/site/product-card";
 import { SoftwareCard } from "@/components/site/software-card";
 import { ServiceCard } from "@/components/site/service-card";
-import { DashboardMock } from "@/components/site/dashboard-mock";
+import { HeroShowcase } from "@/components/site/hero-showcase";
 import { db, useData, useSettings } from "@/data/store";
 import { absoluteUrl, usePageMeta, useJsonLd } from "@/lib/seo";
 import { Icon } from "@/lib/icons";
@@ -133,7 +133,7 @@ export function Home() {
             )}
           </div>
           <div className="hidden lg:block">
-            <DashboardMock />
+            <HeroShowcase />
           </div>
         </div>
       </section>

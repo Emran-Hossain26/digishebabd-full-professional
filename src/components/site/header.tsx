@@ -134,7 +134,8 @@ export function Header() {
           <SearchBox
             inputId="hdr-search"
             align="right"
-            className="ml-auto hidden w-48 transition-[width] duration-200 focus-within:w-72 xl:block 2xl:w-60 2xl:focus-within:w-96"
+            expand
+            className="ml-auto hidden h-10 w-44 shrink-0 xl:block 2xl:w-56"
             inputClassName="h-10"
             placeholder={tr("Search…", "খুঁজুন…")}
             hint="Ctrl K"

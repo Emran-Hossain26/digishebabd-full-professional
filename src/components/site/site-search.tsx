@@ -37,9 +37,11 @@ type Props = {
   align?: "left" | "right";
   /** small keyboard hint shown on one line at the right while the box is empty, e.g. "Ctrl K" */
   hint?: string;
+  /** header style: fixed footprint that grows over its neighbours while focused, instead of pushing them */
+  expand?: boolean;
 };
 
-export function SearchBox({ inputId, className, inputClassName, autoFocus, placeholder, onDone, align = "left", hint }: Props) {
+export function SearchBox({ inputId, className, inputClassName, autoFocus, placeholder, onDone, align = "left", hint, expand }: Props) {
   const { lang, tr } = useBi();
   const navigate = useNavigate();
   const software = useData("software");
@@ -130,47 +132,54 @@ export function SearchBox({ inputId, className, inputClassName, autoFocus, place
 
   return (
     <div ref={wrap} className={cn("relative", className)}>
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-      <input
-        id={inputId}
-        type="search"
-        autoFocus={autoFocus}
-        autoComplete="off"
-        enterKeyHint="search"
-        value={q}
-        onChange={(e) => {
-          setQ(e.target.value);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onKeyDown={onKey}
-        placeholder={placeholder ?? tr("Search software, services, products…", "সফটওয়্যার, সেবা, পণ্য খুঁজুন…")}
-        aria-label={tr("Search the site", "সাইটে খুঁজুন")}
-        role="combobox"
-        aria-expanded={open}
-        aria-controls={listId}
-        // 16px on phones stops iOS from zooming in when the box is focused
+      <div
         className={cn(
-          "h-11 w-full rounded-full border border-input bg-background pl-10 pr-9 text-base text-foreground shadow-xs outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 sm:text-sm [&::-webkit-search-cancel-button]:hidden",
-          inputClassName,
+          "group relative",
+          expand && "absolute right-0 top-0 z-[65] w-full transition-[width] duration-200 ease-out focus-within:w-[22rem] focus-within:drop-shadow-lg 2xl:focus-within:w-[28rem]",
         )}
-      />
-      {!q && hint && (
-        <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold leading-none text-muted-foreground">{hint}</kbd>
-      )}
-      {q && (
-        <button
-          type="button"
-          aria-label={tr("Clear search", "মুছে ফেলুন")}
-          onClick={() => {
-            setQ("");
-            (document.getElementById(inputId ?? "") ?? wrap.current?.querySelector("input"))?.focus();
+      >
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <input
+          id={inputId}
+          type="search"
+          autoFocus={autoFocus}
+          autoComplete="off"
+          enterKeyHint="search"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setOpen(true);
           }}
-          className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted"
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
-      )}
+          onFocus={() => setOpen(true)}
+          onKeyDown={onKey}
+          placeholder={placeholder ?? tr("Search software, services, products…", "সফটওয়্যার, সেবা, পণ্য খুঁজুন…")}
+          aria-label={tr("Search the site", "সাইটে খুঁজুন")}
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={listId}
+          // 16px on phones stops iOS from zooming in when the box is focused
+          className={cn(
+            "h-11 w-full rounded-full border border-input bg-background pl-10 pr-9 text-base text-foreground shadow-xs outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 sm:text-sm [&::-webkit-search-cancel-button]:hidden",
+            inputClassName,
+          )}
+        />
+        {!q && hint && (
+          <kbd className="pointer-events-none group-focus-within:hidden absolute right-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold leading-none text-muted-foreground">{hint}</kbd>
+        )}
+        {q && (
+          <button
+            type="button"
+            aria-label={tr("Clear search", "মুছে ফেলুন")}
+            onClick={() => {
+              setQ("");
+              (document.getElementById(inputId ?? "") ?? wrap.current?.querySelector("input"))?.focus();
+            }}
+            className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
 
       {open && (
         <div
