@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Mic,
   Moon,
   Package,
   Search,
@@ -30,7 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MiniCart } from "@/components/site/mini-cart";
-import { SearchBox } from "@/components/site/site-search";
+import { SearchSpotlight } from "@/components/site/site-search";
 import { useCart } from "@/context/cart";
 import { useAuth } from "@/context/auth";
 import { useTheme } from "@/context/theme";
@@ -62,7 +63,12 @@ export function Header() {
   const { lang, setLang, t } = useT();
   const { inUsd, toggle: toggleUsd } = useFmt();
   const { tr } = useBi();
-  const [searchOpen, setSearchOpen] = useState(false); // phone/tablet search bar
+  const [searchOpen, setSearchOpen] = useState(false); // search panel
+  const [voiceStart, setVoiceStart] = useState(false);
+  const openSearch = (voice = false) => {
+    setVoiceStart(voice);
+    setSearchOpen(true);
+  };
   const [mobileOpen, setMobileOpen] = useState(false);
   const [installEvt, setInstallEvt] = useState<InstallPromptEvent | null>(null);
 
@@ -81,9 +87,7 @@ export function Header() {
       const typing = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
         e.preventDefault();
-        const box = document.getElementById("hdr-search");
-        if (box && box.offsetParent !== null) box.focus();
-        else setSearchOpen(true);
+        openSearch();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -131,18 +135,18 @@ export function Header() {
           </nav>
 
           {/* Search */}
-          <SearchBox
-            inputId="hdr-search"
-            align="right"
-            expand
-            className="ml-auto hidden h-10 w-44 shrink-0 xl:block 2xl:w-56"
-            inputClassName="h-10"
-            placeholder={tr("Search…", "খুঁজুন…")}
-            hint="Ctrl K"
-          />
+          <div className="ml-auto hidden h-10 w-44 shrink-0 items-center rounded-full border border-input bg-background text-sm text-muted-foreground shadow-xs transition hover:border-primary/50 xl:flex 2xl:w-56">
+            <button type="button" onClick={() => openSearch()} className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-l-full pl-3.5 text-left" aria-label={tr("Search the site", "সাইটে খুঁজুন")}>
+              <Search className="h-4 w-4 shrink-0" />
+              <span className="truncate">{tr("Search…", "খুঁজুন…")}</span>
+            </button>
+            <button type="button" onClick={() => openSearch(true)} className="mr-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-muted hover:text-foreground" aria-label={tr("Search by voice", "ভয়েসে খুঁজুন")}>
+              <Mic className="h-4 w-4" />
+            </button>
+          </div>
 
           <div className="ml-auto flex items-center gap-1 xl:ml-2">
-            <Button variant="ghost" size="icon" className="rounded-full xl:hidden" aria-label={tr("Search", "খুঁজুন")} onClick={() => setSearchOpen(true)}>
+            <Button variant="ghost" size="icon" className="rounded-full xl:hidden" aria-label={tr("Search", "খুঁজুন")} onClick={() => openSearch()}>
               <Search className="h-5 w-5" />
             </Button>
 
@@ -278,7 +282,7 @@ export function Header() {
                   type="button"
                   onClick={() => {
                     setMobileOpen(false);
-                    setSearchOpen(true);
+                    openSearch();
                   }}
                   className="mt-4 flex h-10 w-full items-center gap-2 rounded-md border border-input px-3 text-sm text-muted-foreground"
                 >
@@ -315,16 +319,9 @@ export function Header() {
             </Sheet>
           </div>
         </div>
-        {searchOpen && (
-          <div className="border-t border-border bg-background px-4 py-3 xl:hidden">
-            <div className="mx-auto flex max-w-7xl items-center gap-2">
-              <SearchBox autoFocus className="min-w-0 flex-1" onDone={() => setSearchOpen(false)} />
-              <Button variant="ghost" size="sm" onClick={() => setSearchOpen(false)}>{tr("Cancel", "বাতিল")}</Button>
-            </div>
-          </div>
-        )}
       </header>
 
+      <SearchSpotlight open={searchOpen} onOpenChange={setSearchOpen} listen={voiceStart} />
       <MiniCart />
     </>
   );

@@ -3,7 +3,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Boxes, FileText, Newspaper, Search, ShoppingBag, Wrench, X } from "lucide-react";
+import { ArrowRight, Boxes, FileText, Mic, Newspaper, Search, ShoppingBag, Wrench, X } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useData } from "@/data/store";
 import { useBi } from "@/lib/bi";
 import { buildDocs, searchDocs, type SearchGroup } from "@/lib/site-search";
@@ -35,13 +36,31 @@ type Props = {
   onDone?: () => void;
   /** where the dropdown aligns to the input */
   align?: "left" | "right";
-  /** small keyboard hint shown on one line at the right while the box is empty, e.g. "Ctrl K" */
-  hint?: string;
-  /** header style: fixed footprint that grows over its neighbours while focused, instead of pushing them */
-  expand?: boolean;
+  /** results sit in the page flow and stay open (used inside the search panel) */
+  panel?: boolean;
+  /** start voice input as soon as the box appears */
+  listen?: boolean;
 };
 
-export function SearchBox({ inputId, className, inputClassName, autoFocus, placeholder, onDone, align = "left", hint, expand }: Props) {
+// Browser speech recognition (Chrome, Edge, Safari). Not everywhere, so the mic is hidden when missing.
+type Recognizer = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((e: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+function speechCtor(): (new () => Recognizer) | undefined {
+  if (typeof window === "undefined") return undefined;
+  const w = window as unknown as { SpeechRecognition?: new () => Recognizer; webkitSpeechRecognition?: new () => Recognizer };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition;
+}
+
+export function SearchBox({ inputId, className, inputClassName, autoFocus, placeholder, onDone, align = "left", panel, listen }: Props) {
   const { lang, tr } = useBi();
   const navigate = useNavigate();
   const software = useData("software");
@@ -52,6 +71,10 @@ export function SearchBox({ inputId, className, inputClassName, autoFocus, place
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [listening, setListening] = useState(false);
+  const [voiceMsg, setVoiceMsg] = useState("");
+  const rec = useRef<Recognizer | null>(null);
+  const voiceOk = !!speechCtor();
   const wrap = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const listId = useId();
@@ -72,7 +95,7 @@ export function SearchBox({ inputId, className, inputClassName, autoFocus, place
     list.current?.querySelector<HTMLElement>(`[data-row="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
   useEffect(() => {
-    if (!open) return;
+    if (!open || panel) return;
     const away = (e: MouseEvent | TouchEvent) => {
       if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
     };
@@ -83,6 +106,45 @@ export function SearchBox({ inputId, className, inputClassName, autoFocus, place
       document.removeEventListener("touchstart", away);
     };
   }, [open]);
+
+  const toggleVoice = () => {
+    const Ctor = speechCtor();
+    if (!Ctor) return;
+    if (rec.current && listening) {
+      rec.current.stop();
+      return;
+    }
+    const r = new Ctor();
+    r.lang = lang === "bn" ? "bn-BD" : "en-US";
+    r.interimResults = true;
+    r.continuous = false;
+    r.onresult = (e) => {
+      let text = "";
+      for (let i = 0; i < e.results.length; i++) text += e.results[i]![0]!.transcript;
+      setQ(text);
+      setOpen(true);
+    };
+    r.onerror = (e) => {
+      setListening(false);
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") setVoiceMsg(tr("Allow the microphone to search by voice.", "ভয়েস সার্চের জন্য মাইক্রোফোনের অনুমতি দিন।"));
+      else if (e.error === "no-speech") setVoiceMsg(tr("Didn't hear anything. Try again.", "কিছু শোনা যায়নি। আবার চেষ্টা করুন।"));
+      else if (e.error !== "aborted") setVoiceMsg(tr("Voice search isn't available right now.", "ভয়েস সার্চ এখন কাজ করছে না।"));
+    };
+    r.onend = () => setListening(false);
+    rec.current = r;
+    setVoiceMsg("");
+    setListening(true);
+    try {
+      r.start();
+    } catch {
+      setListening(false);
+    }
+  };
+  useEffect(() => {
+    if (listen) toggleVoice();
+    return () => rec.current?.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const go = (to: string) => {
     setOpen(false);
@@ -132,12 +194,7 @@ export function SearchBox({ inputId, className, inputClassName, autoFocus, place
 
   return (
     <div ref={wrap} className={cn("relative", className)}>
-      <div
-        className={cn(
-          "group relative",
-          expand && "absolute right-0 top-0 z-[65] w-full transition-[width] duration-200 ease-out focus-within:w-[22rem] focus-within:drop-shadow-lg 2xl:focus-within:w-[28rem]",
-        )}
-      >
+      <div className="group relative">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <input
           id={inputId}
@@ -152,20 +209,18 @@ export function SearchBox({ inputId, className, inputClassName, autoFocus, place
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKey}
-          placeholder={placeholder ?? tr("Search software, services, products…", "সফটওয়্যার, সেবা, পণ্য খুঁজুন…")}
+          placeholder={listening ? tr("Listening… speak now", "শুনছি… বলুন") : (placeholder ?? tr("Search software, services, products…", "সফটওয়্যার, সেবা, পণ্য খুঁজুন…"))}
           aria-label={tr("Search the site", "সাইটে খুঁজুন")}
           role="combobox"
           aria-expanded={open}
           aria-controls={listId}
           // 16px on phones stops iOS from zooming in when the box is focused
           className={cn(
-            "h-11 w-full rounded-full border border-input bg-background pl-10 pr-9 text-base text-foreground shadow-xs outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 sm:text-sm [&::-webkit-search-cancel-button]:hidden",
+            "h-11 w-full rounded-full border border-input bg-background pl-10 text-base text-foreground shadow-xs outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 sm:text-sm [&::-webkit-search-cancel-button]:hidden",
+            voiceOk ? (q ? "pr-[4.5rem]" : "pr-11") : "pr-9",
             inputClassName,
           )}
         />
-        {!q && hint && (
-          <kbd className="pointer-events-none group-focus-within:hidden absolute right-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold leading-none text-muted-foreground">{hint}</kbd>
-        )}
         {q && (
           <button
             type="button"
@@ -174,23 +229,42 @@ export function SearchBox({ inputId, className, inputClassName, autoFocus, place
               setQ("");
               (document.getElementById(inputId ?? "") ?? wrap.current?.querySelector("input"))?.focus();
             }}
-            className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted"
+            className={cn("absolute top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted", voiceOk ? "right-10" : "right-2.5")}
           >
             <X className="h-3.5 w-3.5" />
           </button>
         )}
+        {voiceOk && (
+          <button
+            type="button"
+            aria-label={listening ? tr("Stop listening", "শোনা বন্ধ করুন") : tr("Search by voice", "ভয়েসে খুঁজুন")}
+            aria-pressed={listening}
+            onClick={toggleVoice}
+            className={cn(
+              "absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full transition",
+              listening ? "animate-pulse bg-red-500 text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <Mic className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
-      {open && (
+      {(open || panel) && (
         <div
           id={listId}
           ref={list}
           role="listbox"
           className={cn(
-            "absolute top-full z-[70] mt-2 max-h-[70vh] w-full min-w-[min(22rem,92vw)] overflow-y-auto rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl sm:w-[26rem]",
-            align === "right" ? "right-0" : "left-0",
+            panel
+              ? "mt-3 max-h-[60vh] overflow-y-auto"
+              : cn(
+                  "absolute top-full z-[70] mt-2 max-h-[70vh] w-full min-w-[min(22rem,92vw)] overflow-y-auto rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl sm:w-[26rem]",
+                  align === "right" ? "right-0" : "left-0",
+                ),
           )}
         >
+          {voiceMsg && <p className="px-3 py-2 text-xs text-destructive">{voiceMsg}</p>}
           {!query &&
             QUICK.map((x) =>
               row(x.to, (
@@ -234,5 +308,21 @@ export function SearchBox({ inputId, className, inputClassName, autoFocus, place
         </div>
       )}
     </div>
+  );
+}
+
+/** Centered search panel: opens over the page so it never covers the header links. */
+export function SearchSpotlight({ open, onOpenChange, listen }: { open: boolean; onOpenChange: (v: boolean) => void; listen?: boolean }) {
+  const { tr } = useBi();
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="top-[10%] max-w-2xl translate-y-0 gap-0 p-4 sm:rounded-2xl">
+        <DialogTitle className="sr-only">{tr("Search", "খুঁজুন")}</DialogTitle>
+        <DialogDescription className="sr-only">{tr("Search software, services, products and articles.", "সফটওয়্যার, সেবা, পণ্য ও লেখা খুঁজুন।")}</DialogDescription>
+        <div className="pr-8">
+          <SearchBox panel autoFocus listen={listen} inputClassName="h-12" onDone={() => onOpenChange(false)} />
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
