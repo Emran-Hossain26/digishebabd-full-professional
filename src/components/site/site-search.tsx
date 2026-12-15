@@ -86,12 +86,17 @@ export function SearchBox({ inputId, className, inputClassName, autoFocus, place
     return [...GROUPS].sort((a, b) => best(b.key) - best(a.key));
   }, [hits]);
   const ordered = useMemo(() => groups.flatMap((g) => hits.filter((h) => h.group === g.key)), [groups, hits]);
-  const query = q.trim();
+  // one letter matches almost everything, so wait for two before searching
+  const query = q.trim().length >= 2 ? q.trim() : "";
+  const byKey = useRef(false);
   const shopLink = `/shop?q=${encodeURIComponent(query)}`;
   const rows = query ? [...ordered.map((h) => h.to), shopLink] : QUICK.map((x) => x.to);
 
   useEffect(() => setActive(0), [q]);
   useEffect(() => {
+    // scroll only for the arrow keys; hovering with the mouse must not move the list
+    if (!byKey.current) return;
+    byKey.current = false;
     list.current?.querySelector<HTMLElement>(`[data-row="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
   useEffect(() => {
@@ -158,9 +163,11 @@ export function SearchBox({ inputId, className, inputClassName, autoFocus, place
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOpen(true);
+      byKey.current = true;
       setActive((a) => Math.min(a + 1, rows.length - 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
+      byKey.current = true;
       setActive((a) => Math.max(a - 1, 0));
     } else if (e.key === "Enter") {
       e.preventDefault();
@@ -257,7 +264,7 @@ export function SearchBox({ inputId, className, inputClassName, autoFocus, place
           role="listbox"
           className={cn(
             panel
-              ? "mt-3 max-h-[60vh] overflow-y-auto"
+              ? "dsb-scroll mt-3 max-h-[60vh] overflow-y-auto [&_.text-muted-foreground]:text-foreground/70 [&_[aria-selected=true]]:!bg-primary/15 [&_[aria-selected=true]]:!text-foreground"
               : cn(
                   "absolute top-full z-[70] mt-2 max-h-[70vh] w-full min-w-[min(22rem,92vw)] overflow-y-auto rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl sm:w-[26rem]",
                   align === "right" ? "right-0" : "left-0",
@@ -316,10 +323,10 @@ export function SearchSpotlight({ open, onOpenChange, listen }: { open: boolean;
   const { tr } = useBi();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent overlayClassName="bg-black/30 backdrop-blur-[2px]" className="top-[10%] max-w-2xl translate-y-0 gap-0 border-white/30 bg-background/55 p-4 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-2xl">
+      <DialogContent overlayClassName="bg-black/25 backdrop-blur-[2px]" className="top-[10%] max-w-2xl translate-y-0 grid-cols-1 gap-0 overflow-hidden border-white/50 bg-white/65 p-4 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-slate-900/60 sm:rounded-2xl [&>button:last-child]:top-8 [&>button:last-child]:right-5">
         <DialogTitle className="sr-only">{tr("Search", "খুঁজুন")}</DialogTitle>
         <DialogDescription className="sr-only">{tr("Search software, services, products and articles.", "সফটওয়্যার, সেবা, পণ্য ও লেখা খুঁজুন।")}</DialogDescription>
-        <div className="pr-8">
+        <div className="min-w-0 pr-10">
           <SearchBox panel autoFocus listen={listen} inputClassName="h-12 bg-background/50 backdrop-blur" onDone={() => onOpenChange(false)} />
         </div>
       </DialogContent>
