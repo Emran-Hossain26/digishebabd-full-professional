@@ -316,11 +316,11 @@ export function SearchSpotlight({ open, onOpenChange, listen }: { open: boolean;
   const { tr } = useBi();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-[10%] max-w-2xl translate-y-0 gap-0 p-4 sm:rounded-2xl">
+      <DialogContent overlayClassName="bg-black/30 backdrop-blur-[2px]" className="top-[10%] max-w-2xl translate-y-0 gap-0 border-white/30 bg-background/55 p-4 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-2xl">
         <DialogTitle className="sr-only">{tr("Search", "খুঁজুন")}</DialogTitle>
         <DialogDescription className="sr-only">{tr("Search software, services, products and articles.", "সফটওয়্যার, সেবা, পণ্য ও লেখা খুঁজুন।")}</DialogDescription>
         <div className="pr-8">
-          <SearchBox panel autoFocus listen={listen} inputClassName="h-12" onDone={() => onOpenChange(false)} />
+          <SearchBox panel autoFocus listen={listen} inputClassName="h-12 bg-background/50 backdrop-blur" onDone={() => onOpenChange(false)} />
         </div>
       </DialogContent>
     </Dialog>
