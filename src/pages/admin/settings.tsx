@@ -93,6 +93,17 @@ export function SettingsAdmin() {
     }
   };
 
+  const addNewStarter = async () => {
+    try {
+      const added = await db.addMissingStarter();
+      if (added.length === 0) return toast.info("Nothing new to add. Everything is already there.");
+      await db.logActivity(user?.email ?? "system", "Added new starter items", added.join("; "));
+      toast.success(`Added ${added.length} item${added.length === 1 ? "" : "s"}: ${added.join(", ")}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not add the new items");
+    }
+  };
+
   const resetSeed = async () => {
     await db.resetToSeed();
     await db.logActivity(user?.email ?? "system", "Reset everything to seed data");
@@ -765,6 +776,14 @@ export function SettingsAdmin() {
                 <p className="text-xs text-muted-foreground">Replaces ALL current data with the backup file. Export first if unsure.</p>
                 <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void importBackup(f); e.target.value = ""; }} />
                 <Button variant="outline" className="w-full" onClick={() => fileRef.current?.click()}>Choose backup file…</Button>
+              </CardContent>
+            </Card>
+            <Card className="pt-6">
+              <CardContent className="space-y-3 text-center">
+                <Download className="mx-auto h-8 w-8 text-primary" />
+                <h2 className="font-extrabold">Add new starter items</h2>
+                <p className="text-xs text-muted-foreground">Adds only the software and blog posts that are not in your database yet (for example DigiPrint). Nothing you edited is changed or removed.</p>
+                <Button variant="outline" className="w-full" onClick={addNewStarter}>Add new items</Button>
               </CardContent>
             </Card>
             {CLOUD_MODE ? (

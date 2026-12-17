@@ -295,6 +295,27 @@ class DataStore {
 
   // ── Writes ───────────────────────────────────────────────────────────────
 
+  /**
+   * Adds starter software and blog posts that are not in the database yet (matched by id / slug).
+   * Never overwrites or removes anything, so admin edits stay safe. Returns what was added.
+   */
+  async addMissingStarter(): Promise<string[]> {
+    const added: string[] = [];
+    const haveSw = new Set(this.list("software").map((x) => x.id));
+    for (const sw of SEED_SOFTWARE) {
+      if (haveSw.has(sw.id)) continue;
+      await this.put("software", sw);
+      added.push(`Software: ${sw.name.en}`);
+    }
+    const haveSlugs = new Set(this.list("posts").map((x) => x.slug));
+    for (const p of SEED_POSTS) {
+      if (haveSlugs.has(p.slug)) continue;
+      await this.put("posts", p);
+      added.push(`Blog: ${p.title}`);
+    }
+    return added;
+  }
+
   async put<K extends CollectionName>(k: K, item: Collections[K]): Promise<void> {
     const arr = [...this.list(k)];
     const idx = arr.findIndex((it) => (it as { id: string }).id === (item as { id: string }).id);

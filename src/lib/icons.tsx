@@ -5,7 +5,7 @@ import {
   Box, Building2, Clapperboard, Cloud, FileText, Globe, Layers, MessageSquare, Monitor,
   Newspaper, Package, Palette, Server, ShieldCheck, Sparkles, Truck, Users, Utensils,
   Wallet, Workflow, Cpu, BarChart3, Boxes, Briefcase, Headphones, Lock,
-  ClipboardCheck, Network, Wrench, HardDrive, Smartphone, Cctv, Phone, Megaphone, Search, ShieldAlert, Code2,
+  ClipboardCheck, Network, Wrench, HardDrive, Smartphone, Cctv, Phone, Megaphone, Search, ShieldAlert, Code2, Printer,
   type LucideIcon,
 } from "lucide-react";
 
@@ -19,6 +19,7 @@ export const ICONS: Record<string, LucideIcon> = {
   message: MessageSquare,
   truck: Truck,
   newspaper: Newspaper,
+  printer: Printer,
   workflow: Workflow,
   cpu: Cpu,
   chart: BarChart3,

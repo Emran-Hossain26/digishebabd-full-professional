@@ -371,6 +371,107 @@ export const SEED_SOFTWARE: Software[] = [
     techStack: ["PHP", "Laravel"],
     demoUrl: "/demos/smart-epaper.html",
   }),
+  {
+    ...base({
+      slug: "digiprint",
+      order: 8,
+      icon: "printer",
+      status: "operational",
+      name: b("DigiPrint: Smart Office Printing System", "ডিজিপ্রিন্ট: স্মার্ট অফিস প্রিন্টিং সিস্টেম"),
+      category: b("IT Utilities (Open Source)", "আইটি ইউটিলিটি (ওপেন সোর্স)"),
+      tagline: b("One USB printer. Every PC in your office.", "একটি ইউএসবি প্রিন্টার। অফিসের প্রতিটি পিসি।"),
+      summary: b(
+        "Free, open-source Windows software that turns the PC holding your USB printer into a print server. Every other PC gets a simple Send to DigiPrint option, with a real preview, automatic colour detection and Bangla font support. No IP printer and no drivers on every PC.",
+        "বিনামূল্যের ওপেন-সোর্স উইন্ডোজ সফটওয়্যার, যা আপনার ইউএসবি প্রিন্টারের পিসিকে প্রিন্ট সার্ভার বানায়। অন্য সব পিসি পায় সহজ Send to DigiPrint অপশন, সঙ্গে আসল প্রিভিউ, স্বয়ংক্রিয় কালার শনাক্তকরণ ও বাংলা ফন্ট সাপোর্ট। আইপি প্রিন্টার বা প্রতিটি পিসিতে ড্রাইভারের দরকার নেই।",
+      ),
+      problem: b(
+        "A small office usually has one printer on one USB cable. Everyone walks to that PC, copies files onto it, and colour ink is wasted on pages that only needed black and white.",
+        "ছোট অফিসে সাধারণত একটি ইউএসবি তারে একটিমাত্র প্রিন্টার থাকে। সবাইকে সেই পিসির কাছে গিয়ে ফাইল কপি করে প্রিন্ট দিতে হয়, আর সাদা-কালো পাতাতেও দামি কালার কালি খরচ হয়।",
+      ),
+      marketValue: b(
+        "Most small and mid-size offices cannot justify a network printer, yet they print every day. DigiPrint gives them shared printing and lower ink bills on the hardware they already own, and it stays free and open source.",
+        "অধিকাংশ ছোট ও মাঝারি অফিস নেটওয়ার্ক প্রিন্টারের খরচ বহন করতে পারে না, অথচ প্রতিদিন প্রিন্ট করে। ডিজিপ্রিন্ট বিদ্যমান প্রিন্টারেই শেয়ারড প্রিন্টিং ও কম কালি খরচ দেয়, এবং এটি বিনামূল্যের ও ওপেন সোর্স।",
+      ),
+      modules: [
+        m(b("Host (print server)", "হোস্ট (প্রিন্ট সার্ভার)"), b("The PC with the printer. Shows network, queues, engine status and an always-on checklist.", "প্রিন্টারওয়ালা পিসি। নেটওয়ার্ক, কিউ, ইঞ্জিনের অবস্থা ও সব-সময়-চালু চেকলিস্ট দেখায়।")),
+        m(b("Client app", "ক্লায়েন্ট অ্যাপ"), b("Right-click any file, Send to DigiPrint. Connects to the Host in under a minute with a three-step test.", "যেকোনো ফাইলে রাইট-ক্লিক করে Send to DigiPrint। তিন ধাপের টেস্টসহ এক মিনিটেই হোস্টের সাথে সংযোগ।")),
+        m(b("Smart colour detection", "স্মার্ট কালার শনাক্তকরণ"), b("Marks the pages that really need colour and offers one-click black and white to save ink.", "যে পাতায় সত্যিই কালার দরকার তা চিহ্নিত করে এবং কালি বাঁচাতে এক ক্লিকে সাদা-কালো করে।")),
+        m(b("Real preview", "আসল প্রিভিউ"), b("PDF, Word, Excel, PowerPoint, images, text and HTML, with page range, copies and paper size.", "পিডিএফ, ওয়ার্ড, এক্সেল, পাওয়ারপয়েন্ট, ছবি, টেক্সট ও এইচটিএমএল, পেজ রেঞ্জ, কপি ও পেপার সাইজসহ।")),
+        m(b("Bangla and Unicode printing", "বাংলা ও ইউনিকোড প্রিন্টিং"), b("Prints with the document's own fonts and warns on the Host if a font is missing.", "ডকুমেন্টের নিজস্ব ফন্টে প্রিন্ট হয় এবং কোনো ফন্ট না থাকলে হোস্টে জানায়।")),
+        m(b("Privacy and signed updates", "প্রাইভেসি ও সাইনড আপডেট"), b("File names are redacted in logs, temp files are wiped, and updates install only if digitally signed.", "লগে ফাইলের নাম লুকানো থাকে, টেম্প ফাইল মুছে যায়, আর শুধু ডিজিটালি সাইনড আপডেটই ইনস্টল হয়।")),
+      ],
+      benefits: [
+        { title: b("Share one printer, no extra hardware", "অতিরিক্ত হার্ডওয়্যার ছাড়াই একটি প্রিন্টার শেয়ার"), text: b("Works with any printer Windows can print to. Colour and Grayscale queues are created for you.", "উইন্ডোজ যে প্রিন্টারে প্রিন্ট করতে পারে সবগুলোতেই চলে। কালার ও গ্রেস্কেল কিউ নিজে থেকেই তৈরি হয়।") },
+        { title: b("Lower ink bills", "কম কালি খরচ"), text: b("Colour is used only where a page needs it.", "যে পাতায় দরকার শুধু সেখানেই কালার ব্যবহার হয়।") },
+        { title: b("Stays inside your office", "অফিসের বাইরে যায় না"), text: b("Files travel over your local network, are printed and are deleted. Nothing is uploaded to the internet.", "ফাইল শুধু আপনার লোকাল নেটওয়ার্কে যায়, প্রিন্ট হয় এবং মুছে যায়। ইন্টারনেটে কিছু আপলোড হয় না।") },
+        { title: b("Free and open source", "ফ্রি ও ওপেন সোর্স"), text: b("AGPL-3.0, built from the public repository by GitHub Actions. Paid setup and AMC are optional.", "এজিপিএল-৩.০, পাবলিক রিপোজিটরি থেকে গিটহাব অ্যাকশনসে বিল্ড। পেইড সেটআপ ও এএমসি ঐচ্ছিক।") },
+      ],
+      audience: [b("Small offices with a USB printer", "ইউএসবি প্রিন্টারওয়ালা ছোট অফিস"), b("HR and admin desks", "এইচআর ও অ্যাডমিন ডেস্ক"), b("Shops, clinics and coaching centres", "দোকান, ক্লিনিক ও কোচিং সেন্টার")],
+      techStack: ["Python", "FastAPI", "PyMuPDF", "pywebview", "SumatraPDF", "Inno Setup"],
+      demoUrl: "",
+      gallery: [
+        "/images/digiprint/print-light.jpg",
+        "/images/digiprint/setup-light.jpg",
+        "/images/digiprint/host-light.jpg",
+        "/images/digiprint/print-dark.jpg",
+      ],
+    }),
+    featured: true,
+    plans: [
+      {
+        id: "digiprint-free",
+        label: b("Free download", "ফ্রি ডাউনলোড"),
+        billing: "one-time",
+        features: [
+          b("Host and Client installers for Windows 10/11 and Server", "উইন্ডোজ ১০/১১ ও সার্ভারের জন্য হোস্ট ও ক্লায়েন্ট ইনস্টলার"),
+          b("Open source, AGPL-3.0", "ওপেন সোর্স, এজিপিএল-৩.০"),
+          b("Download from GitHub Releases", "গিটহাব রিলিজ থেকে ডাউনলোড"),
+        ],
+      },
+      {
+        id: "digiprint-setup",
+        label: b("Remote office setup", "রিমোট অফিস সেটআপ"),
+        billing: "one-time",
+        highlight: true,
+        features: [
+          b("We install the Host and every Client", "আমরা হোস্ট ও প্রতিটি ক্লায়েন্ট ইনস্টল করি"),
+          b("Printer queues and staff training", "প্রিন্টার কিউ ও কর্মী প্রশিক্ষণ"),
+          b("Agreed by contract", "চুক্তির মাধ্যমে নির্ধারিত"),
+        ],
+      },
+      {
+        id: "digiprint-amc",
+        label: b("Annual maintenance (AMC)", "বার্ষিক মেইনটেন্যান্স (এএমসি)"),
+        billing: "yearly",
+        features: [
+          b("Updates, monitoring and priority support", "আপডেট, মনিটরিং ও অগ্রাধিকার সাপোর্ট"),
+          b("Remote help when a PC or printer changes", "পিসি বা প্রিন্টার বদলালে রিমোট সহায়তা"),
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: b("Is DigiPrint really free?", "ডিজিপ্রিন্ট কি সত্যিই ফ্রি?"),
+        a: b("Yes. It is open source under AGPL-3.0 and free to download and use. Remote setup and annual maintenance are optional paid services.", "হ্যাঁ। এটি এজিপিএল-৩.০ লাইসেন্সের ওপেন সোর্স এবং ডাউনলোড ও ব্যবহার বিনামূল্যে। রিমোট সেটআপ ও বার্ষিক মেইনটেন্যান্স ঐচ্ছিক পেইড সেবা।"),
+      },
+      {
+        q: b("Do my documents go to the internet?", "আমার ডকুমেন্ট কি ইন্টারনেটে যায়?"),
+        a: b("No. Files travel only over your local network, are printed and then deleted. By default only basic install information is sent, and you can switch that off during setup.", "না। ফাইল শুধু আপনার লোকাল নেটওয়ার্কে যায়, প্রিন্ট হয় এবং মুছে যায়। ডিফল্টে শুধু ইনস্টলের মৌলিক তথ্য পাঠানো হয়, যা সেটআপের সময় বন্ধ করা যায়।"),
+      },
+      {
+        q: b("What do I need?", "কী কী লাগবে?"),
+        a: b("Windows 10/11 or Server 2016+, and a printer installed on the Host PC. Word, Excel and PowerPoint on the Host give the most faithful Office output. PDFs and images need nothing extra.", "উইন্ডোজ ১০/১১ বা সার্ভার ২০১৬+, এবং হোস্ট পিসিতে ইনস্টল করা একটি প্রিন্টার। হোস্টে ওয়ার্ড, এক্সেল ও পাওয়ারপয়েন্ট থাকলে অফিস ফাইলের আউটপুট সবচেয়ে নির্ভুল হয়। পিডিএফ ও ছবির জন্য বাড়তি কিছু লাগে না।"),
+      },
+      {
+        q: b("Where do I download it?", "কোথা থেকে ডাউনলোড করব?"),
+        a: b("From the Releases page of the public GitHub repository: github.com/Emran-Hossain26/DigiPrint-SMART-OFFICE-PRINTING-SYSTEM-", "পাবলিক গিটহাব রিপোজিটরির Releases পেজ থেকে: github.com/Emran-Hossain26/DigiPrint-SMART-OFFICE-PRINTING-SYSTEM-"),
+      },
+      {
+        q: b("Can you set it up for my office?", "আপনারা কি আমার অফিসে সেটআপ করে দেবেন?"),
+        a: b("Yes. We install the Host and every Client remotely, create the printer queues and train your team. Use the demo request form or the Support page to contact us.", "হ্যাঁ। আমরা রিমোটে হোস্ট ও প্রতিটি ক্লায়েন্ট ইনস্টল করি, প্রিন্টার কিউ তৈরি করি ও আপনার দলকে প্রশিক্ষণ দিই। যোগাযোগের জন্য ডেমো রিকোয়েস্ট ফর্ম বা সাপোর্ট পেজ ব্যবহার করুন।"),
+      },
+    ],
+  },
 ];
 
 export const DEFAULT_SHOWCASE: ShowcaseSettings = {
@@ -381,7 +482,7 @@ export const DEFAULT_SHOWCASE: ShowcaseSettings = {
     "এইচআরএমএস, অফিস ইন্ট্রানেট, ক্যান্টিন, আইটি অপারেশন্স ও পত্রিকা সার্কুলেশন সিস্টেম। নিজেদের তৈরি, বাংলা ও ইংরেজিতে, এখনই খুলে দেখার মতো লাইভ ডেমোসহ।",
   ),
   stats: [
-    { value: "7", label: b("Software products", "সফটওয়্যার পণ্য") },
+    { value: "8", label: b("Software products", "সফটওয়্যার পণ্য") },
     { value: "250+", label: b("Employees supported by our IT operations", "আমাদের আইটি অপারেশন্সে সহায়তা পাওয়া কর্মী") },
     { value: "13+", label: b("Years of experience", "বছরের অভিজ্ঞতা") },
     { value: "2", label: b("Languages, Bangla and English", "ভাষা, বাংলা ও ইংরেজি") },

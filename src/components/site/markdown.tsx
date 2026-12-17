@@ -1,5 +1,5 @@
 // Lightweight markdown-ish renderer for editable page content & blog posts.
-// Supports: ## headings, **bold**, - lists, 1. lists, --- rules, blank lines.
+// Supports: ## headings, **bold**, [links](https://…), ![pictures](/images/x.jpg), - lists, 1. lists, --- rules, blank lines.
 
 import { cn } from "@/lib/utils";
 
@@ -62,6 +62,17 @@ export function Markdownish({ content, className }: { content: string; className
     }
     flushList(`${key}-flush`);
     if (!line.trim()) return;
+    // ![alt](/images/x.jpg) or ![alt](https://...) on its own line becomes a picture
+    const pic = /^!\[([^\]]*)\]\((\/[^)\s]+|https?:\/\/[^)\s]+)\)$/.exec(line.trim());
+    if (pic) {
+      blocks.push(
+        <figure key={key} className="my-5">
+          <img src={pic[2]} alt={pic[1] ?? ""} loading="lazy" decoding="async" className="w-full rounded-xl border border-border shadow-sm" />
+          {pic[1] && <figcaption className="mt-2 text-center text-xs text-muted-foreground">{pic[1]}</figcaption>}
+        </figure>,
+      );
+      return;
+    }
     if (line.trim() === "---") {
       blocks.push(<hr key={key} className="my-6 border-border" />);
       return;
