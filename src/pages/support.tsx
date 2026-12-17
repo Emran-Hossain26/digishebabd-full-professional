@@ -1,25 +1,16 @@
 // Support page: sponsor our free open-source tools (e.g. DigiPrint) or pay for remote IT setup and AMC.
 // The payment QR images stay hidden until the visitor chooses to donate, and are not even downloaded before that.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Copy, Landmark, MessageCircle, QrCode, Smartphone, Wrench, HeartHandshake } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useSettings } from "@/data/store";
+import { getSupport, SUPPORT_DEFAULTS, type SupportConfig } from "@/data/support";
 import { useBi } from "@/lib/bi";
 import { usePageMeta } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-
-const BKASH_DISPLAY = "01924-437817";
-const BKASH_COPY = "01924437817";
-const BANK = {
-  name: "Eastern Bank PLC",
-  holder: "MD EMRAN HOSSAIN",
-  // the full number is only inside the QR; the public page shows it masked
-  account: "1071*****9111",
-};
-const REFERENCE = "DigiPrint Support";
 
 async function copyText(text: string) {
   try {
@@ -103,6 +94,13 @@ export function SupportPage() {
     "Support Us",
     "Sponsor DigiSheba BD's free open-source tools like DigiPrint, or hire us for remote office setup and IT support.",
   );
+  const [c, setC] = useState<SupportConfig>(SUPPORT_DEFAULTS);
+  useEffect(() => {
+    let live = true;
+    getSupport().then((x) => live && setC(x)).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
+  const bkashDigits = c.bkashNumber.replace(/[^\d+]/g, "");
   const waBase = s.socials.whatsapp || "https://wa.me/8801924437817";
   const waLink = `${waBase}${waBase.includes("?") ? "&" : "?"}text=${encodeURIComponent("Hello DigiSheba BD, I need office setup / IT support.")}`;
 
@@ -124,8 +122,8 @@ export function SupportPage() {
       <div className="mx-auto mt-6 max-w-3xl rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-2">
           <span className="font-semibold">{tr("Payment reference:", "পেমেন্ট রেফারেন্স:")}</span>
-          <span>{tr("please write", "লিখুন")} <b>“{REFERENCE}”</b> {tr("or your invoice / project name.", "অথবা আপনার ইনভয়েস / প্রজেক্টের নাম।")}</span>
-          <CopyButton value={REFERENCE} />
+          <span>{tr("please write", "লিখুন")} <b>“{c.reference}”</b> {tr("or your invoice / project name.", "অথবা আপনার ইনভয়েস / প্রজেক্টের নাম।")}</span>
+          <CopyButton value={c.reference} />
         </p>
       </div>
 
@@ -141,11 +139,11 @@ export function SupportPage() {
               </div>
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl bg-muted/60 p-3">
-              <span className="whitespace-nowrap text-xl font-extrabold tracking-wide">{BKASH_DISPLAY}</span>
-              <CopyButton value={BKASH_COPY} label={tr("Copy number", "নম্বর কপি")} />
+              <span className="whitespace-nowrap text-xl font-extrabold tracking-wide">{c.bkashNumber}</span>
+              <CopyButton value={bkashDigits} label={tr("Copy number", "নম্বর কপি")} />
             </div>
             <div className="flex-1" />
-            <QrReveal src="/images/bkash-qr.jpg" alt={tr("bKash QR code for 01924-437817", "01924-437817 নম্বরের বিকাশ QR কোড")} ctaEn="Support via bKash" ctaBn="বিকাশে সাপোর্ট করুন" />
+            {c.bkashQr && <QrReveal src={c.bkashQr} alt={tr(`bKash QR code for ${c.bkashNumber}`, `${c.bkashNumber} নম্বরের বিকাশ QR কোড`)} ctaEn="Support via bKash" ctaBn="বিকাশে সাপোর্ট করুন" />}
           </CardContent>
         </Card>
 
@@ -160,15 +158,18 @@ export function SupportPage() {
               </div>
             </div>
             <div className="mt-3">
-              <Row label={tr("Bank", "ব্যাংক")} value={BANK.name} copy={BANK.name} />
-              <Row label={tr("Account holder", "অ্যাকাউন্ট হোল্ডার")} value={BANK.holder} copy={BANK.holder} />
-              <Row label={tr("Account number", "অ্যাকাউন্ট নম্বর")} value={BANK.account} />
+              <Row label={tr("Bank", "ব্যাংক")} value={c.bankName} copy={c.bankName} />
+              <Row label={tr("Account holder", "অ্যাকাউন্ট হোল্ডার")} value={c.bankHolder} copy={c.bankHolder} />
+              <Row label={tr("Account number", "অ্যাকাউন্ট নম্বর")} value={c.bankAccount} copy={c.bankAccount.includes("*") ? undefined : c.bankAccount} />
+              {c.bankRouting && <Row label={tr("Routing number", "রাউটিং নম্বর")} value={c.bankRouting} copy={c.bankRouting} />}
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {tr("Full account and routing details: scan the QR, or ask us on WhatsApp.", "পূর্ণ অ্যাকাউন্ট ও রাউটিং তথ্য: QR স্ক্যান করুন, অথবা হোয়াটসঅ্যাপে জানতে চান।")}
-            </p>
+            {c.bankAccount.includes("*") && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                {tr("Full account and routing details: scan the QR, or ask us on WhatsApp.", "পূর্ণ অ্যাকাউন্ট ও রাউটিং তথ্য: QR স্ক্যান করুন, অথবা হোয়াটসঅ্যাপে জানতে চান।")}
+              </p>
+            )}
             <div className="flex-1" />
-            <QrReveal src="/images/bangla-qr.jpg" alt={tr("Bangla QR code, Eastern Bank PLC", "বাংলা QR কোড, ইস্টার্ন ব্যাংক পিএলসি")} ctaEn="Support via Bangla QR" ctaBn="বাংলা QR-এ সাপোর্ট করুন" />
+            {c.banglaQr && <QrReveal src={c.banglaQr} alt={tr("Bangla QR code, Eastern Bank PLC", "বাংলা QR কোড, ইস্টার্ন ব্যাংক পিএলসি")} ctaEn="Support via Bangla QR" ctaBn="বাংলা QR-এ সাপোর্ট করুন" />}
           </CardContent>
         </Card>
 
@@ -201,8 +202,8 @@ export function SupportPage() {
 
       <p className="mx-auto mt-8 max-w-3xl text-center text-xs text-muted-foreground">
         {tr(
-          "Support is voluntary and does not buy a licence or guarantee. Please confirm the name “MD EMRAN HOSSAIN” in your app before you pay.",
-          "সাপোর্ট সম্পূর্ণ স্বেচ্ছায়, এতে কোনো লাইসেন্স বা গ্যারান্টি কেনা হয় না। পেমেন্টের আগে অ্যাপে “MD EMRAN HOSSAIN” নামটি মিলিয়ে নিন।",
+          `Support is voluntary and does not buy a licence or guarantee. Please confirm the name “${c.bankHolder}” in your app before you pay.`,
+          `সাপোর্ট সম্পূর্ণ স্বেচ্ছায়, এতে কোনো লাইসেন্স বা গ্যারান্টি কেনা হয় না। পেমেন্টের আগে অ্যাপে “${c.bankHolder}” নামটি মিলিয়ে নিন।`,
         )}
       </p>
     </div>

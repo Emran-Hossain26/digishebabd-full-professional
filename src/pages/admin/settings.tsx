@@ -31,6 +31,7 @@ import { ConfirmButton } from "@/components/admin/bits";
 import { ROLE_LABEL, useAuth } from "@/context/auth";
 import { randomBase32Secret, otpauthUri, verifyTotp } from "@/lib/totp";
 import { ADMIN_MODULES } from "@/pages/admin/AdminApp";
+import { SupportSettings } from "@/pages/admin/support-settings";
 import { db, useData, useSettings } from "@/data/store";
 import { formatDateTime } from "@/lib/format";
 import { hashPassword, verifyPassword } from "@/lib/crypto";
@@ -129,6 +130,7 @@ export function SettingsAdmin() {
           <TabsTrigger value="appearance"><Palette className="mr-1.5 h-4 w-4" /> Appearance</TabsTrigger>
           <TabsTrigger value="homepage">Homepage</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
+          <TabsTrigger value="support">Support</TabsTrigger>
           <TabsTrigger value="marketing"><Megaphone className="mr-1.5 h-4 w-4" /> Marketing</TabsTrigger>
           <TabsTrigger value="integrations"><Plug className="mr-1.5 h-4 w-4" /> Integrations</TabsTrigger>
           <TabsTrigger value="security"><ShieldCheck className="mr-1.5 h-4 w-4" /> Security</TabsTrigger>
@@ -432,6 +434,10 @@ export function SettingsAdmin() {
         </TabsContent>
 
         {/* ── MARKETING (F2/F3/F7/F9/F10/F12/F15/F33) ── */}
+        <TabsContent value="support" className="mt-4">
+          <SupportSettings />
+        </TabsContent>
+
         <TabsContent value="marketing" className="mt-4">
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="pt-6">
