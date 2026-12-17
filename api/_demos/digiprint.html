@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DigiPrint - Live demo</title>
+<!-- DigiPrint: clickable demo with sample data only. Nothing is uploaded, printed or saved. Three screens: Print workspace (Client), Host console, Client setup. -->
+<style>
+:root{
+  color-scheme:light;
+  --green:#1faa59;--green2:#178a47;--soft:rgba(31,170,89,.12);--green-text:#14733b;
+  --amber:#b45309;--amber-soft:#fdf0dc;--red:#c23a2b;--red-soft:#fbe4e1;
+  --bg:#eef3f0;--card:#ffffff;--sunken:#f2f5f3;--line:#dbe3de;--ink:#17211c;--muted:#5a6a62;
+  --shadow:0 12px 34px rgba(28,35,33,.10);
+  --font:"Segoe UI Variable Text","Segoe UI","Noto Sans Bengali","Nirmala UI","Hind Siliguri",system-ui,-apple-system,sans-serif;
+}
+html.dark{
+  color-scheme:dark;
+  --green:#34c477;--green2:#1faa59;--soft:rgba(52,196,119,.14);--green-text:#5fdb9a;
+  --amber:#f0b93e;--amber-soft:#3a2e12;--red:#ee6a5a;--red-soft:#3b1a16;
+  --bg:#0d1210;--card:#151c19;--sunken:#101714;--line:#25312b;--ink:#e8efea;--muted:#93a39a;
+  --shadow:0 12px 34px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+html[lang="bn"] body{font-size:16px;line-height:1.6}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:8px}
+h1,h2,h3,p{margin:0}
+.muted{color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.demo-bar{background:var(--amber-soft);color:var(--amber);font-size:.82rem;text-align:center;padding:.4rem 1rem;font-weight:600}
+header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#25b862,#148241);display:grid;place-items:center;color:#fff}
+.logo svg{width:22px;height:22px}
+.brand small{display:block;font-weight:600;font-size:.62rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+nav.tabs{display:flex;gap:6px;margin-left:12px;flex-wrap:wrap}
+nav.tabs button{border:1px solid transparent;background:transparent;padding:.5rem .95rem;border-radius:10px;font-weight:600;cursor:pointer;color:var(--muted)}
+nav.tabs button:hover{background:var(--sunken)}
+nav.tabs button[aria-selected="true"]{background:var(--green);color:#fff}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pill{font-size:.75rem;font-weight:700;padding:.25rem .65rem;border-radius:99px;background:var(--amber-soft);color:var(--amber);white-space:nowrap}
+.pill.ok{background:var(--soft);color:var(--green-text)}
+.pill.bad{background:var(--red-soft);color:var(--red)}
+.ibtn{border:1px solid var(--line);background:var(--card);border-radius:10px;height:38px;padding:0 .8rem;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:.4rem}
+.ibtn:hover{background:var(--sunken)}
+main{padding:22px 0 60px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.card h2{font-size:1.05rem;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--line);background:var(--card);padding:.55rem .95rem;border-radius:11px;cursor:pointer;font-weight:700;white-space:nowrap}
+.btn:hover{background:var(--sunken)}
+.btn.primary{background:linear-gradient(180deg,#25b862,#178a47);border:0;color:#fff;box-shadow:0 8px 22px rgba(31,170,89,.30)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.primary[disabled]{opacity:.6;cursor:wait}
+.btn.sm{padding:.3rem .7rem;font-size:.85rem;border-radius:9px}
+.btn.block{width:100%;height:48px;font-size:1.02rem}
+.seg{display:grid;gap:6px}
+.seg.c3{grid-template-columns:repeat(3,1fr)}
+.seg button{border:1px solid var(--line);background:var(--sunken);padding:.55rem .4rem;border-radius:10px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.lbl{display:block;font-weight:700;font-size:.86rem;color:var(--muted);margin:14px 0 6px}
+.field{width:100%;background:var(--sunken);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;height:42px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;gap:.5rem;align-items:center;font-weight:600;margin-top:30px}
+.chk input{width:18px;height:18px;accent-color:var(--green)}
+.info{background:var(--soft);color:var(--green-text);border:1px solid rgba(31,170,89,.3);border-radius:11px;padding:.6rem .85rem;font-weight:600;font-size:.92rem}
+.tip{background:var(--amber-soft);color:var(--amber);border-radius:11px;padding:.6rem .85rem;font-size:.88rem;font-weight:600;margin-top:12px}
+.docs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.docs button{border:1px solid var(--line);background:var(--sunken);border-radius:10px;padding:.45rem .8rem;font-weight:600;cursor:pointer;font-size:.87rem}
+.docs button[aria-pressed="true"]{border-color:var(--green);background:var(--soft);color:var(--green-text)}
+.viewer{background:var(--sunken);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;place-items:center;min-height:430px}
+.paper{width:min(100%,300px);aspect-ratio:210/297;background:#fff;color:#222;border-radius:4px;box-shadow:0 6px 22px rgba(0,0,0,.25);padding:20px 22px;overflow:hidden;font-size:9px;line-height:1.5;transition:filter .2s}
+.paper.bw{filter:grayscale(1)}
+.paper h4{margin:0 0 2px;font-size:15px;color:#178a47}
+.paper .sub{color:#777;margin-bottom:12px}
+.paper .ln{height:5px;border-radius:3px;background:#d9dedb;margin:6px 0}
+.paper .ln.s{width:62%}.paper .ln.m{width:82%}
+.paper .banner{height:62px;border-radius:5px;background:linear-gradient(120deg,#1faa59,#2d6cdf);margin:8px 0 12px}
+.paper .bars{display:flex;align-items:flex-end;gap:7px;height:120px;margin:10px 0}
+.paper .bars i{flex:1;border-radius:3px 3px 0 0;background:#1faa59}.paper .bars i:nth-child(2n){background:#e88a1a}.paper .bars i:nth-child(3n){background:#2d6cdf}
+.paper table{width:100%;border-collapse:collapse;margin-top:8px}.paper td{border-bottom:1px solid #ddd;padding:4px 2px}
+.pager{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.thumbs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.thumbs button{border:1px solid var(--line);background:var(--sunken);border-radius:9px;padding:.3rem .7rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
+.thumbs button[aria-pressed="true"]{border-color:var(--green);color:var(--green-text)}
+.dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,#e53935,#1faa59 60%,#2d6cdf)}
+.dot.g{background:#9aa5a0}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:.7rem 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--muted)}
+.kv b{font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:.55rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.log{font:12.5px/1.6 ui-monospace,Consolas,monospace;background:var(--sunken);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:210px;overflow:auto}
+.steps{display:grid;gap:10px}
+.step{border:1px solid var(--line);background:var(--sunken);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.step small{display:block;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#17211c;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 16px 30px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="demo-bar" id="demobar"></div>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg></span><span>DigiPrint<small id="tagline"></small></span></div>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <div class="tools"><span class="pill" id="statuspill"></span><button class="ibtn" id="lang" aria-label="Language"></button><button class="ibtn" id="theme" aria-label="Theme"></button></div>
+</div></header>
+<main><div class="wrap" id="app"></div></main>
+<footer id="foot"></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var TX={
+ en:{demo:'Demo with sample data. Nothing is uploaded, printed or saved.',tag:'Smart Office Printing System',t_print:'Print workspace',t_host:'Host console',t_setup:'Client setup',
+  dry:'Demo mode',lang:'বাংলা',dark:'Dark',light:'Light',pick:'Sample documents',own:'Open your own file…',own_note:'Your file is not read or uploaded in this demo. It is shown as a sample.',
+  page:'Page',of:'of',prev:'Previous',next:'Next',colour:'Colour',bw:'Black and white',
+  detect:function(n,c,l){return n+' page'+(n>1?'s':'')+' · colour detected on '+c+' of '+n+(c?' (pages '+l+')':'');},
+  presets:'Quick presets',p1:'A4 Auto (1x)',p2:'A4 B&W (1x)',p3:'Legal B&W (fit)',
+  mode:'Colour mode',m_auto:'Auto',m_col:'Colour',m_bw:'B&W',paper:'Paper size',orient:'Orientation',o_auto:'Auto',o_port:'Portrait',o_land:'Landscape',
+  copies:'Copies (1-99)',collate:'Collate pages',pages:'Pages',pg_all:'All pages',pg_col:'Colour pages only',pg_bw:'B&W pages only',pg_rng:'Custom range',pg_ph:'e.g. 1-2',
+  margin:'Margin',mg_n:'Normal (12.7 mm)',mg_s:'Narrow (6 mm)',mg_none:'None',scale:'Scale',sc_fit:'Fit to page',sc_100:'Actual size',
+  print:'Print document',printing:'Printing…',st1:'Sending to the Host…',st2:'Preparing pages…',st3:'Sending to the printer…',
+  done:'Sent to the printer',
+  summ:function(p,k,col,bw){return 'Will print '+p+' page'+(p===1?'':'s')+' × '+k+' ('+col+' colour, '+bw+' B&W).';},
+  none:'No pages match this selection.',
+  tip_save:function(n){return 'Ink tip: '+n+' page'+(n>1?'s have':' has')+' no colour. Auto prints them in black and white.';},
+  tip_force:function(n){return 'Ink tip: '+n+' selected page'+(n>1?'s have':' has')+' no colour. Switch to Auto to save colour ink.';},
+  jobs:'Recent jobs',nojobs:'No jobs yet. Press Print to try one.',
+  net:'Network and endpoint',ip:'Host LAN IP',host:'Hostname',port:'TCP port',fw:'Firewall rule',fw_ok:'Active (OK)',copy:'Copy',copied:'Copied',
+  que:'Printer queues and engine',q_col:'Colour queue',q_bw:'B&W queue',q_no:'Not configured',q_ok:'Ready',mk:'Create queues',mk_done:'Queues created',
+  sum:'SumatraPDF CLI',found:'Ready (found)',back:'Document backends',
+  chk:'Host operations checklist',sleep:'Sleep = Never (plugged in)',usb:'USB selective suspend = Disabled',okd:'OK',fonts:'Bangla fonts on Host',inst:'Installed',miss:'Missing',
+  fonts_note:'Fonts matter only for Office, HTML and text files, which are rendered on this PC. PDFs and images keep their own fonts.',
+  audit:'Audit log (file names redacted)',
+  s_title:'Client setup',s_host:'Host PC IP or hostname',s_port:'Port',s_user:'Host username',s_pass:'Host password',s_name:'Operator display name (optional)',
+  s_share:'Share basic usage information with DigiSheba BD (recommended). Never your documents or file names.',
+  test:'Test connection',save:'Save and install shortcuts',diag:'Connection diagnostics',
+  d1:'1. Host PC reachable on LAN',d2:'2. Credentials authentication',d3:'3. Printer queue status',
+  pend:'Not tested',pass:'Passed',run:'Checking…',d1ok:'Connected to ',d2ok:'Authenticated as ',d3ok:'Printer ready',
+  allok:'All checks passed. Click Save and install shortcuts to finish setup.',saved:'Saved. "Send to → DigiPrint" is now in the right-click menu (demo).',
+  foot:'A product of DigiSheba BD · Built by Md Emran Hossain · Open source (AGPL-3.0)',
+  docs:{report:'Monthly Office Report.docx',invoice:'Invoice 1042.pdf',brochure:'Product Brochure.pdf'}},
+ bn:{demo:'নমুনা তথ্যসহ ডেমো। কিছুই আপলোড, প্রিন্ট বা সংরক্ষণ হয় না।',tag:'স্মার্ট অফিস প্রিন্টিং সিস্টেম',t_print:'প্রিন্ট ওয়ার্কস্পেস',t_host:'হোস্ট কনসোল',t_setup:'ক্লায়েন্ট সেটআপ',
+  dry:'ডেমো মোড',lang:'English',dark:'ডার্ক',light:'লাইট',pick:'নমুনা ডকুমেন্ট',own:'নিজের ফাইল খুলুন…',own_note:'এই ডেমোতে আপনার ফাইল পড়া বা আপলোড হয় না। এটি নমুনা হিসেবে দেখানো হয়।',
+  page:'পেজ',of:'/',prev:'আগের',next:'পরের',colour:'কালার',bw:'সাদা-কালো',
+  detect:function(n,c,l){return n+' পেজ · '+n+'টির মধ্যে '+c+'টিতে কালার পাওয়া গেছে'+(c?' (পেজ '+l+')':'');},
+  presets:'দ্রুত প্রিসেট',p1:'A4 অটো (১x)',p2:'A4 সাদা-কালো (১x)',p3:'লিগ্যাল সাদা-কালো (ফিট)',
+  mode:'কালার মোড',m_auto:'অটো',m_col:'কালার',m_bw:'সাদা-কালো',paper:'পেপার সাইজ',orient:'ওরিয়েন্টেশন',o_auto:'অটো',o_port:'পোর্ট্রেট',o_land:'ল্যান্ডস্কেপ',
+  copies:'কপি (১-৯৯)',collate:'পেজ সাজিয়ে প্রিন্ট',pages:'পেজ',pg_all:'সব পেজ',pg_col:'শুধু কালার পেজ',pg_bw:'শুধু সাদা-কালো পেজ',pg_rng:'কাস্টম রেঞ্জ',pg_ph:'যেমন ১-২',
+  margin:'মার্জিন',mg_n:'সাধারণ (১২.৭ মিমি)',mg_s:'সরু (৬ মিমি)',mg_none:'নেই',scale:'স্কেল',sc_fit:'পেজে ফিট',sc_100:'আসল সাইজ',
+  print:'প্রিন্ট করুন',printing:'প্রিন্ট হচ্ছে…',st1:'হোস্টে পাঠানো হচ্ছে…',st2:'পেজ প্রস্তুত হচ্ছে…',st3:'প্রিন্টারে পাঠানো হচ্ছে…',
+  done:'প্রিন্টারে পাঠানো হয়েছে',
+  summ:function(p,k,col,bw){return p+' পেজ × '+k+' কপি প্রিন্ট হবে ('+col+' কালার, '+bw+' সাদা-কালো)।';},
+  none:'এই নির্বাচনে কোনো পেজ মেলেনি।',
+  tip_save:function(n){return 'কালি-টিপ: '+n+' পেজে কালার নেই। অটো মোডে এগুলো সাদা-কালোতে প্রিন্ট হবে।';},
+  tip_force:function(n){return 'কালি-টিপ: নির্বাচিত '+n+' পেজে কালার নেই। কালার কালি বাঁচাতে অটো মোড বেছে নিন।';},
+  jobs:'সাম্প্রতিক কাজ',nojobs:'এখনো কোনো কাজ নেই। চেষ্টা করতে প্রিন্ট চাপুন।',
+  net:'নেটওয়ার্ক ও এন্ডপয়েন্ট',ip:'হোস্ট ল্যান আইপি',host:'হোস্টনেম',port:'টিসিপি পোর্ট',fw:'ফায়ারওয়াল রুল',fw_ok:'চালু (ঠিক আছে)',copy:'কপি',copied:'কপি হয়েছে',
+  que:'প্রিন্টার কিউ ও ইঞ্জিন',q_col:'কালার কিউ',q_bw:'সাদা-কালো কিউ',q_no:'সেট করা হয়নি',q_ok:'প্রস্তুত',mk:'কিউ তৈরি করুন',mk_done:'কিউ তৈরি হয়েছে',
+  sum:'SumatraPDF CLI',found:'প্রস্তুত (পাওয়া গেছে)',back:'ডকুমেন্ট ব্যাকএন্ড',
+  chk:'হোস্ট অপারেশন চেকলিস্ট',sleep:'স্লিপ = কখনো না (পাওয়ারে থাকলে)',usb:'ইউএসবি সিলেক্টিভ সাসপেন্ড = বন্ধ',okd:'ঠিক আছে',fonts:'হোস্টে বাংলা ফন্ট',inst:'ইনস্টল আছে',miss:'নেই',
+  fonts_note:'ফন্ট শুধু অফিস, এইচটিএমএল ও টেক্সট ফাইলের জন্য জরুরি, কারণ এগুলো এই পিসিতে রেন্ডার হয়। পিডিএফ ও ছবি নিজের ফন্টই রাখে।',
+  audit:'অডিট লগ (ফাইলের নাম লুকানো)',
+  s_title:'ক্লায়েন্ট সেটআপ',s_host:'হোস্ট পিসির আইপি বা হোস্টনেম',s_port:'পোর্ট',s_user:'হোস্ট ইউজারনেম',s_pass:'হোস্ট পাসওয়ার্ড',s_name:'অপারেটরের নাম (ঐচ্ছিক)',
+  s_share:'ডিজিশেবা বিডি-র সাথে মৌলিক ব্যবহার-তথ্য শেয়ার করুন (প্রস্তাবিত)। আপনার ডকুমেন্ট বা ফাইলের নাম কখনোই নয়।',
+  test:'সংযোগ পরীক্ষা',save:'সেভ করে শর্টকাট ইনস্টল',diag:'সংযোগ ডায়াগনস্টিক',
+  d1:'১. ল্যানে হোস্ট পিসি পাওয়া যাচ্ছে',d2:'২. ক্রেডেনশিয়াল যাচাই',d3:'৩. প্রিন্টার কিউর অবস্থা',
+  pend:'পরীক্ষা হয়নি',pass:'সফল',run:'যাচাই হচ্ছে…',d1ok:'সংযুক্ত: ',d2ok:'যাচাই হয়েছে: ',d3ok:'প্রিন্টার প্রস্তুত',
+  allok:'সব পরীক্ষা সফল। সেটআপ শেষ করতে সেভ করে শর্টকাট ইনস্টল চাপুন।',saved:'সেভ হয়েছে। রাইট-ক্লিক মেনুতে এখন "Send to → DigiPrint" আছে (ডেমো)।',
+  foot:'ডিজিশেবা বিডি-র পণ্য · তৈরি করেছেন মো. ইমরান হোসেন · ওপেন সোর্স (AGPL-3.0)',
+  docs:{report:'মাসিক অফিস রিপোর্ট.docx',invoice:'ইনভয়েস ১০৪২.pdf',brochure:'পণ্য ব্রোশিউর.pdf'}}
+};
+var DOCS={
+ report:{pages:[{c:1,k:'cover'},{c:1,k:'chart'},{c:0,k:'text'}]},
+ invoice:{pages:[{c:0,k:'invoice'}]},
+ brochure:{pages:[{c:1,k:'cover'},{c:1,k:'chart'}]}
+};
+var S={tab:'print',lang:'en',dark:false,doc:'report',own:'',pg:0,mode:'auto',paper:'A4',orient:'auto',copies:1,collate:true,pages:'all',range:'',margin:'n',scale:'fit',
+  busy:false,stage:'',jobs:[],log:[],qmade:false,test:[0,0,0],tested:false,saved:false,sip:'192.168.1.10',sport:'5050',suser:'hrprint',sname:'Rina',share:true};
+var $=function(s){return document.querySelector(s);};
+var tx=function(){return TX[S.lang];};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2400);}
+function docPages(){var d=S.own?{pages:[{c:1,k:'cover'},{c:0,k:'text'}]}:DOCS[S.doc];return d.pages;}
+function docName(){return S.own||tx().docs[S.doc];}
+function redact(n){var i=n.lastIndexOf('.');return n.charAt(0)+'***'+(i>0?n.slice(i):'');}
+function nowT(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);}
+function logAdd(l,m){S.log.unshift(nowT()+'  '+l+'  '+m);if(S.log.length>40)S.log.pop();}
+logAdd('INFO','Host started on 192.168.1.10:5050 (demo)');
+function selected(){var p=docPages(),out=[],i;
+  if(S.pages==='colour'){for(i=0;i<p.length;i++)if(p[i].c)out.push(i);}
+  else if(S.pages==='bw'){for(i=0;i<p.length;i++)if(!p[i].c)out.push(i);}
+  else if(S.pages==='range'){var m=/^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(S.range.replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d);}));
+    if(m){var a=+m[1],b=m[2]?+m[2]:a;for(i=a;i<=b&&i<=p.length;i++)if(i>=1)out.push(i-1);}}
+  else{for(i=0;i<p.length;i++)out.push(i);}
+  return out;}
+function paperHTML(i){var pg=docPages()[i],bw=S.mode==='bw'||(S.mode==='auto'&&!pg.c)?false:false;
+  var gray=(S.mode==='bw')||(S.mode==='auto'&&!pg.c);var body='';
+  var nm=esc(docName());
+  if(pg.k==='cover')body='<h4>DigiSheba BD</h4><div class="sub">'+nm+'</div><div class="banner"></div><div class="ln m"></div><div class="ln"></div><div class="ln s"></div><div class="ln m"></div><div class="ln"></div>';
+  else if(pg.k==='chart')body='<h4>'+(S.lang==='bn'?'সারসংক্ষেপ':'Highlights')+'</h4><div class="sub">'+nm+'</div><div class="bars"><i style="height:55%"></i><i style="height:80%"></i><i style="height:40%"></i><i style="height:92%"></i><i style="height:66%"></i><i style="height:74%"></i></div><div class="ln m"></div><div class="ln s"></div>';
+  else if(pg.k==='invoice')body='<h4>'+(S.lang==='bn'?'ইনভয়েস':'Invoice')+' #1042</h4><div class="sub">'+nm+'</div><table><tr><td>Item A</td><td>2</td><td>1,200</td></tr><tr><td>Item B</td><td>1</td><td>850</td></tr><tr><td>Item C</td><td>4</td><td>3,400</td></tr></table><div class="ln m" style="margin-top:14px"></div><div class="ln s"></div>';
+  else body='<h4 style="color:#222">'+(S.lang==='bn'?'ধন্যবাদ':'Thank you')+'</h4><div class="sub">'+nm+'</div><div class="ln m"></div><div class="ln"></div><div class="ln s"></div><div class="ln m"></div><div class="ln"></div><div class="ln s"></div><div class="ln m"></div>';
+  return '<div class="paper'+(gray?' bw':'')+'">'+body+'</div>';}
+
+function viewPrint(){var T=tx(),p=docPages(),colPages=[],i;
+  for(i=0;i<p.length;i++)if(p[i].c)colPages.push(i+1);
+  var sel=selected(),k=Math.max(1,Math.min(99,+S.copies||1)),selCol=0,selBw=0,noCol=0;
+  sel.forEach(function(ix){var c=p[ix].c;if(S.mode==='bw')selBw++;else if(S.mode==='colour')selCol++;else{if(c)selCol++;else selBw++;}if(!c)noCol++;});
+  var tip='';if(noCol&&S.mode==='colour')tip=T.tip_force(noCol);else if(noCol&&S.mode==='auto')tip=T.tip_save(noCol);
+  var docBtns=Object.keys(DOCS).map(function(id){return '<button data-act="doc" data-v="'+id+'" aria-pressed="'+(!S.own&&S.doc===id)+'">'+esc(T.docs[id])+'</button>';}).join('')+'<button data-act="own" aria-pressed="'+!!S.own+'">'+T.own+'</button><input type="file" id="ownfile" class="sr" tabindex="-1">';
+  var thumbs=p.map(function(pg,ix){return '<button data-act="pg" data-v="'+ix+'" aria-pressed="'+(S.pg===ix)+'">P'+(ix+1)+' <span class="dot'+(pg.c?'':' g')+'"></span></button>';}).join('');
+  var hist=S.jobs.length?'<ul class="hist">'+S.jobs.map(function(j){return '<li><span>'+esc(j.name)+'<br><span class="muted">'+j.info+'</span></span><span class="pill ok">'+j.id+'</span></li>';}).join('')+'</ul>':'<p class="muted">'+T.nojobs+'</p>';
+  return '<div class="grid2"><section class="card"><h2>'+T.pick+'</h2><div class="docs">'+docBtns+'</div>'+(S.own?'<p class="muted" style="margin:-4px 0 12px;font-size:.85rem">'+T.own_note+'</p>':'')+
+   '<div class="pager"><button class="btn sm" data-act="prevp" '+(S.pg<1?'disabled':'')+'>‹ '+T.prev+'</button><b>'+T.page+' '+(S.pg+1)+' '+T.of+' '+p.length+'</b><button class="btn sm" data-act="nextp" '+(S.pg>=p.length-1?'disabled':'')+'>'+T.next+' ›</button></div>'+
+   '<div class="viewer">'+paperHTML(S.pg)+'</div><div class="thumbs">'+thumbs+'</div></section>'+
+   '<div style="display:grid;gap:18px"><section class="card"><div class="info">'+T.detect(p.length,colPages.length,colPages.join(', '))+'</div>'+
+   '<span class="lbl">'+T.presets+'</span><div class="seg c3"><button data-act="preset" data-v="1">'+T.p1+'</button><button data-act="preset" data-v="2">'+T.p2+'</button><button data-act="preset" data-v="3">'+T.p3+'</button></div>'+
+   '<span class="lbl">'+T.mode+'</span><div class="seg c3">'+[['auto',T.m_auto+' → '+T.colour],['colour',T.m_col],['bw',T.m_bw]].map(function(m){return '<button data-act="mode" data-v="'+m[0]+'" aria-pressed="'+(S.mode===m[0])+'">'+m[1]+'</button>';}).join('')+'</div>'+
+   '<div class="row2"><div><label class="lbl" for="paper">'+T.paper+'</label><select class="field" id="paper" data-k="paper">'+['A4','A3','Letter','Legal'].map(function(v){return '<option'+(S.paper===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select></div>'+
+   '<div><label class="lbl" for="orient">'+T.orient+'</label><select class="field" id="orient" data-k="orient">'+[['auto',T.o_auto],['port',T.o_port],['land',T.o_land]].map(function(v){return '<option value="'+v[0]+'"'+(S.orient===v[0]?' selected':'')+'>'+v[1]+'</option>';}).join('')+'</select></div></div>'+
+   '<div class="row2"><div><label class="lbl" for="copies">'+T.copies+'</label><input class="field" id="copies" type="number" min="1" max="99" value="'+S.copies+'" data-k="copies"></div><label class="chk"><input type="checkbox" data-k="collate" '+(S.collate?'checked':'')+'> '+T.collate+'</label></div>'+
+   '<div class="row2"><div><label class="lbl" for="pages">'+T.pages+'</label><select class="field" id="pages" data-k="pages">'+[['all',T.pg_all],['colour',T.pg_col],['bw',T.pg_bw],['range',T.pg_rng]].map(function(v){return '<option value="'+v[0]+'"'+(S.pages===v[0]?' selected':'')+'>'+v[1]+'</option>';}).join('')+'</select></div>'+
+   '<div><label class="lbl" for="range">'+T.pg_rng+'</label><input class="field" id="range" placeholder="'+T.pg_ph+'" value="'+esc(S.range)+'" data-k="range" '+(S.pages==='range'?'':'disabled')+'></div></div>'+
+   '<div class="row2"><div><label class="lbl" for="margin">'+T.margin+'</label><select class="field" id="margin" data-k="margin">'+[['n',T.mg_n],['s',T.mg_s],['0',T.mg_none]].map(function(v){return '<option value="'+v[0]+'"'+(S.margin===v[0]?' selected':'')+'>'+v[1]+'</option>';}).join('')+'</select></div>'+
+   '<div><label class="lbl" for="scale">'+T.scale+'</label><select class="field" id="scale" data-k="scale">'+[['fit',T.sc_fit],['100',T.sc_100]].map(function(v){return '<option value="'+v[0]+'"'+(S.scale===v[0]?' selected':'')+'>'+v[1]+'</option>';}).join('')+'</select></div></div>'+
+   '<p class="muted" style="margin:14px 0 10px;font-size:.88rem" id="summ">'+(sel.length?T.summ(sel.length,k,selCol*k,selBw*k).replace(/ × (\d+) \((\d+) colour, (\d+) B&W\)/,function(m,a,b,c){return ' × '+a+' ('+b+' colour, '+c+' B&W)';}):T.none)+'</p>'+
+   (tip?'<div class="tip">'+tip+'</div>':'')+
+   '<button class="btn primary block" style="margin-top:14px" data-act="print" '+((S.busy||!sel.length)?'disabled':'')+'>'+(S.busy?esc(S.stage):T.print)+'</button></section>'+
+   '<section class="card"><h2>'+T.jobs+'</h2>'+hist+'</section></div></div>';}
+
+function viewHost(){var T=tx();
+  var chips=[['SutonnyMJ',0],['Nikosh',0],['Kalpurush',1],['SolaimanLipi',0]].map(function(f){return '<span class="pill '+(f[1]?'ok':'')+'">'+f[0]+': '+(f[1]?T.inst:T.miss)+'</span>';}).join('');
+  function row(l,v,c){return '<div class="kv"><span>'+l+'</span><span style="display:flex;gap:10px;align-items:center"><b>'+v+'</b>'+(c?'<button class="btn sm" data-act="copy" data-v="'+c+'">'+T.copy+'</button>':'')+'</span></div>';}
+  return '<div class="grid2"><div style="display:grid;gap:18px"><section class="card"><h2>'+T.net+'</h2>'+row(T.ip,'192.168.1.10','192.168.1.10')+row(T.host,'OFFICE-PC','OFFICE-PC')+row(T.port,'5050','5050')+row(T.fw,T.fw_ok)+'</section>'+
+   '<section class="card"><h2>'+T.chk+'</h2>'+row(T.sleep,T.okd)+row(T.usb,T.okd)+'<div class="kv"><span>'+T.fonts+'</span><span class="chips">'+chips+'</span></div><p class="muted" style="font-size:.82rem;margin-top:8px">'+T.fonts_note+'</p></section></div>'+
+   '<div style="display:grid;gap:18px"><section class="card"><h2>'+T.que+'</h2>'+row(T.q_col,S.qmade?'<span class="pill ok">'+T.q_ok+'</span>':T.q_no)+row(T.q_bw,S.qmade?'<span class="pill ok">'+T.q_ok+'</span>':T.q_no)+row(T.sum,T.found)+row(T.back,'PyMuPDF · Office COM · Edge')+
+   '<button class="btn primary" style="margin-top:12px" data-act="mkq" '+(S.qmade?'disabled':'')+'>'+(S.qmade?T.mk_done:T.mk)+'</button></section>'+
+   '<section class="card"><h2>'+T.audit+'</h2><div class="log">'+S.log.map(esc).join('<br>')+'</div></section></div></div>';}
+
+function viewSetup(){var T=tx();
+  function st(i,t,ok){var s=S.test[i];return '<div class="step"><div><b>'+t+'</b><small>'+(s===2?ok:(s===1?T.run:T.pend))+'</small></div><span class="pill '+(s===2?'ok':'')+'">'+(s===2?T.pass:(s===1?'…':'–'))+'</span></div>';}
+  return '<div class="grid2"><section class="card"><h2>'+T.s_title+'</h2>'+
+   '<div class="row2"><div style="grid-column:span 1"><label class="lbl" for="sip">'+T.s_host+'</label><input class="field" id="sip" value="'+esc(S.sip)+'" data-k="sip" autocomplete="off"></div><div><label class="lbl" for="sport">'+T.s_port+'</label><input class="field" id="sport" value="'+esc(S.sport)+'" data-k="sport" inputmode="numeric"></div></div>'+
+   '<label class="lbl" for="suser">'+T.s_user+'</label><input class="field" id="suser" value="'+esc(S.suser)+'" data-k="suser" autocomplete="off">'+
+   '<label class="lbl" for="spass">'+T.s_pass+'</label><input class="field" id="spass" type="password" placeholder="••••••••" autocomplete="off">'+
+   '<label class="lbl" for="sname">'+T.s_name+'</label><input class="field" id="sname" value="'+esc(S.sname)+'" data-k="sname" autocomplete="off">'+
+   '<label class="chk" style="margin-top:16px"><input type="checkbox" data-k="share" '+(S.share?'checked':'')+'> '+T.s_share+'</label>'+
+   '<div class="row2" style="margin-top:18px"><button class="btn block" data-act="test" '+(S.test[0]===1||S.test[1]===1||S.test[2]===1?'disabled':'')+'>'+T.test+'</button><button class="btn primary block" data-act="saveset" '+(S.tested?'':'disabled')+'>'+T.save+'</button></div>'+
+   (S.tested?'<div class="info" style="margin-top:14px">'+(S.saved?T.saved:T.allok)+'</div>':'')+'</section>'+
+   '<section class="card"><h2>'+T.diag+'</h2><div class="steps">'+st(0,T.d1,T.d1ok+esc(S.sip)+':'+esc(S.sport))+st(1,T.d2,T.d2ok+esc(S.suser))+st(2,T.d3,T.d3ok)+'</div></section></div>';}
+
+function render(){var T=tx(),a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;
+  document.documentElement.lang=S.lang;document.documentElement.classList.toggle('dark',S.dark);
+  $('#demobar').textContent=T.demo;$('#tagline').textContent=T.tag;$('#foot').textContent=T.foot;
+  $('#statuspill').textContent=T.dry;$('#lang').textContent=T.lang;$('#theme').textContent=S.dark?T.light:T.dark;
+  $('#tabs').innerHTML=[['print',T.t_print],['host',T.t_host],['setup',T.t_setup]].map(function(t){return '<button role="tab" data-act="tab" data-v="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+t[1]+'</button>';}).join('');
+  $('#app').innerHTML=S.tab==='print'?viewPrint():S.tab==='host'?viewHost():viewSetup();
+  if(id){var e=document.getElementById(id);if(e&&e.focus){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos);}catch(x){}}}}
+
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+async function doPrint(){var T=tx(),sel=selected();if(!sel.length||S.busy)return;S.busy=true;
+  var steps=[T.st1,T.st2,T.st3];for(var i=0;i<3;i++){S.stage=steps[i];render();await sleep(750);}
+  var p=docPages(),k=Math.max(1,Math.min(99,+S.copies||1)),col=0,bw=0;
+  sel.forEach(function(ix){if(S.mode==='bw')bw++;else if(S.mode==='colour')col++;else if(p[ix].c)col++;else bw++;});
+  var id='#'+(1040+S.jobs.length+3);
+  S.jobs.unshift({name:docName(),id:id,info:sel.length+' × '+k+' · '+S.paper+' · '+col*k+' '+T.colour.toLowerCase()+', '+bw*k+' '+T.bw.toLowerCase()});
+  logAdd('INFO','Job '+id+' '+redact(docName())+' '+S.paper+' pages='+sel.length+' copies='+k+' colour='+col+' bw='+bw);
+  S.busy=false;S.stage='';render();toast(T.done);}
+async function doTest(){S.test=[1,0,0];S.tested=false;S.saved=false;render();
+  for(var i=0;i<3;i++){await sleep(650);S.test[i]=2;if(i<2)S.test[i+1]=1;render();}
+  S.tested=true;render();}
+
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||b.disabled)return;var a=b.dataset.act,v=b.dataset.v,p=docPages();
+  if(a==='tab'){S.tab=v;render();}
+  else if(a==='doc'){S.doc=v;S.own='';S.pg=0;S.pages='all';render();}
+  else if(a==='own'){var f=$('#ownfile');if(f)f.click();}
+  else if(a==='pg'){S.pg=+v;render();}
+  else if(a==='prevp'){S.pg=Math.max(0,S.pg-1);render();}
+  else if(a==='nextp'){S.pg=Math.min(p.length-1,S.pg+1);render();}
+  else if(a==='mode'){S.mode=v;render();}
+  else if(a==='preset'){S.paper=v==='3'?'Legal':'A4';S.mode=v==='1'?'auto':'bw';S.copies=1;S.scale='fit';render();}
+  else if(a==='print'){doPrint();}
+  else if(a==='copy'){var done=function(){toast(tx().copied+': '+v);};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,done);else done();}
+  else if(a==='mkq'){S.qmade=true;logAdd('INFO','Created queues: DigiPrint Color, DigiPrint Grayscale');render();}
+  else if(a==='test'){doTest();}
+  else if(a==='saveset'){S.saved=true;logAdd('INFO','Client shortcuts installed (demo)');render();toast(tx().saved);}
+});
+document.addEventListener('change',function(e){var t=e.target;
+  if(t.id==='ownfile'&&t.files&&t.files[0]){S.own=t.files[0].name.slice(0,60);S.pg=0;S.pages='all';render();return;}
+  var k=t.dataset&&t.dataset.k;if(!k)return;
+  if(t.type==='checkbox')S[k]=t.checked;else S[k]=t.value;
+  if(k==='copies'){S.copies=Math.max(1,Math.min(99,parseInt(t.value,10)||1));}
+  if(k==='sip'||k==='sport'||k==='suser'){S.tested=false;S.saved=false;S.test=[0,0,0];}
+  render();});
+document.addEventListener('input',function(e){var t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;
+  if(k==='range'||k==='sip'||k==='sport'||k==='suser'||k==='sname'){S[k]=t.value;if(k==='range')render();}});
+$('#lang').addEventListener('click',function(){S.lang=S.lang==='en'?'bn':'en';render();});
+$('#theme').addEventListener('click',function(){S.dark=!S.dark;render();});
+if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)S.dark=true;
+render();
+})();
+</script>
+</body>
+</html>

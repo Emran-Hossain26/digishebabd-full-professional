@@ -408,7 +408,7 @@ export const SEED_SOFTWARE: Software[] = [
       ],
       audience: [b("Small offices with a USB printer", "ইউএসবি প্রিন্টারওয়ালা ছোট অফিস"), b("HR and admin desks", "এইচআর ও অ্যাডমিন ডেস্ক"), b("Shops, clinics and coaching centres", "দোকান, ক্লিনিক ও কোচিং সেন্টার")],
       techStack: ["Python", "FastAPI", "PyMuPDF", "pywebview", "SumatraPDF", "Inno Setup"],
-      demoUrl: "",
+      demoUrl: "/demos/digiprint.html",
       gallery: [
         "/images/digiprint/print-light.jpg",
         "/images/digiprint/setup-light.jpg",

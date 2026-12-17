@@ -2,6 +2,7 @@
 // Built-in demos are served by /api/demo, which checks the visitor's session and watermarks the page.
 // Uploaded files run in an isolated frame: scripts allowed, no access to the site or its storage.
 
+import { watermarkHtml } from "@/lib/demo-watermark";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, FileQuestion, LockKeyhole, MessageSquareText } from "lucide-react";
@@ -175,11 +176,11 @@ export function SoftwareDemoPage() {
         {user && !ready && <DemoAccess onDone={() => setAccessDone(true)} />}
 
         {ready && state.kind === "uploaded" && (
-          <iframe title={sw ? sw.name.en : "Demo"} srcDoc={state.html} sandbox="allow-scripts allow-forms allow-popups" className="h-full w-full border-0 bg-white" />
+          <iframe title={sw ? sw.name.en : "Demo"} srcDoc={watermarkHtml(state.html, user?.email ?? "")} sandbox="allow-scripts allow-forms allow-popups" className="h-full w-full border-0 bg-white" />
         )}
         {ready && state.kind === "builtin" && (
           // Built-in demos are our own files. They need their own storage (language, theme), so same-origin is allowed here.
-          <iframe title={sw ? sw.name.en : "Demo"} srcDoc={state.html} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className="h-full w-full border-0 bg-white" />
+          <iframe title={sw ? sw.name.en : "Demo"} srcDoc={watermarkHtml(state.html, user?.email ?? "")} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className="h-full w-full border-0 bg-white" />
         )}
         {ready && state.kind === "error" && (
           <div className="mx-auto grid h-full max-w-md place-items-center px-4 text-center">
