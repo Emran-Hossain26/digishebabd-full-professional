@@ -104,6 +104,7 @@ export function Footer() {
           <h3 className="mb-3 text-sm font-bold uppercase tracking-wider">Company</h3>
           <ul className="space-y-2 text-sm text-deep-muted">
             <li><Link className="transition hover:text-deep-foreground" to="/about">About Us</Link></li>
+            <li><Link className="transition hover:text-deep-foreground" to="/support">Support Us</Link></li>
             <li><Link className="transition hover:text-deep-foreground" to="/page/how-to-order">How to Order</Link></li>
             <li><Link className="transition hover:text-deep-foreground" to="/page/payment-methods">Payment Methods</Link></li>
             <li><Link className="transition hover:text-deep-foreground" to="/page/refund">Refund Policy</Link></li>

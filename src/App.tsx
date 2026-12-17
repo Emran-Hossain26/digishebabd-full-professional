@@ -33,6 +33,7 @@ const FaqPage = lazy(() => import("@/pages/faq").then((m) => ({ default: m.FaqPa
 const BlogPage = lazy(() => import("@/pages/blog").then((m) => ({ default: m.BlogPage })));
 const BlogPostPage = lazy(() => import("@/pages/blog-post").then((m) => ({ default: m.BlogPostPage })));
 const ContentPage = lazy(() => import("@/pages/content-page").then((m) => ({ default: m.ContentPage })));
+const SupportPage = lazy(() => import("@/pages/support").then((m) => ({ default: m.SupportPage })));
 const ComparePage = lazy(() => import("@/pages/compare").then((m) => ({ default: m.ComparePage })));
 
 function ScrollToTop() {
@@ -93,6 +94,7 @@ export function App() {
         <Route path="/account" element={<AccountPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/support" element={<SupportPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
