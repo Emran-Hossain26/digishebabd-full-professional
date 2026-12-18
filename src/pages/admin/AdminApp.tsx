@@ -1,7 +1,7 @@
 // Admin shell — role-guarded layout with sidebar, topbar, live alerts, and
 // per-module permission gating (F20: Site Settings → Security → Permissions).
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation, NavLink } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -68,6 +68,10 @@ import { RenewalsAdmin } from "@/pages/admin/renewals";
 import { SupportAdmin } from "@/pages/admin/support";
 import { ChatAdmin } from "@/pages/admin/chat";
 import { unreadForStaff } from "@/lib/chat";
+
+const SB_MIN = 200;
+const SB_MAX = 440;
+const SB_DEFAULT = 240;
 import { ExpensesAdmin } from "@/pages/admin/expenses";
 import { AbandonedAdmin } from "@/pages/admin/abandoned";
 import { OutboxAdmin } from "@/pages/admin/outbox";
@@ -188,6 +192,12 @@ function AdminLayout() {
   const chats = useData("chats");
   const [mobileNav, setMobileNav] = useState(false);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem("dsb:admin-collapsed") === "1");
+  // Sidebar width: drag the right edge (double-click resets). Remembered in this browser.
+  const [sbWidth, setSbWidth] = useState(() => {
+    const n = Number(localStorage.getItem("dsb:admin-sidebar-w"));
+    return Number.isFinite(n) && n >= SB_MIN && n <= SB_MAX ? n : SB_DEFAULT;
+  });
+  const [resizing, setResizing] = useState(false);
 
   usePageMeta("Admin", undefined, undefined, { noindex: true });
 
@@ -263,6 +273,29 @@ function AdminLayout() {
     localStorage.setItem("dsb:admin-collapsed", next ? "1" : "0");
   };
 
+  const startResize = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const left = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect().left;
+    let last = sbWidth;
+    setResizing(true);
+    const move = (ev: PointerEvent) => {
+      last = Math.min(SB_MAX, Math.max(SB_MIN, Math.round(ev.clientX - left)));
+      setSbWidth(last);
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      setResizing(false);
+      localStorage.setItem("dsb:admin-sidebar-w", String(last));
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  const resetWidth = () => {
+    setSbWidth(SB_DEFAULT);
+    localStorage.setItem("dsb:admin-sidebar-w", String(SB_DEFAULT));
+  };
+
   const NavList = ({ onNavigate }: { onNavigate?: () => void }) => (
     <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
       {NAV_GROUPS.map((g) => {
@@ -308,7 +341,23 @@ function AdminLayout() {
 
   return (
     <div className="flex min-h-screen bg-muted/40">
-      <aside className={cn("sticky top-0 flex h-screen flex-col border-r border-border bg-card transition-all", collapsed ? "w-16" : "w-60")}>
+      <aside
+        style={{ width: collapsed ? 64 : sbWidth }}
+        className={cn("sticky top-0 flex h-screen shrink-0 flex-col border-r border-border bg-card", !resizing && "transition-[width]")}
+      >
+        {!collapsed && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Drag to resize the sidebar (double-click to reset)"
+            title="Drag to resize · double-click to reset"
+            onPointerDown={startResize}
+            onDoubleClick={resetWidth}
+            className="absolute -right-1 top-0 z-40 hidden h-full w-2 cursor-col-resize touch-none lg:block"
+          >
+            <span className={cn("absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 transition-colors", resizing ? "bg-primary" : "bg-transparent hover:bg-primary/60")} />
+          </div>
+        )}
         <div className={cn("flex h-14 items-center gap-2 border-b border-border px-4", collapsed && "justify-center px-2")}>
           <Link to="/admin" className="flex items-center gap-2 font-extrabold">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"><ShoppingBag className="h-4 w-4" /></span>
@@ -322,6 +371,11 @@ function AdminLayout() {
         </div>
         <NavList />
         <div className="border-t border-border p-3">
+          {collapsed && (
+            <Button variant="ghost" size="sm" onClick={toggleCollapse} aria-label="Expand sidebar" title="Expand sidebar" className="w-full justify-center">
+              <ChevronLeft className="h-4 w-4 rotate-180" />
+            </Button>
+          )}
           <Button variant="ghost" size="sm" asChild className={cn("w-full justify-start gap-2", collapsed && "justify-center")}>
             <Link to="/"><Home className="h-4 w-4" />{!collapsed && "View store"}</Link>
           </Button>
