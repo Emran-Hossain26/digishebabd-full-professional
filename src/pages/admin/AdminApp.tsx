@@ -353,9 +353,9 @@ function AdminLayout() {
             title="Drag to resize · double-click to reset"
             onPointerDown={startResize}
             onDoubleClick={resetWidth}
-            className="absolute -right-1 top-0 z-40 hidden h-full w-2 cursor-col-resize touch-none lg:block"
+            className="absolute right-0 top-0 z-40 h-full w-2 cursor-col-resize touch-none"
           >
-            <span className={cn("absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 transition-colors", resizing ? "bg-primary" : "bg-transparent hover:bg-primary/60")} />
+            <span className={cn("absolute right-0 top-0 h-full w-0.5 transition-colors", resizing ? "bg-primary" : "bg-transparent hover:bg-primary/60")} />
           </div>
         )}
         <div className={cn("flex h-14 items-center gap-2 border-b border-border px-4", collapsed && "justify-center px-2")}>
