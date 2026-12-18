@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, Check, ExternalLink } from "lucide-react";
+import { ArrowRight, Check, Download, ExternalLink, FileCheck2, Scale } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { SoftwareCard } from "@/components/site/software-card";
@@ -10,6 +10,7 @@ import { LeadForm } from "@/components/site/lead-form";
 import { Icon } from "@/lib/icons";
 import { useData } from "@/data/store";
 import { getGallery } from "@/data/gallery";
+import { OPEN_SOURCE_DEFAULTS } from "@/data/software-seed";
 import { useBi, bnDigits } from "@/lib/bi";
 import { absoluteUrl, breadcrumbLd, useJsonLd, usePageMeta } from "@/lib/seo";
 import { STATUS_LABEL, hasPrice, planPriceLabel, softwareUrl, sortSoftware } from "@/lib/software";
@@ -82,10 +83,12 @@ export function SoftwareDetailPage() {
   useJsonLd(ld);
 
   if (!sw) return <NotFoundPage />;
+  const os = sw.openSource ?? OPEN_SOURCE_DEFAULTS[sw.slug];
 
   const nav: [string, string][] = [
     ["overview", tr("Overview", "সারসংক্ষেপ")],
     ...(shots.length > 0 ? ([["screenshots", tr("Screenshots", "স্ক্রিনশট")]] as [string, string][]) : []),
+    ...(os ? ([["download", tr("Open source and download", "ওপেন সোর্স ও ডাউনলোড")]] as [string, string][]) : []),
     ["modules", tr("Modules", "মডিউল")],
     ["value", tr("Why it matters", "কেন গুরুত্বপূর্ণ")],
     ["pricing", tr("Pricing", "মূল্য")],
@@ -110,8 +113,13 @@ export function SoftwareDetailPage() {
             <h1 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight text-deep-foreground sm:text-4xl">{pick(sw.name)}</h1>
             <p className="mt-3 max-w-2xl text-base leading-relaxed text-deep-muted">{pick(sw.tagline)}</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              {sw.demoUrl && (
+              {os && (
                 <Button asChild size="lg" className="rounded-full px-7">
+                  <a href="#download"><Download className="h-4 w-4" /> {tr("Free download", "ফ্রি ডাউনলোড")}</a>
+                </Button>
+              )}
+              {sw.demoUrl && (
+                <Button asChild size="lg" variant={os ? "outline" : "default"} className={cn("rounded-full px-7", os && "border-white/25 bg-transparent text-deep-foreground hover:bg-white/10 hover:text-deep-foreground")}>
                   <a href={demoHref(sw)} target="_blank" rel="noopener">
                     {tr("Open live demo", "লাইভ ডেমো খুলুন")} <ExternalLink className="h-4 w-4" />
                     <span className="sr-only">{tr("(opens in a new tab)", "(নতুন ট্যাবে খুলবে)")}</span>
@@ -163,6 +171,75 @@ export function SoftwareDetailPage() {
             <p className="mt-3 leading-relaxed">{pick(sw.problem)}</p>
           </div>
         </section>
+
+        {/* Open source and download */}
+        {os && (
+          <section id="download" className="scroll-mt-32 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-10">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="text-2xl font-extrabold tracking-tight">{tr("Open source and download", "ওপেন সোর্স ও ডাউনলোড")}</h2>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                <Scale className="h-3.5 w-3.5" /> {os.license}
+              </span>
+            </div>
+            <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
+              {tr(
+                "Free to download and use. The full source code is public on GitHub, so you can read it, build it yourself or run the installers as they are.",
+                "ডাউনলোড ও ব্যবহার সম্পূর্ণ বিনামূল্যে। পুরো সোর্স কোড গিটহাবে উন্মুক্ত, তাই আপনি পড়তে, নিজে বিল্ড করতে অথবা ইনস্টলার সরাসরি চালাতে পারেন।",
+              )}
+            </p>
+
+            <div className="mt-7 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-widest text-primary">{tr("Download", "ডাউনলোড")}</h3>
+                <ul className="mt-3 space-y-3">
+                  {os.downloads.map((d) => (
+                    <li key={d.url}>
+                      <a href={d.url} rel="noopener" className="group flex items-center gap-3 rounded-2xl border border-border p-4 transition-colors hover:border-primary hover:bg-accent/40">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Download className="h-5 w-5" /></span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-bold">{pick(d.label)}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{d.file}</span>
+                        </span>
+                        <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button asChild variant="outline" size="sm" className="rounded-full">
+                    <a href={os.repoUrl} target="_blank" rel="noopener">{tr("Source code on GitHub", "গিটহাবে সোর্স কোড")} <ExternalLink className="h-3.5 w-3.5" /></a>
+                  </Button>
+                  <Button asChild variant="outline" size="sm" className="rounded-full">
+                    <a href={os.releasesUrl} target="_blank" rel="noopener">{tr("All releases", "সব রিলিজ")} <ExternalLink className="h-3.5 w-3.5" /></a>
+                  </Button>
+                  {os.verifyUrl && (
+                    <Button asChild variant="ghost" size="sm" className="rounded-full">
+                      <a href={os.verifyUrl} target="_blank" rel="noopener"><FileCheck2 className="h-3.5 w-3.5" /> {tr("Checksums (SHA-256)", "চেকসাম (SHA-256)")}</a>
+                    </Button>
+                  )}
+                </div>
+                <h3 className="mt-7 text-xs font-bold uppercase tracking-widest text-primary">{tr("You need", "যা লাগবে")}</h3>
+                <ul className="mt-3 space-y-2 text-sm">
+                  {os.requirements.map((r, i) => (
+                    <li key={i} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> {pick(r)}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-widest text-primary">{tr("How to install", "কীভাবে ইনস্টল করবেন")}</h3>
+                <ol className="mt-3 space-y-3">
+                  {os.steps.map((st, i) => (
+                    <li key={i} className="flex gap-3 text-sm leading-relaxed">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">{bnDigits(i + 1, lang)}</span>
+                      <span>{pick(st)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Screenshots */}
         {shots.length > 0 && (

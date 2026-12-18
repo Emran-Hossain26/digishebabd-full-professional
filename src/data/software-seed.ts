@@ -3,7 +3,7 @@
 // empty on purpose: an empty price renders as "Contract for price".
 // Facts come from the owner's portfolio; client names are intentionally omitted.
 
-import type { Bi, Software, SoftwareFaq, SoftwarePlan, SoftwareModule, ShowcaseSettings } from "@/data/types";
+import type { Bi, Software, SoftwareOpenSource, SoftwareFaq, SoftwarePlan, SoftwareModule, ShowcaseSettings } from "@/data/types";
 
 const b = (en: string, bn: string): Bi => ({ en, bn });
 const m = (n: Bi, d: Bi): SoftwareModule => ({ name: n, desc: d });
@@ -473,6 +473,34 @@ export const SEED_SOFTWARE: Software[] = [
     ],
   },
 ];
+
+const DP_REPO = "https://github.com/Emran-Hossain26/DigiPrint-SMART-OFFICE-PRINTING-SYSTEM-";
+
+/** Open-source details for built-in products. Used when the live database row has no openSource of its own. */
+export const OPEN_SOURCE_DEFAULTS: Record<string, SoftwareOpenSource> = {
+  digiprint: {
+    license: "GNU AGPL v3.0",
+    repoUrl: DP_REPO,
+    releasesUrl: `${DP_REPO}/releases`,
+    downloads: [
+      { label: b("Host PC (the PC with the printer)", "হোস্ট পিসি (যে পিসিতে প্রিন্টার লাগানো)"), file: "DigiPrint-Host-Setup-1.0.0.exe", url: `${DP_REPO}/releases/download/v1.0.0/DigiPrint-Host-Setup-1.0.0.exe` },
+      { label: b("Client PC (every other PC)", "ক্লায়েন্ট পিসি (অফিসের বাকি সব পিসি)"), file: "DigiPrint-Client-Setup-1.0.0.exe", url: `${DP_REPO}/releases/download/v1.0.0/DigiPrint-Client-Setup-1.0.0.exe` },
+    ],
+    verifyUrl: `${DP_REPO}/releases/download/v1.0.0/SHA256SUMS.txt`,
+    steps: [
+      b("Download DigiPrint Host Setup on the PC the printer is plugged into, and DigiPrint Client Setup on every other PC.", "প্রিন্টার লাগানো পিসিতে DigiPrint Host Setup, আর বাকি সব পিসিতে DigiPrint Client Setup ডাউনলোড করুন।"),
+      b("Windows may show 'Unknown publisher' (the installer is not code-signed yet). Choose More info, then Run anyway.", "উইন্ডোজ 'Unknown publisher' দেখালে More info চেপে Run anyway দিন (ইনস্টলার এখনও কোড-সাইনড নয়)।"),
+      b("On the Host, open the Host panel, create the Color and Grayscale queues and create a login.", "হোস্টে Host panel খুলে Color ও Grayscale কিউ বানান এবং একটি লগইন তৈরি করুন।"),
+      b("On each Client, enter the Host address, username and password, then press Test Connection.", "প্রতিটি ক্লায়েন্টে হোস্টের ঠিকানা, ইউজারনেম ও পাসওয়ার্ড দিয়ে Test Connection চাপুন।"),
+      b("Right-click any file, choose Send to, then DigiPrint.", "যেকোনো ফাইলে রাইট-ক্লিক করে Send to, তারপর DigiPrint বেছে নিন।"),
+    ],
+    requirements: [
+      b("Windows 10 or 11 (or Server 2016 and newer)", "উইন্ডোজ ১০ বা ১১ (অথবা সার্ভার ২০১৬ ও নতুন)"),
+      b("A printer installed on the Host PC", "হোস্ট পিসিতে প্রিন্টার ইনস্টল করা"),
+      b("All PCs on the same office network", "সব পিসি একই অফিস নেটওয়ার্কে"),
+    ],
+  },
+};
 
 export const DEFAULT_SHOWCASE: ShowcaseSettings = {
   heroEyebrow: b("Business software and digital products", "বিজনেস সফটওয়্যার ও ডিজিটাল পণ্য"),

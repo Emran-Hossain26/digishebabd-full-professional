@@ -297,6 +297,17 @@ export type SoftwarePlan = {
   highlight?: boolean;
 };
 
+/** Open-source info shown on a software page: licence, source, downloads and how to install. */
+export type SoftwareOpenSource = {
+  license: string; // e.g. "GNU AGPL v3"
+  repoUrl: string;
+  releasesUrl: string;
+  downloads: { label: Bi; file: string; url: string }[]; // direct installer links
+  verifyUrl?: string; // SHA256SUMS or similar
+  steps: Bi[]; // how to download and install
+  requirements: Bi[];
+};
+
 export type Software = {
   id: string; // === slug
   slug: string;
@@ -313,6 +324,7 @@ export type Software = {
   faqs: SoftwareFaq[];
   plans: SoftwarePlan[];
   demoUrl: string; // e.g. /demos/hrms-leave-management.html (opens in a new tab)
+  openSource?: SoftwareOpenSource; // optional; see OPEN_SOURCE_DEFAULTS for built-in products
   gallery?: string[]; // legacy: screenshots now live in src/data/gallery.ts; kept so older rows still show
   projectPath?: string; // admin-only note: where the source project lives
   icon: string; // icon key (lib/icons.tsx)
