@@ -91,7 +91,7 @@ begin
   foreach t in array array[
     'products','categories','orders','coupons','reviews','testimonials','faqs','posts','pages',
     'messages','subscribers','activity','key_pool','tickets','ledger','expenses','outbox',
-    'stock_alerts','cart_snapshots','comments','software','services','leads','chats','chat_messages'
+    'stock_alerts','cart_snapshots','comments','software','services','leads','chats','chat_messages','downloads'
   ] loop
     execute format('create table if not exists public.dsb_%I (
       id text primary key,
@@ -173,6 +173,8 @@ begin
   perform public.dsb_policies('dsb_stock_alerts', mod, 'true', mod, mod);
   perform public.dsb_policies('dsb_cart_snapshots', mod, 'true', mod, mod);
   perform public.dsb_policies('dsb_activity', mod, 'true', mod, mod);
+  -- Downloads: a signed-in user logs their own download; moderators read the counts.
+  perform public.dsb_policies('dsb_downloads', mod, 'auth.uid() is not null and ' || me, mod, mod);
 
   -- Orders: guests may place one (as pending); customers read their own; moderators manage.
   perform public.dsb_policies('dsb_orders', mod || ' or ' || me,

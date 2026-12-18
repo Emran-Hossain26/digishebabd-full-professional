@@ -271,6 +271,18 @@ export type ContactMessage = {
 
 export type NewsletterSub = { id: string; email: string; createdAt: string };
 
+/** One signed-in download of a product file (counted on the admin dashboard). */
+export type DownloadEvent = {
+  id: string;
+  at: string;
+  userId: string; // owner (RLS)
+  userName: string;
+  userEmail: string;
+  softwareSlug: string;
+  softwareName: string;
+  file: string;
+};
+
 export type ActivityLog = {
   id: string;
   at: string;
@@ -512,6 +524,7 @@ export type Collections = {
   leads: Lead;
   chats: Chat;
   chatMessages: ChatMessage;
+  downloads: DownloadEvent;
 };
 
 export type CollectionName = keyof Collections;
@@ -521,11 +534,11 @@ export const COLLECTION_NAMES: CollectionName[] = [
   "products", "categories", "orders", "users", "coupons", "reviews",
   "testimonials", "faqs", "posts", "pages", "messages", "subscribers", "activity",
   "keyPool", "tickets", "ledger", "expenses", "outbox", "stockAlerts", "cartSnapshots", "comments",
-  "software", "services", "leads", "chats", "chatMessages",
+  "software", "services", "leads", "chats", "chatMessages", "downloads",
 ];
 
 /** Added after the first release; older backups may not contain them. */
-export const OPTIONAL_COLLECTIONS: CollectionName[] = ["software", "services", "leads", "chats", "chatMessages"];
+export const OPTIONAL_COLLECTIONS: CollectionName[] = ["software", "services", "leads", "chats", "chatMessages", "downloads"];
 
 export type DbDump = {
   app: "digisheba-bd";

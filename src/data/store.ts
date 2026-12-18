@@ -192,6 +192,7 @@ class DataStore {
     await this.adapter.upsert("leads", []);
     await this.adapter.upsert("chats", []);
     await this.adapter.upsert("chatMessages", []);
+    await this.adapter.upsert("downloads", []);
     await this.adapter.saveSettings(structuredClone(DEFAULT_SETTINGS));
   }
 

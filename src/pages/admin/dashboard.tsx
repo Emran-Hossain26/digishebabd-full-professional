@@ -19,6 +19,7 @@ import {
   AlertTriangle,
   ArrowRight,
   CalendarClock,
+  Download,
   Package,
   Receipt,
   Share2,
@@ -50,6 +51,7 @@ function useDataReferralTotal(): number {
 
 export function DashboardAdmin() {
   const orders = useData("orders");
+  const downloads = useData("downloads");
   const products = useData("products");
   const users = useData("users");
   const reviews = useData("reviews");
@@ -171,6 +173,13 @@ export function DashboardAdmin() {
           value={tk(profit.net)}
           sub={`rev ${tk(profit.rev)} − cost ${tk(profit.cogs)} − exp ${tk(profit.exp)}`}
           tone={profit.net >= 0 ? "success" : "danger"}
+        />
+        <StatCard
+          icon={Download}
+          label="Downloads"
+          value={downloads.length}
+          sub={`${downloads.filter((d) => Date.now() - Date.parse(d.at) < 30 * 864e5).length} in last 30 days · ${new Set(downloads.map((d) => d.userId)).size} users`}
+          tone="primary"
         />
         <StatCard
           icon={Share2}

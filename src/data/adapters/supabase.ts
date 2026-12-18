@@ -16,7 +16,7 @@ const snake = (s: string) => s.replace(/[A-Z]/g, (c) => "_" + c.toLowerCase());
 export const tableOf = (k: CollectionName) => (k === "users" ? "dsb_profiles" : `dsb_${snake(k)}`);
 
 /** Customer-side writes that the policies rightly refuse (stock, coupon counters, key hand-over...). */
-const SOFT_FAIL: CollectionName[] = ["keyPool", "products", "coupons", "ledger", "users", "outbox", "cartSnapshots", "stockAlerts", "activity"];
+const SOFT_FAIL: CollectionName[] = ["keyPool", "products", "coupons", "ledger", "users", "outbox", "cartSnapshots", "stockAlerts", "activity", "downloads"];
 
 type Row = Record<string, unknown>;
 

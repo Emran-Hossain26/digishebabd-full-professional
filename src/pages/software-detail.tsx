@@ -1,14 +1,16 @@
 // Software detail page: what it does, why it matters, modules, pricing, FAQ, request form.
 
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowRight, Check, Download, ExternalLink, FileCheck2, Scale } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { SoftwareCard } from "@/components/site/software-card";
 import { LeadForm } from "@/components/site/lead-form";
 import { Icon } from "@/lib/icons";
-import { useData } from "@/data/store";
+import { db, useData } from "@/data/store";
+import { useAuth } from "@/context/auth";
+import { uid } from "@/data/ids";
 import { getGallery } from "@/data/gallery";
 import { OPEN_SOURCE_DEFAULTS } from "@/data/software-seed";
 import { useBi, bnDigits } from "@/lib/bi";
@@ -25,6 +27,8 @@ export function SoftwareDetailPage() {
   const { slug } = useParams();
   const { pick, tr, lang } = useBi();
   const demoHref = useDemoHref();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const all = useData("software");
   const sw = all.find((s) => s.slug === slug && s.published);
   const [shots, setShots] = useState<string[]>([]);
@@ -84,6 +88,17 @@ export function SoftwareDetailPage() {
 
   if (!sw) return <NotFoundPage />;
   const os = sw.openSource ?? OPEN_SOURCE_DEFAULTS[sw.slug];
+  // Downloads need a sign-in: signed-out visitors go to the login page and come back to this section.
+  const onDownload = (file: string) => (e: React.MouseEvent) => {
+    if (!user) {
+      e.preventDefault();
+      navigate(`/auth?redirect=${encodeURIComponent(`${softwareUrl(sw)}#download`)}`);
+      return;
+    }
+    void db
+      .put("downloads", { id: uid("dl"), at: new Date().toISOString(), userId: user.id, userName: user.name, userEmail: user.email, softwareSlug: sw.slug, softwareName: sw.name.en, file })
+      .catch(() => undefined);
+  };
 
   const nav: [string, string][] = [
     ["overview", tr("Overview", "সারসংক্ষেপ")],
@@ -191,10 +206,13 @@ export function SoftwareDetailPage() {
             <div className="mt-7 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-widest text-primary">{tr("Download", "ডাউনলোড")}</h3>
+                {!user && (
+                  <p className="mt-2 text-xs text-muted-foreground">{tr("Free account needed: you will be asked to sign in first.", "ফ্রি অ্যাকাউন্ট লাগবে: ডাউনলোডের আগে সাইন ইন করতে বলা হবে।")}</p>
+                )}
                 <ul className="mt-3 space-y-3">
                   {os.downloads.map((d) => (
                     <li key={d.url}>
-                      <a href={d.url} rel="noopener" className="group flex items-center gap-3 rounded-2xl border border-border p-4 transition-colors hover:border-primary hover:bg-accent/40">
+                      <a href={d.url} rel="noopener" onClick={onDownload(d.file)} className="group flex items-center gap-3 rounded-2xl border border-border p-4 transition-colors hover:border-primary hover:bg-accent/40">
                         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Download className="h-5 w-5" /></span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-bold">{pick(d.label)}</span>
