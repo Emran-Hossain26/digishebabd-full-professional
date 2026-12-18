@@ -97,6 +97,8 @@ export class SupabaseAdapter implements DataAdapter {
     const results = await Promise.all(
       COLLECTION_NAMES.map(async (k) => {
         const { data: rows, error } = await this.sb.from(tableOf(k)).select("*");
+        // Tables added later (downloads) may not exist yet on an older project: treat as empty instead of breaking the whole site.
+        if (error && k === "downloads") return [k, []] as const;
         if (error) throw new Error(`Supabase load failed for "${k}": ${error.message}. Did you run supabase/setup.sql?`);
         return [k, (rows ?? []).map((r) => fromRow(k, r as Row))] as const;
       }),
