@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { useAuth, ROLE_LABEL } from "@/context/auth";
 import { useTheme } from "@/context/theme";
@@ -199,6 +200,7 @@ function AdminLayout() {
   });
   const [resizing, setResizing] = useState(false);
 
+  const [bellOpen, setBellOpen] = useState(false);
   usePageMeta("Admin", undefined, undefined, { noindex: true });
 
   const pendingOrders = orders.filter((o) => o.status === "pending").length;
@@ -266,6 +268,22 @@ function AdminLayout() {
 
   const roleRank = user.role === "staff" ? 1 : user.role === "admin" ? 2 : 3;
   const allowed = (id: string) => canAccess(user.role, id, settings.rolePermissions);
+
+  // Notification bell: one row per kind of work waiting, with a preview of the newest item.
+  const latest = <T extends { createdAt?: string }>(list: T[]) => [...list].sort((a, b) => String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? "")))[0];
+  const bellRows = [
+    { key: "orders", id: "orders", minRole: 1, to: "/admin/orders", icon: Receipt, label: "Orders awaiting verification", count: pendingOrders,
+      preview: (() => { const o = latest(orders.filter((x) => x.status === "pending")); return o ? `${o.code} · ${o.customer.name}` : ""; })() },
+    { key: "chat", id: "chat", minRole: 1, to: "/admin/chat", icon: MessagesSquare, label: "Unread chats", count: unreadChats,
+      preview: (() => { const c = chats.filter((x) => x.status === "open" && !x.staffRead).sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt))[0]; return c ? `${c.userName} · ${c.subject}` : ""; })() },
+    { key: "messages", id: "messages", minRole: 1, to: "/admin/messages", icon: Mail, label: "New contact messages", count: unreadMessages,
+      preview: (() => { const m = latest(messages.filter((x) => !x.read)); return m ? `${m.name} · ${m.subject}` : ""; })() },
+    { key: "tickets", id: "support", minRole: 1, to: "/admin/support", icon: LifeBuoy, label: "Open support tickets", count: openTickets,
+      preview: (() => { const t = latest(tickets.filter((x) => x.status !== "closed")); return t ? `${t.code} · ${t.subject}` : ""; })() },
+    { key: "leads", id: "leads", minRole: 1, to: "/admin/leads", icon: Inbox, label: "New leads", count: newLeads,
+      preview: (() => { const l = latest(leads.filter((x) => x.status === "new")); return l ? `${l.name}${l.softwareName ? ` · ${l.softwareName}` : ""}` : ""; })() },
+  ].filter((r) => r.count > 0 && roleRank >= r.minRole && allowed(r.id));
+  const bellTotal = bellRows.reduce((n, r) => n + r.count, 0);
 
   const toggleCollapse = () => {
     const next = !collapsed;
@@ -399,16 +417,44 @@ function AdminLayout() {
             <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme" className="rounded-full">
               {mode === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </Button>
-            <Button variant="ghost" size="icon" asChild className="relative rounded-full" aria-label="Notifications">
-              <span>
-                <Bell className="h-5 w-5" />
-                {pendingOrders + unreadMessages + openTickets + newLeads + unreadChats > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-sale px-1 text-[10px] font-bold text-white">
-                    {pendingOrders + unreadMessages + openTickets + newLeads + unreadChats}
-                  </span>
+            <Popover open={bellOpen} onOpenChange={setBellOpen}>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon" className="relative rounded-full" aria-label="Notifications">
+                  <Bell className="h-5 w-5" />
+                  {bellTotal > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-sale px-1 text-[10px] font-bold text-white">
+                      {bellTotal > 99 ? "99+" : bellTotal}
+                    </span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-80 p-0">
+                <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                  <p className="text-sm font-bold">Notifications</p>
+                  <span className="text-xs text-muted-foreground">{bellTotal} need attention</span>
+                </div>
+                {bellRows.length === 0 ? (
+                  <p className="px-4 py-8 text-center text-sm text-muted-foreground">You are all caught up.</p>
+                ) : (
+                  <ul className="max-h-[22rem] divide-y divide-border overflow-y-auto">
+                    {bellRows.map((r) => (
+                      <li key={r.key}>
+                        <Link to={r.to} onClick={() => setBellOpen(false)} className="flex items-start gap-3 px-4 py-3 hover:bg-muted/60">
+                          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><r.icon className="h-4 w-4" /></span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-semibold">{r.label}</span>
+                              <span className="rounded-full bg-sale px-2 py-0.5 text-[10px] font-bold text-white">{r.count}</span>
+                            </span>
+                            <span className="mt-0.5 block truncate text-xs text-muted-foreground">{r.preview}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              </span>
-            </Button>
+              </PopoverContent>
+            </Popover>
             <div className="flex items-center gap-2 rounded-full border border-border py-1 pl-1 pr-3">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                 {user.name.slice(0, 1).toUpperCase()}
